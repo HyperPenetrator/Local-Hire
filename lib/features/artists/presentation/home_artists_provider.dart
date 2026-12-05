@@ -93,7 +93,8 @@ class HomeArtistsNotifier extends AsyncNotifier<HomeArtistsState> {
         '|${filters.categories.join(',')}'
         '|${filters.groupSize ?? '-'}'
         '|${filters.priceMax ?? '-'}'
-        '|${filters.namePrefix ?? '-'}';
+        '|${filters.namePrefix ?? '-'}'
+        '|${filters.eventDate ?? '-'}';
   }
 
   DateTime? _readLastUpdated(String key) {
@@ -238,6 +239,10 @@ class DiscoveryFiltersNotifier extends Notifier<DiscoveryFilters> {
 
   void setNamePrefix(String? namePrefix) {
     state = state.copyWith(namePrefix: namePrefix);
+  }
+
+  void setEventDate(String? eventDate) {
+    state = state.copyWith(eventDate: eventDate);
   }
 
   void clearFilters() {

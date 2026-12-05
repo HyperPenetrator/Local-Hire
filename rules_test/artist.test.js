@@ -366,5 +366,28 @@ describe('Artist document rules', () => {
 
       await assertFails(db.doc(`artists/${artistId}`).update({ name: 'New Name', nameLower: 'wrong' }));
     });
+
+    test('owner can update unavailableDates', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId));
+
+      await assertSucceeds(db.doc(`artists/${artistId}`).update({
+        unavailableDates: ['2026-12-25']
+      }));
+    });
+
+    test('other user cannot update unavailableDates', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const otherArtist = testEnv.authenticatedContext(otherArtistId);
+      const db = otherArtist.firestore();
+
+      await artist.firestore().doc(`artists/${artistId}`).set(createValidArtistDoc(artistId));
+
+      await assertFails(db.doc(`artists/${artistId}`).update({
+        unavailableDates: ['2026-12-25']
+      }));
+    });
   });
 });

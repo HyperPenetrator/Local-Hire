@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
 import 'package:dhulia/core/utils/stale_label.dart';
@@ -21,10 +22,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   final _budgetController = TextEditingController();
   final _scrollController = ScrollController();
   String? _selectedDistrict;
+  DateTime? _selectedEventDate;
 
   @override
   void initState() {
     super.initState();
+    initializeDateFormatting();
     _scrollController.addListener(_onScroll);
   }
 
@@ -185,6 +188,44 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 8),
+          Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+              child: Row(
+                children: [
+                  Text(l10n.filterEventDate, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: _selectedEventDate ?? DateTime.now(),
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime.now().add(const Duration(days: 548)),
+                        );
+                        if (picked != null) {
+                          _selectedEventDate = picked;
+                          final iso = '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                          ref.read(discoveryFiltersProvider.notifier).setEventDate(iso);
+                        }
+                      },
+                      child: Text(_selectedEventDate == null
+                          ? l10n.filterEventDateHint
+                          : '${_selectedEventDate!.year}-${_selectedEventDate!.month.toString().padLeft(2, '0')}-${_selectedEventDate!.day.toString().padLeft(2, '0')}'),
+                    ),
+                  ),
+                  if (_selectedEventDate != null)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _selectedEventDate = null;
+                        ref.read(discoveryFiltersProvider.notifier).setEventDate(null);
+                      },
+                    ),
+                ],
+              ),
+            ),
           const SizedBox(height: 4),
           Expanded(
             child: asyncState.when(
@@ -212,8 +253,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           ),
         ],
       ),
-    );
-  }
+      );
+    }
 
   Widget _buildList(AppLocalizations l10n, HomeArtistsState state, WidgetRef ref) {
     if (state.isLoadingMore && state.artists.isEmpty) {

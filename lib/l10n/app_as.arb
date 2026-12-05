@@ -125,5 +125,11 @@
   "photoCounter": "{current} of {total}",
   "verifiedBadge": "Jachai kora",
   "ratingFormat": "{rating} ({count} review)",
-  "priceStarting": "Rs. {price}"
+  "priceStarting": "Rs. {price}",
+  "filterEventDate": "Ghotonar tarik",
+  "filterEventDateHint": "Tarik bachun",
+  "availabilityUnavailableDates": "Anupolobdha tarik",
+  "availabilityNoUnavailableDates": "Konno anupolobdha tarik nei",
+  "availabilityLabel": "Upolobdhotarun",
+  "availabilityAvailableAllDates": "Sokol tarikot upolobdha"
 }

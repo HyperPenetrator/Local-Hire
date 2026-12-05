@@ -855,6 +855,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rs. {price}'**
   String priceStarting(Object price);
+
+  /// No description provided for @filterEventDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Event date'**
+  String get filterEventDate;
+
+  /// No description provided for @filterEventDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get filterEventDateHint;
+
+  /// No description provided for @availabilityUnavailableDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable dates'**
+  String get availabilityUnavailableDates;
+
+  /// No description provided for @availabilityNoUnavailableDates.
+  ///
+  /// In en, this message translates to:
+  /// **'No unavailable dates'**
+  String get availabilityNoUnavailableDates;
+
+  /// No description provided for @availabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get availabilityLabel;
+
+  /// No description provided for @availabilityAvailableAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on all dates'**
+  String get availabilityAvailableAllDates;
 }
 
 class _AppLocalizationsDelegate

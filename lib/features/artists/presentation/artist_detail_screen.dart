@@ -135,6 +135,28 @@ class DetailContent extends StatelessWidget {
                           )),
                     ],
                     const SizedBox(height: 16),
+                    Text(l10n.availabilityLabel, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 6),
+                    if (artist.unavailableDates.isNotEmpty)
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: artist.unavailableDates.map((date) {
+                          return Chip(
+                            label: Text(date, style: const TextStyle(fontSize: 12)),
+                            avatar: const Icon(Icons.event_busy, size: 16),
+                            backgroundColor: theme.colorScheme.errorContainer,
+                            labelStyle: TextStyle(
+                              color: theme.colorScheme.onErrorContainer,
+                              fontSize: 12,
+                            ),
+                          );
+                        }).toList(),
+                      )
+                    else
+                      Text(l10n.availabilityAvailableAllDates,
+                          style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant)),
+                    const SizedBox(height: 16),
                     Text(l10n.reviewsLabel, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 6),
                     Center(

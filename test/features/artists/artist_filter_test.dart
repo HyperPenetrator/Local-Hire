@@ -11,6 +11,7 @@ Artist _artist({
   List<String> districts = const ['kamrup'],
   int priceFrom = 5000,
   bool hidden = false,
+  List<String> unavailableDates = const [],
 }) {
   return Artist(
     id: id,
@@ -27,7 +28,7 @@ Artist _artist({
     videoLinks: [],
     phone: '',
     whatsapp: '',
-    unavailableDates: [],
+    unavailableDates: unavailableDates,
     verified: false,
     ratingSum: 0,
     ratingCount: 0,
@@ -95,5 +96,46 @@ void main() {
     final artists = [_artist(id: 'a1'), _artist(id: 'a2'), _artist(id: 'a3', hidden: true)];
     final result = applyInMemoryFilters(artists, const DiscoveryFilters());
     expect(result.length, 2);
+  });
+
+  group('isAvailable', () {
+    test('artist with no unavailable dates is available on any date', () {
+      final artist = _artist(unavailableDates: []);
+      expect(isAvailable(artist, '2026-12-25'), isTrue);
+    });
+
+    test('artist is unavailable on a listed date', () {
+      final artist = _artist(unavailableDates: ['2026-12-25', '2026-12-26']);
+      expect(isAvailable(artist, '2026-12-25'), isFalse);
+      expect(isAvailable(artist, '2026-12-26'), isFalse);
+    });
+
+    test('artist is available on a date not listed', () {
+      final artist = _artist(unavailableDates: ['2026-12-25']);
+      expect(isAvailable(artist, '2026-12-24'), isTrue);
+      expect(isAvailable(artist, '2026-12-27'), isTrue);
+    });
+
+    test('event date filter hides unavailable artists', () {
+      final artists = [
+        _artist(id: 'a1', unavailableDates: ['2026-12-25']),
+        _artist(id: 'a2', unavailableDates: []),
+        _artist(id: 'a3', unavailableDates: ['2026-12-25']),
+      ];
+      final result = applyInMemoryFilters(
+        artists,
+        const DiscoveryFilters(eventDate: '2026-12-25'),
+      );
+      expect(result.map((a) => a.id).toList(), ['a2']);
+    });
+
+    test('event date filter keeps all artists when no date set', () {
+      final artists = [
+        _artist(id: 'a1', unavailableDates: ['2026-12-25']),
+        _artist(id: 'a2', unavailableDates: []),
+      ];
+      final result = applyInMemoryFilters(artists, const DiscoveryFilters());
+      expect(result.length, 2);
+    });
   });
 }

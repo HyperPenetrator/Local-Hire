@@ -125,5 +125,11 @@
   "photoCounter": "{current} of {total}",
   "verifiedBadge": "Verified",
   "ratingFormat": "{rating} ({count} reviews)",
-  "priceStarting": "Rs. {price}"
+  "priceStarting": "Rs. {price}",
+  "filterEventDate": "Event date",
+  "filterEventDateHint": "Select date",
+  "availabilityUnavailableDates": "Unavailable dates",
+  "availabilityNoUnavailableDates": "No unavailable dates",
+  "availabilityLabel": "Availability",
+  "availabilityAvailableAllDates": "Available on all dates"
 }

@@ -125,5 +125,11 @@
   "photoCounter": "{current} of {total}",
   "verifiedBadge": "Satyaapit",
   "ratingFormat": "{rating} ({count} review)",
-  "priceStarting": "Rs. {price}"
+  "priceStarting": "Rs. {price}",
+  "filterEventDate": "Ivrent tareekh",
+  "filterEventDateHint": "Tareekh chunein",
+  "availabilityUnavailableDates": "Anupalabdh tareekhein",
+  "availabilityNoUnavailableDates": "Koi anupalabdh tareekh nahi",
+  "availabilityLabel": "Uplabdhata",
+  "availabilityAvailableAllDates": "Sabhi tareekhon mein uplabdh"
 }

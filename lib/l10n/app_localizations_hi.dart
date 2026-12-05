@@ -411,4 +411,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String priceStarting(Object price) {
     return 'Rs. $price';
   }
+
+  @override
+  String get filterEventDate => 'Ivrent tareekh';
+
+  @override
+  String get filterEventDateHint => 'Tareekh chunein';
+
+  @override
+  String get availabilityUnavailableDates => 'Anupalabdh tareekhein';
+
+  @override
+  String get availabilityNoUnavailableDates => 'Koi anupalabdh tareekh nahi';
+
+  @override
+  String get availabilityLabel => 'Uplabdhata';
+
+  @override
+  String get availabilityAvailableAllDates => 'Sabhi tareekhon mein uplabdh';
 }

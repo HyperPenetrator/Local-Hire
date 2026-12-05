@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dhulia/core/routing/locale_controller.dart';
 import 'package:dhulia/features/auth/presentation/language_picker_screen.dart';
 import 'package:dhulia/features/auth/presentation/splash_screen.dart';
+import 'package:dhulia/features/artists/presentation/artist_availability_calendar.dart';
 import 'package:dhulia/features/artists/presentation/artist_detail_screen.dart';
 import 'package:dhulia/features/artists/presentation/customer_home_screen.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
@@ -16,6 +17,7 @@ class AppRoutes {
   static const String home = '/home';
   static const String artistDetail = '/artist/:id';
   static const String artistProfileEditor = '/artist/profile';
+  static const String artistAvailability = '/artist/availability';
   static const String photoEditorDemo = '/demo/photo-editor';
 }
 
@@ -43,6 +45,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.artistProfileEditor,
         builder: (context, state) => const ArtistProfileEditorScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.artistAvailability,
+        builder: (context, state) => ArtistAvailabilityCalendar(
+          artistId: state.pathParameters['id']!,
+        ),
       ),
       if (kDebugMode)
         GoRoute(
