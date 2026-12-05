@@ -7,7 +7,7 @@ import 'package:dhulia/core/routing/locale_controller.dart';
 import 'package:dhulia/features/artists/domain/artist_filter.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
-import 'package:dhulia/main.dart' as main;
+import 'package:dhulia/main.dart' as app_main;
 
 class HomeArtistsState {
   const HomeArtistsState({
@@ -70,8 +70,8 @@ class _FetchResult {
 }
 
 class HomeArtistsNotifier extends AsyncNotifier<HomeArtistsState> {
-  ArtistRepository get _repository => ref.read(main.artistRepositoryProvider);
-  SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
+  ArtistRepository get _repository => ref.read(app_main.artistRepositoryProvider);
+  SharedPreferences get _prefs => ref.read(app_main.sharedPreferencesProvider);
 
   static const int _kPageSize = 20;
   static const int _kMaxPages = 4;

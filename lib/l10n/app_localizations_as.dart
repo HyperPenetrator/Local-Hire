@@ -431,4 +431,201 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get availabilityAvailableAllDates => 'Sokol tarikot upolobdha';
+
+  @override
+  String get bookingRequestTitle => 'Booking Onurudh Pathaou';
+
+  @override
+  String get bookingRequestDateLabel => 'Ghotonar Tarik';
+
+  @override
+  String get bookingRequestDateHint => 'Tarik bachun';
+
+  @override
+  String get bookingRequestEventTypeLabel => 'Ghotonar Prakar';
+
+  @override
+  String get bookingRequestEventTypeHint => 'Ghotonar prakar bachun';
+
+  @override
+  String get bookingRequestEventTypeWedding => 'Bibah';
+
+  @override
+  String get bookingRequestEventTypeBihu => 'Bihu Anusthan';
+
+  @override
+  String get bookingRequestEventTypePuja => 'Puja';
+
+  @override
+  String get bookingRequestEventTypeCollegeFest => 'College Fest';
+
+  @override
+  String get bookingRequestEventTypePrivateParty => 'Nijor Party';
+
+  @override
+  String get bookingRequestEventTypeOther => 'Onayanya';
+
+  @override
+  String get bookingRequestDistrictLabel => 'Zila';
+
+  @override
+  String get bookingRequestDistrictHint => 'Zila bachun';
+
+  @override
+  String get bookingRequestLocationLabel => 'Sthan (gaon/sohor)';
+
+  @override
+  String get bookingRequestLocationHint => 'Gaon ba sohoror nam likhok';
+
+  @override
+  String get bookingRequestAudienceLabel => 'Sankhipto Srotajog';
+
+  @override
+  String get bookingRequestAudienceHint => 'Sankhya likhok';
+
+  @override
+  String get bookingRequestNoteLabel => 'Note (baikalpik)';
+
+  @override
+  String get bookingRequestNoteHint => 'Kono bishesh dorkar...';
+
+  @override
+  String get bookingRequestPhoneLabel => 'Apunar Phone (profile theke)';
+
+  @override
+  String get bookingRequestSubmit => 'Onurudh Pathaou';
+
+  @override
+  String get bookingRequestSubmitting => 'Pathaise...';
+
+  @override
+  String get bookingRequestSuccess => 'Onurudh pathaise! Shilpita jawab dibek.';
+
+  @override
+  String get bookingRequestWhatsAppOffer =>
+      'Shilpiloi WhatsApp message pathaibo?';
+
+  @override
+  String get bookingRequestWhatsAppButton => 'WhatsApp Khulok';
+
+  @override
+  String get bookingRequestDateUnavailable =>
+      'Ei tarik shilpiloi upolobdha nohoi';
+
+  @override
+  String get myBookingsTitle => 'Mor Booking';
+
+  @override
+  String get myBookingsEmpty =>
+      'Konno booking nei. Shilpi khuji onurudh pathaou!';
+
+  @override
+  String get myBookingsStatusPending => 'Apekshat';
+
+  @override
+  String get myBookingsStatusAccepted => 'Angikar Kora';
+
+  @override
+  String get myBookingsStatusDeclined => 'Aswikar Kora';
+
+  @override
+  String get myBookingsStatusCounterOffered => 'Uttar Dam';
+
+  @override
+  String get myBookingsStatusCompleted => 'Purna';
+
+  @override
+  String get myBookingsStatusCancelled => 'Raddho';
+
+  @override
+  String get myBookingsDateLabel => 'Ghotonar Tarik';
+
+  @override
+  String get myBookingsArtistLabel => 'Shilpi';
+
+  @override
+  String get myBookingsActionCancel => 'Raddho Korok';
+
+  @override
+  String get myBookingsActionComplete => 'Purna Korok';
+
+  @override
+  String get myBookingsCancelConfirm => 'Ei bookingta raddho koribo?';
+
+  @override
+  String get myBookingsCompleteConfirm => 'Ei bookingta purna koriboi nischit?';
+
+  @override
+  String get artistRequestsTitle => 'Onurudh';
+
+  @override
+  String get artistRequestsEmpty => 'Konno booking onurudh nei.';
+
+  @override
+  String get artistRequestsAccept => 'Angikar Korok';
+
+  @override
+  String get artistRequestsDecline => 'Aswikar Korok';
+
+  @override
+  String get artistRequestsCounter => 'Bhinno Dam Prastab Korok';
+
+  @override
+  String get artistRequestsCounterLabel => 'Apunar Dam (Rs.)';
+
+  @override
+  String get artistRequestsCounterHint => 'Dam likhok';
+
+  @override
+  String get artistRequestsCounterSubmit => 'Uttar Dam Pathaou';
+
+  @override
+  String get artistRequestsAcceptSuccess =>
+      'Booking angikar korise! Tarik apunar calendarot blok hoi goise.';
+
+  @override
+  String get artistRequestsDeclineSuccess => 'Booking aswikar korise.';
+
+  @override
+  String get artistRequestsCounterSuccess => 'Uttar dam pathaise.';
+
+  @override
+  String get artistRequestsCustomerName => 'Grahek';
+
+  @override
+  String get artistRequestsDateLabel => 'Tarik';
+
+  @override
+  String get artistRequestsEventTypeLabel => 'Ghotona';
+
+  @override
+  String get artistRequestsLocationLabel => 'Sthan';
+
+  @override
+  String get artistRequestsAudienceLabel => 'Srotajog';
+
+  @override
+  String get artistRequestsNoteLabel => 'Note';
+
+  @override
+  String get bookingErrorInvalidTransition =>
+      'Ei karma bartaman statusot anumodito nohoi.';
+
+  @override
+  String get bookingErrorDateTaken => 'Ei tarik anya bookingoi nise.';
+
+  @override
+  String get bookingErrorCancelledByCustomer =>
+      'Ei onurudhta grahekoi raddho korise.';
+
+  @override
+  String get bookingErrorAlreadyResponded =>
+      'Apuni ei onurudhaloi jawab dise achun.';
+
+  @override
+  String get bookingActionFailed =>
+      'Karma biphol. Punoraye prayas koriboi tap korok.';
+
+  @override
+  String get bookingActionRetry => 'Punoraye Chesta Korok';
 }

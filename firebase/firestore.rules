@@ -98,10 +98,76 @@ service cloud.firestore {
     match /bookings/{bookingId} {
       allow read: if request.auth != null
         && (request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.artistId);
+
+      // Customer can create booking only as themselves with status pending
       allow create: if request.auth != null
-        && request.resource.data.customerId == request.auth.uid;
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasAll([
+          'customerId', 'artistId', 'date', 'eventType', 'district',
+          'locationText', 'customerPhone', 'audienceSize', 'note',
+          'status', 'offeredPrice', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.customerId is string
+        && request.resource.data.artistId is string
+        && request.resource.data.date is string
+        && request.resource.data.eventType is string
+        && request.resource.data.district is string
+        && request.resource.data.locationText is string
+        && request.resource.data.customerPhone is string
+        && request.resource.data.audienceSize is int
+        && request.resource.data.note is string
+        && request.resource.data.status is string
+        && (request.resource.data.offeredPrice == null || request.resource.data.offeredPrice is int)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+
+      // Updates: only customer or artist can update, only status, offeredPrice, updatedAt, declineReason allowed to change
       allow update: if request.auth != null
-        && (request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.artistId);
+        && (request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.artistId)
+        && isValidBookingTransition(resource.data, request.resource.data, request.auth.uid);
+
+      function isValidBookingTransition(oldData, newData, actorUid) {
+        // Only allowed fields can change
+        let allowedChangedFields = ['status', 'offeredPrice', 'updatedAt', 'declineReason'];
+        let changedFields = newData.diff(oldData).affectedKeys();
+        let onlyAllowedChanged = changedFields.hasOnly(allowedChangedFields);
+
+        if (!onlyAllowedChanged) {
+          return false;
+        }
+
+        let oldStatus = oldData.status;
+        let newStatus = newData.status;
+        let isCustomer = actorUid == oldData.customerId;
+        let isArtist = actorUid == oldData.artistId;
+
+        // Status transition rules
+        let validTransition = false;
+
+        // Customer allowed transitions
+        if (isCustomer) {
+          validTransition = matchCustomerTransition(oldStatus, newStatus);
+        }
+        // Artist allowed transitions
+        else if (isArtist) {
+          validTransition = matchArtistTransition(oldStatus, newStatus);
+        }
+
+        return validTransition;
+      }
+
+      function matchCustomerTransition(oldStatus, newStatus) {
+        return oldStatus == 'pending' && newStatus == 'cancelled'
+          || oldStatus == 'accepted' && (newStatus == 'completed' || newStatus == 'cancelled')
+          || oldStatus == 'counter_offered' && (newStatus == 'accepted' || newStatus == 'declined' || newStatus == 'cancelled');
+      }
+
+      function matchArtistTransition(oldStatus, newStatus) {
+        return oldStatus == 'pending' && (newStatus == 'accepted' || newStatus == 'declined' || newStatus == 'counter_offered')
+          || oldStatus == 'accepted' && (newStatus == 'completed' || newStatus == 'cancelled')
+          || oldStatus == 'counter_offered' && (newStatus == 'accepted' || newStatus == 'declined' || newStatus == 'cancelled');
+      }
     }
 
     // Favourites: readable and writable only by their owner.

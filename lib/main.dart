@@ -15,7 +15,13 @@ import 'package:dhulia/features/artists/data/artist_repository_impl.dart';
 import 'package:dhulia/features/artists/data/photo_repository_impl.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
 import 'package:dhulia/features/artists/domain/photo_repository.dart';
+import 'package:dhulia/features/booking/data/booking_repository_impl.dart';
+import 'package:dhulia/features/booking/domain/booking_repository.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
+
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError('sharedPreferencesProvider must be overridden');
+});
 
 final artistRepositoryProvider = Provider<ArtistRepository>((ref) {
   return FirestoreArtistRepository(firestore: FirebaseFirestore.instance);
@@ -23,6 +29,10 @@ final artistRepositoryProvider = Provider<ArtistRepository>((ref) {
 
 final photoRepositoryProvider = Provider<PhotoRepository>((ref) {
   return FirestorePhotoRepository(firestore: FirebaseFirestore.instance);
+});
+
+final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
+  return FirestoreBookingRepository(firestore: FirebaseFirestore.instance);
 });
 
 Future<void> main() async {

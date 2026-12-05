@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
@@ -60,7 +61,7 @@ class ArtistDetailScreen extends ConsumerWidget {
               ),
             );
           }
-          return DetailContent(artist: artist, photosAsync: photosAsync);
+          return DetailContent(artist: artist, photosAsync: photosAsync, artistId: artistId);
         },
       ),
     );
@@ -68,10 +69,11 @@ class ArtistDetailScreen extends ConsumerWidget {
 }
 
 class DetailContent extends StatelessWidget {
-  const DetailContent({super.key, required this.artist, required this.photosAsync});
+  const DetailContent({super.key, required this.artist, required this.photosAsync, required this.artistId});
 
   final Artist artist;
   final AsyncValue<List<Photo>> photosAsync;
+  final String artistId;
 
   @override
   Widget build(BuildContext context) {
@@ -191,8 +193,10 @@ class DetailContent extends StatelessWidget {
                     const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: null,
+                      child: FilledButton(
+                        onPressed: () {
+                          GoRouter.of(context).push('/booking/request/$artistId');
+                        },
                         child: Text(l10n.sendBookingRequest),
                       ),
                     ),

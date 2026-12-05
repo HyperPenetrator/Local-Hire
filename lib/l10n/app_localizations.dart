@@ -891,6 +891,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available on all dates'**
   String get availabilityAvailableAllDates;
+
+  /// No description provided for @bookingRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Booking Request'**
+  String get bookingRequestTitle;
+
+  /// No description provided for @bookingRequestDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Date'**
+  String get bookingRequestDateLabel;
+
+  /// No description provided for @bookingRequestDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get bookingRequestDateHint;
+
+  /// No description provided for @bookingRequestEventTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Type'**
+  String get bookingRequestEventTypeLabel;
+
+  /// No description provided for @bookingRequestEventTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select event type'**
+  String get bookingRequestEventTypeHint;
+
+  /// No description provided for @bookingRequestEventTypeWedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding'**
+  String get bookingRequestEventTypeWedding;
+
+  /// No description provided for @bookingRequestEventTypeBihu.
+  ///
+  /// In en, this message translates to:
+  /// **'Bihu Function'**
+  String get bookingRequestEventTypeBihu;
+
+  /// No description provided for @bookingRequestEventTypePuja.
+  ///
+  /// In en, this message translates to:
+  /// **'Puja'**
+  String get bookingRequestEventTypePuja;
+
+  /// No description provided for @bookingRequestEventTypeCollegeFest.
+  ///
+  /// In en, this message translates to:
+  /// **'College Fest'**
+  String get bookingRequestEventTypeCollegeFest;
+
+  /// No description provided for @bookingRequestEventTypePrivateParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Private Party'**
+  String get bookingRequestEventTypePrivateParty;
+
+  /// No description provided for @bookingRequestEventTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get bookingRequestEventTypeOther;
+
+  /// No description provided for @bookingRequestDistrictLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get bookingRequestDistrictLabel;
+
+  /// No description provided for @bookingRequestDistrictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select district'**
+  String get bookingRequestDistrictHint;
+
+  /// No description provided for @bookingRequestLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place (village/town)'**
+  String get bookingRequestLocationLabel;
+
+  /// No description provided for @bookingRequestLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter village or town name'**
+  String get bookingRequestLocationHint;
+
+  /// No description provided for @bookingRequestAudienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate Audience Size'**
+  String get bookingRequestAudienceLabel;
+
+  /// No description provided for @bookingRequestAudienceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number'**
+  String get bookingRequestAudienceHint;
+
+  /// No description provided for @bookingRequestNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get bookingRequestNoteLabel;
+
+  /// No description provided for @bookingRequestNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any special requirements...'**
+  String get bookingRequestNoteHint;
+
+  /// No description provided for @bookingRequestPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Phone (from profile)'**
+  String get bookingRequestPhoneLabel;
+
+  /// No description provided for @bookingRequestSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Request'**
+  String get bookingRequestSubmit;
+
+  /// No description provided for @bookingRequestSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get bookingRequestSubmitting;
+
+  /// No description provided for @bookingRequestSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent! The artist will respond soon.'**
+  String get bookingRequestSuccess;
+
+  /// No description provided for @bookingRequestWhatsAppOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Also send a WhatsApp message to the artist?'**
+  String get bookingRequestWhatsAppOffer;
+
+  /// No description provided for @bookingRequestWhatsAppButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open WhatsApp'**
+  String get bookingRequestWhatsAppButton;
+
+  /// No description provided for @bookingRequestDateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is not available for the artist'**
+  String get bookingRequestDateUnavailable;
+
+  /// No description provided for @myBookingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Bookings'**
+  String get myBookingsTitle;
+
+  /// No description provided for @myBookingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookings yet. Find an artist and send a request!'**
+  String get myBookingsEmpty;
+
+  /// No description provided for @myBookingsStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get myBookingsStatusPending;
+
+  /// No description provided for @myBookingsStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get myBookingsStatusAccepted;
+
+  /// No description provided for @myBookingsStatusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get myBookingsStatusDeclined;
+
+  /// No description provided for @myBookingsStatusCounterOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter Offer'**
+  String get myBookingsStatusCounterOffered;
+
+  /// No description provided for @myBookingsStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get myBookingsStatusCompleted;
+
+  /// No description provided for @myBookingsStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get myBookingsStatusCancelled;
+
+  /// No description provided for @myBookingsDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Date'**
+  String get myBookingsDateLabel;
+
+  /// No description provided for @myBookingsArtistLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get myBookingsArtistLabel;
+
+  /// No description provided for @myBookingsActionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get myBookingsActionCancel;
+
+  /// No description provided for @myBookingsActionComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Completed'**
+  String get myBookingsActionComplete;
+
+  /// No description provided for @myBookingsCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this booking?'**
+  String get myBookingsCancelConfirm;
+
+  /// No description provided for @myBookingsCompleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this booking as completed?'**
+  String get myBookingsCompleteConfirm;
+
+  /// No description provided for @artistRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get artistRequestsTitle;
+
+  /// No description provided for @artistRequestsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No booking requests yet.'**
+  String get artistRequestsEmpty;
+
+  /// No description provided for @artistRequestsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get artistRequestsAccept;
+
+  /// No description provided for @artistRequestsDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get artistRequestsDecline;
+
+  /// No description provided for @artistRequestsCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose Different Price'**
+  String get artistRequestsCounter;
+
+  /// No description provided for @artistRequestsCounterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Price (Rs.)'**
+  String get artistRequestsCounterLabel;
+
+  /// No description provided for @artistRequestsCounterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your price'**
+  String get artistRequestsCounterHint;
+
+  /// No description provided for @artistRequestsCounterSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Counter Offer'**
+  String get artistRequestsCounterSubmit;
+
+  /// No description provided for @artistRequestsAcceptSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking accepted! Date is now blocked on your calendar.'**
+  String get artistRequestsAcceptSuccess;
+
+  /// No description provided for @artistRequestsDeclineSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking declined.'**
+  String get artistRequestsDeclineSuccess;
+
+  /// No description provided for @artistRequestsCounterSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter offer sent.'**
+  String get artistRequestsCounterSuccess;
+
+  /// No description provided for @artistRequestsCustomerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get artistRequestsCustomerName;
+
+  /// No description provided for @artistRequestsDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get artistRequestsDateLabel;
+
+  /// No description provided for @artistRequestsEventTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get artistRequestsEventTypeLabel;
+
+  /// No description provided for @artistRequestsLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get artistRequestsLocationLabel;
+
+  /// No description provided for @artistRequestsAudienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience'**
+  String get artistRequestsAudienceLabel;
+
+  /// No description provided for @artistRequestsNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get artistRequestsNoteLabel;
+
+  /// No description provided for @bookingErrorInvalidTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is not allowed for the current status.'**
+  String get bookingErrorInvalidTransition;
+
+  /// No description provided for @bookingErrorDateTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This date was taken by another booking.'**
+  String get bookingErrorDateTaken;
+
+  /// No description provided for @bookingErrorCancelledByCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was cancelled by the customer.'**
+  String get bookingErrorCancelledByCustomer;
+
+  /// No description provided for @bookingErrorAlreadyResponded.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already responded to this request.'**
+  String get bookingErrorAlreadyResponded;
+
+  /// No description provided for @bookingActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Action failed. Tap to retry.'**
+  String get bookingActionFailed;
+
+  /// No description provided for @bookingActionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get bookingActionRetry;
 }
 
 class _AppLocalizationsDelegate

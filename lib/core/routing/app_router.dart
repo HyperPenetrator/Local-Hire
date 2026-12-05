@@ -10,6 +10,9 @@ import 'package:dhulia/features/artists/presentation/artist_detail_screen.dart';
 import 'package:dhulia/features/artists/presentation/customer_home_screen.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
 import 'package:dhulia/features/artists/presentation/photo_grid_editor_demo.dart';
+import 'package:dhulia/features/booking/presentation/artist_requests_screen.dart';
+import 'package:dhulia/features/booking/presentation/booking_request_screen.dart';
+import 'package:dhulia/features/booking/presentation/my_bookings_screen.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -18,6 +21,9 @@ class AppRoutes {
   static const String artistDetail = '/artist/:id';
   static const String artistProfileEditor = '/artist/profile';
   static const String artistAvailability = '/artist/availability';
+  static const String bookingRequest = '/booking/request/:artistId';
+  static const String myBookings = '/bookings/my';
+  static const String artistRequests = '/bookings/requests';
   static const String photoEditorDemo = '/demo/photo-editor';
 }
 
@@ -51,6 +57,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => ArtistAvailabilityCalendar(
           artistId: state.pathParameters['id']!,
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.bookingRequest,
+        builder: (context, state) {
+          final artistId = state.pathParameters['artistId']!;
+          return BookingRequestScreen(artistId: artistId);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.myBookings,
+        builder: (context, state) => const MyBookingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.artistRequests,
+        builder: (context, state) => const ArtistRequestsScreen(),
       ),
       if (kDebugMode)
         GoRoute(

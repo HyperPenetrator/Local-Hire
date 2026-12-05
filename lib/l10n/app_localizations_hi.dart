@@ -429,4 +429,205 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get availabilityAvailableAllDates => 'Sabhi tareekhon mein uplabdh';
+
+  @override
+  String get bookingRequestTitle => 'Booking Anuroop Bhejein';
+
+  @override
+  String get bookingRequestDateLabel => 'Ivrent Ki Tareekh';
+
+  @override
+  String get bookingRequestDateHint => 'Tareekh chunein';
+
+  @override
+  String get bookingRequestEventTypeLabel => 'Ivrent Ka Prakar';
+
+  @override
+  String get bookingRequestEventTypeHint => 'Ivrent ka prakar chunein';
+
+  @override
+  String get bookingRequestEventTypeWedding => 'Shaadi';
+
+  @override
+  String get bookingRequestEventTypeBihu => 'Bihu Karyakram';
+
+  @override
+  String get bookingRequestEventTypePuja => 'Puja';
+
+  @override
+  String get bookingRequestEventTypeCollegeFest => 'College Fest';
+
+  @override
+  String get bookingRequestEventTypePrivateParty => 'Niji Party';
+
+  @override
+  String get bookingRequestEventTypeOther => 'Any';
+
+  @override
+  String get bookingRequestDistrictLabel => 'Jila';
+
+  @override
+  String get bookingRequestDistrictHint => 'Jila chunein';
+
+  @override
+  String get bookingRequestLocationLabel => 'Sthaan (gaon/shehar)';
+
+  @override
+  String get bookingRequestLocationHint => 'Gaon ya shehar ka naam darj karein';
+
+  @override
+  String get bookingRequestAudienceLabel => 'Anumanit Darshak Sankhya';
+
+  @override
+  String get bookingRequestAudienceHint => 'Sankhya darj karein';
+
+  @override
+  String get bookingRequestNoteLabel => 'Note (vaikalpik)';
+
+  @override
+  String get bookingRequestNoteHint => 'Koi vishesh aavashyakta...';
+
+  @override
+  String get bookingRequestPhoneLabel => 'Aapka Phone (profile se)';
+
+  @override
+  String get bookingRequestSubmit => 'Anuroop Bhejein';
+
+  @override
+  String get bookingRequestSubmitting => 'Bhej rahe hain...';
+
+  @override
+  String get bookingRequestSuccess =>
+      'Anuroop bhej diya gaya! Kalaakar jaldi jawab denge.';
+
+  @override
+  String get bookingRequestWhatsAppOffer =>
+      'Kya kalaakar ko WhatsApp message bhi bhejna chahte hain?';
+
+  @override
+  String get bookingRequestWhatsAppButton => 'WhatsApp Kholein';
+
+  @override
+  String get bookingRequestDateUnavailable =>
+      'Yeh tareekh kalaakar ke liye uplabdh nahi hai';
+
+  @override
+  String get myBookingsTitle => 'Mere Bookings';
+
+  @override
+  String get myBookingsEmpty =>
+      'Koi booking nahi. Ek kalaakar dhoondhein aur anuroop bhejein!';
+
+  @override
+  String get myBookingsStatusPending => 'Pratiksharat';
+
+  @override
+  String get myBookingsStatusAccepted => 'Sweekrit';
+
+  @override
+  String get myBookingsStatusDeclined => 'Asweekrit';
+
+  @override
+  String get myBookingsStatusCounterOffered => 'Counter Offer';
+
+  @override
+  String get myBookingsStatusCompleted => 'Purna';
+
+  @override
+  String get myBookingsStatusCancelled => 'Raddh';
+
+  @override
+  String get myBookingsDateLabel => 'Ivrent Ki Tareekh';
+
+  @override
+  String get myBookingsArtistLabel => 'Kalaakar';
+
+  @override
+  String get myBookingsActionCancel => 'Raddh Karein';
+
+  @override
+  String get myBookingsActionComplete => 'Purna Chinhit Karein';
+
+  @override
+  String get myBookingsCancelConfirm =>
+      'Kya aap is booking ko raddh karna chahte hain?';
+
+  @override
+  String get myBookingsCompleteConfirm =>
+      'Kya aap is booking ko purna chinhit karna chahte hain?';
+
+  @override
+  String get artistRequestsTitle => 'Anuroop';
+
+  @override
+  String get artistRequestsEmpty => 'Koi booking anuroop nahi.';
+
+  @override
+  String get artistRequestsAccept => 'Sweekar Karein';
+
+  @override
+  String get artistRequestsDecline => 'Asweekar Karein';
+
+  @override
+  String get artistRequestsCounter => 'Alag Keemat Prastavit Karein';
+
+  @override
+  String get artistRequestsCounterLabel => 'Aapki Keemat (Rs.)';
+
+  @override
+  String get artistRequestsCounterHint => 'Keemat darj karein';
+
+  @override
+  String get artistRequestsCounterSubmit => 'Counter Offer Bhejein';
+
+  @override
+  String get artistRequestsAcceptSuccess =>
+      'Booking sweekrit! Tareekh ab aapke calendar par block hai.';
+
+  @override
+  String get artistRequestsDeclineSuccess => 'Booking asweekrit.';
+
+  @override
+  String get artistRequestsCounterSuccess => 'Counter offer bhej diya gaya.';
+
+  @override
+  String get artistRequestsCustomerName => 'Graahak';
+
+  @override
+  String get artistRequestsDateLabel => 'Tareekh';
+
+  @override
+  String get artistRequestsEventTypeLabel => 'Ivrent';
+
+  @override
+  String get artistRequestsLocationLabel => 'Sthaan';
+
+  @override
+  String get artistRequestsAudienceLabel => 'Darshak';
+
+  @override
+  String get artistRequestsNoteLabel => 'Note';
+
+  @override
+  String get bookingErrorInvalidTransition =>
+      'Ye karyavahi bartaman status ke liye anumati nahi hai.';
+
+  @override
+  String get bookingErrorDateTaken =>
+      'Ye tareekh anya booking dwara le li gayi hai.';
+
+  @override
+  String get bookingErrorCancelledByCustomer =>
+      'Ye anuroop graahak dwara raddh kiya gaya tha.';
+
+  @override
+  String get bookingErrorAlreadyResponded =>
+      'Aap is anuroop ka jawab pehle hi de chuke hain.';
+
+  @override
+  String get bookingActionFailed =>
+      'Karyavahi viphal. Punah prayas karne ke liye tap karein.';
+
+  @override
+  String get bookingActionRetry => 'Punah Prayas Karein';
 }

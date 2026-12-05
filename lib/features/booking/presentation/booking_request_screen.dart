@@ -1,0 +1,514 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'package:dhulia/core/errors/app_error.dart';
+import 'package:dhulia/core/sync/sync_chip.dart';
+import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/utils/id_generator.dart';
+import 'package:dhulia/core/utils/write_optimistic.dart';
+import 'package:dhulia/features/artists/domain/artist_model.dart';
+import 'package:dhulia/features/artists/domain/artist_repository.dart';
+import 'package:dhulia/features/booking/domain/booking_model.dart';
+import 'package:dhulia/l10n/app_localizations.dart';
+import 'package:dhulia/main.dart' as app_main;
+
+final _artistProvider = FutureProvider.family<Artist?, String>((ref, artistId) async {
+  final repository = ref.watch(app_main.artistRepositoryProvider);
+  return repository.getArtist(artistId);
+});
+
+class BookingRequestScreen extends ConsumerStatefulWidget {
+  const BookingRequestScreen({super.key, required this.artistId});
+
+  final String artistId;
+
+  @override
+  ConsumerState<BookingRequestScreen> createState() => _BookingRequestScreenState();
+}
+
+class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _locationController = TextEditingController();
+  final _audienceController = TextEditingController();
+  final _noteController = TextEditingController();
+
+  DateTime? _selectedDate;
+  String? _selectedEventType;
+  String? _selectedDistrict;
+  bool _isSubmitting = false;
+  String? _bookingId;
+  String? _whatsAppUrl;
+  OptimisticWriteResult<Booking>? _writeResult;
+
+  static const List<String> _eventTypes = [
+    'wedding',
+    'bihu_function',
+    'puja',
+    'college_fest',
+    'private_party',
+    'other',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserProfile();
+  }
+
+  @override
+  void dispose() {
+    _locationController.dispose();
+    _audienceController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadUserProfile() async {
+    final prefs = ref.read(app_main.sharedPreferencesProvider);
+    _audienceController.text = '50';
+  }
+
+  String _eventTypeLabel(String eventType, AppLocalizations l10n) {
+    switch (eventType) {
+      case 'wedding':
+        return l10n.bookingRequestEventTypeWedding;
+      case 'bihu_function':
+        return l10n.bookingRequestEventTypeBihu;
+      case 'puja':
+        return l10n.bookingRequestEventTypePuja;
+      case 'college_fest':
+        return l10n.bookingRequestEventTypeCollegeFest;
+      case 'private_party':
+        return l10n.bookingRequestEventTypePrivateParty;
+      case 'other':
+        return l10n.bookingRequestEventTypeOther;
+      default:
+        return eventType;
+    }
+  }
+
+  bool _isDateAvailable(DateTime date, Artist artist) {
+    final isoDate = DateFormat('yyyy-MM-dd').format(date);
+    return !artist.unavailableDates.contains(isoDate);
+  }
+
+  Future<void> _pickDate(Artist artist) async {
+    final now = DateTime.now();
+    final initialDate = _selectedDate ??
+        now.add(const Duration(days: 1));
+    final firstDate = now.add(const Duration(days: 1));
+    final lastDate = now.add(const Duration(days: 365 * 2));
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate.isBefore(firstDate) ? firstDate : initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      selectableDayPredicate: (day) => _isDateAvailable(day, artist),
+      helpText: AppLocalizations.of(context).bookingRequestDateHint,
+    );
+
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
+
+  Future<void> _submit(Artist artist) async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_selectedDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestDateHint)),
+      );
+      return;
+    }
+    if (_selectedEventType == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestEventTypeHint)),
+      );
+      return;
+    }
+    if (_selectedDistrict == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestDistrictHint)),
+      );
+      return;
+    }
+    if (_locationController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestLocationHint)),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final prefs = ref.read(app_main.sharedPreferencesProvider);
+      final customerId = prefs.getString('userId') ?? '';
+      final customerPhone = prefs.getString('userPhone') ?? '';
+
+      if (customerId.isEmpty) {
+        throw const UnknownError();
+      }
+
+      final bookingId = const IdGenerator().generate();
+      _bookingId = bookingId;
+
+      final booking = Booking(
+        id: bookingId,
+        customerId: customerId,
+        artistId: artist.id,
+        date: DateFormat('yyyy-MM-dd').format(_selectedDate!),
+        eventType: _selectedEventType!,
+        district: _selectedDistrict!,
+        locationText: _locationController.text.trim(),
+        customerPhone: customerPhone,
+        audienceSize: int.tryParse(_audienceController.text.trim()) ?? 0,
+        note: _noteController.text.trim(),
+        status: BookingStatus.pending,
+        offeredPrice: null,
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+      );
+
+      final repository = ref.read(app_main.bookingRepositoryProvider);
+      _writeResult = repository.createBookingOptimistic(
+        booking: booking,
+        onSuccess: (b) {
+          if (mounted) {
+            _buildWhatsAppUrl(b, artist);
+            _showSuccessDialog(b);
+          }
+        },
+        onError: (error) {
+          if (mounted) {
+            final message = error is AppError
+                ? error.localizedMessage(AppLocalizations.of(context))
+                : AppLocalizations.of(context).errorUnknown;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(message)),
+            );
+          }
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).errorUnknown)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
+
+  void _buildWhatsAppUrl(Booking booking, Artist artist) {
+    final l10n = AppLocalizations.of(context);
+    final eventTypeLabel = _eventTypeLabel(booking.eventType, l10n);
+    final message = 'Booking request for $eventTypeLabel on ${booking.date} at ${booking.locationText}, ${booking.district}. Please check the Dhulia app for details.';
+    final encodedMessage = Uri.encodeComponent(message);
+    _whatsAppUrl = 'https://wa.me/${artist.whatsapp}?text=$encodedMessage';
+  }
+
+  void _showSuccessDialog(Booking booking) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(AppLocalizations.of(context).bookingRequestSuccess),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(AppLocalizations.of(context).bookingRequestWhatsAppOffer),
+            const SizedBox(height: 16),
+            if (_whatsAppUrl != null)
+              FilledButton.icon(
+                onPressed: () => _launchWhatsApp(dialogContext),
+                icon: const Icon(Icons.chat),
+                label: Text(AppLocalizations.of(context).bookingRequestWhatsAppButton),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              Navigator.pop(context);
+            },
+            child: Text(AppLocalizations.of(context).continueButton),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _launchWhatsApp(BuildContext context) async {
+    if (_whatsAppUrl == null) return;
+    try {
+      await launchUrl(Uri.parse(_whatsAppUrl!), mode: LaunchMode.platformDefault);
+      if (context.mounted) Navigator.pop(context);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).errorUnknown)),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    final artistAsync = ref.watch(_artistProvider(widget.artistId));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.bookingRequestTitle)),
+      body: artistAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) {
+          final appError = error is AppError ? error : mapFirebaseException(error);
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(appError.localizedMessage(l10n), textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => ref.invalidate(_artistProvider(widget.artistId)),
+                  child: Text(l10n.retry),
+                ),
+              ],
+            ),
+          );
+        },
+        data: (artist) {
+          if (artist == null) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.people_outline, size: 48, color: Colors.grey),
+                  const SizedBox(height: 12),
+                  Text(l10n.errorNotFound, style: const TextStyle(fontSize: 16)),
+                ],
+              ),
+            );
+          }
+          return _BookingForm(
+            artist: artist,
+            formKey: _formKey,
+            locationController: _locationController,
+            audienceController: _audienceController,
+            noteController: _noteController,
+            selectedDate: _selectedDate,
+            selectedEventType: _selectedEventType,
+            selectedDistrict: _selectedDistrict,
+            isSubmitting: _isSubmitting,
+            writeResult: _writeResult,
+            eventTypes: _eventTypes,
+            eventTypeLabel: _eventTypeLabel,
+            isDateAvailable: (date) => _isDateAvailable(date, artist),
+            onPickDate: () => _pickDate(artist),
+            onEventTypeChanged: (value) => setState(() => _selectedEventType = value),
+            onDistrictChanged: (value) => setState(() => _selectedDistrict = value),
+            onSubmit: () => _submit(artist),
+            onWhatsAppLaunch: _whatsAppUrl != null ? () => _launchWhatsApp(context) : null,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BookingForm extends StatelessWidget {
+  const _BookingForm({
+    required this.artist,
+    required this.formKey,
+    required this.locationController,
+    required this.audienceController,
+    required this.noteController,
+    required this.selectedDate,
+    required this.selectedEventType,
+    required this.selectedDistrict,
+    required this.isSubmitting,
+    required this.writeResult,
+    required this.eventTypes,
+    required this.eventTypeLabel,
+    required this.isDateAvailable,
+    required this.onPickDate,
+    required this.onEventTypeChanged,
+    required this.onDistrictChanged,
+    required this.onSubmit,
+    this.onWhatsAppLaunch,
+  });
+
+  final Artist artist;
+  final GlobalKey<FormState> formKey;
+  final TextEditingController locationController;
+  final TextEditingController audienceController;
+  final TextEditingController noteController;
+  final DateTime? selectedDate;
+  final String? selectedEventType;
+  final String? selectedDistrict;
+  final bool isSubmitting;
+  final OptimisticWriteResult<Booking>? writeResult;
+  final List<String> eventTypes;
+  final String Function(String, AppLocalizations) eventTypeLabel;
+  final bool Function(DateTime) isDateAvailable;
+  final VoidCallback onPickDate;
+  final ValueChanged<String?> onEventTypeChanged;
+  final ValueChanged<String?> onDistrictChanged;
+  final VoidCallback onSubmit;
+  final VoidCallback? onWhatsAppLaunch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Form(
+      key: formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.bookingRequestDateLabel, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: onPickDate,
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        hintText: l10n.bookingRequestDateHint,
+                        suffixIcon: const Icon(Icons.calendar_today),
+                      ),
+                      child: Text(
+                        selectedDate != null
+                            ? DateFormat('EEE, MMM d, yyyy').format(selectedDate!)
+                            : l10n.bookingRequestDateHint,
+                        style: TextStyle(
+                          color: selectedDate != null
+                              ? theme.colorScheme.onSurface
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (selectedDate != null && !isDateAvailable(selectedDate!))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        l10n.bookingRequestDateUnavailable,
+                        style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            value: selectedEventType,
+            decoration: InputDecoration(
+              labelText: l10n.bookingRequestEventTypeLabel,
+              hintText: l10n.bookingRequestEventTypeHint,
+            ),
+            items: eventTypes.map((type) {
+              return DropdownMenuItem(
+                value: type,
+                child: Text(eventTypeLabel(type, l10n)),
+              );
+            }).toList(),
+            onChanged: onEventTypeChanged,
+            validator: (value) => value == null ? l10n.bookingRequestEventTypeHint : null,
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            value: selectedDistrict,
+            decoration: InputDecoration(
+              labelText: l10n.bookingRequestDistrictLabel,
+              hintText: l10n.bookingRequestDistrictHint,
+            ),
+            items: artist.districts.map((district) {
+              return DropdownMenuItem(value: district, child: Text(district));
+            }).toList(),
+            onChanged: onDistrictChanged,
+            validator: (value) => value == null ? l10n.bookingRequestDistrictHint : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: locationController,
+            decoration: InputDecoration(
+              labelText: l10n.bookingRequestLocationLabel,
+              hintText: l10n.bookingRequestLocationHint,
+            ),
+            validator: (value) =>
+                value?.trim().isEmpty ?? true ? l10n.bookingRequestLocationHint : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: audienceController,
+            decoration: InputDecoration(
+              labelText: l10n.bookingRequestAudienceLabel,
+              hintText: l10n.bookingRequestAudienceHint,
+            ),
+            keyboardType: TextInputType.number,
+            validator: (value) {
+              if (value?.trim().isEmpty ?? true) return l10n.bookingRequestAudienceHint;
+              if (int.tryParse(value!) == null) return 'Enter a valid number';
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: noteController,
+            decoration: InputDecoration(
+              labelText: l10n.bookingRequestNoteLabel,
+              hintText: l10n.bookingRequestNoteHint,
+            ),
+            maxLines: 3,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '${l10n.bookingRequestPhoneLabel}: ${audienceController.text.isNotEmpty ? "..." : "N/A"}',
+            style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: isSubmitting ? null : onSubmit,
+            child: isSubmitting
+                ? Text(l10n.bookingRequestSubmitting)
+                : Text(l10n.bookingRequestSubmit),
+          ),
+          if (writeResult != null) ...[
+            const SizedBox(height: 16),
+            SyncChip(
+              state: SyncState.pendingSync,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

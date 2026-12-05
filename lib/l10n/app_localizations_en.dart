@@ -425,4 +425,201 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get availabilityAvailableAllDates => 'Available on all dates';
+
+  @override
+  String get bookingRequestTitle => 'Send Booking Request';
+
+  @override
+  String get bookingRequestDateLabel => 'Event Date';
+
+  @override
+  String get bookingRequestDateHint => 'Select date';
+
+  @override
+  String get bookingRequestEventTypeLabel => 'Event Type';
+
+  @override
+  String get bookingRequestEventTypeHint => 'Select event type';
+
+  @override
+  String get bookingRequestEventTypeWedding => 'Wedding';
+
+  @override
+  String get bookingRequestEventTypeBihu => 'Bihu Function';
+
+  @override
+  String get bookingRequestEventTypePuja => 'Puja';
+
+  @override
+  String get bookingRequestEventTypeCollegeFest => 'College Fest';
+
+  @override
+  String get bookingRequestEventTypePrivateParty => 'Private Party';
+
+  @override
+  String get bookingRequestEventTypeOther => 'Other';
+
+  @override
+  String get bookingRequestDistrictLabel => 'District';
+
+  @override
+  String get bookingRequestDistrictHint => 'Select district';
+
+  @override
+  String get bookingRequestLocationLabel => 'Place (village/town)';
+
+  @override
+  String get bookingRequestLocationHint => 'Enter village or town name';
+
+  @override
+  String get bookingRequestAudienceLabel => 'Approximate Audience Size';
+
+  @override
+  String get bookingRequestAudienceHint => 'Enter number';
+
+  @override
+  String get bookingRequestNoteLabel => 'Note (optional)';
+
+  @override
+  String get bookingRequestNoteHint => 'Any special requirements...';
+
+  @override
+  String get bookingRequestPhoneLabel => 'Your Phone (from profile)';
+
+  @override
+  String get bookingRequestSubmit => 'Send Request';
+
+  @override
+  String get bookingRequestSubmitting => 'Sending...';
+
+  @override
+  String get bookingRequestSuccess =>
+      'Request sent! The artist will respond soon.';
+
+  @override
+  String get bookingRequestWhatsAppOffer =>
+      'Also send a WhatsApp message to the artist?';
+
+  @override
+  String get bookingRequestWhatsAppButton => 'Open WhatsApp';
+
+  @override
+  String get bookingRequestDateUnavailable =>
+      'This date is not available for the artist';
+
+  @override
+  String get myBookingsTitle => 'My Bookings';
+
+  @override
+  String get myBookingsEmpty =>
+      'No bookings yet. Find an artist and send a request!';
+
+  @override
+  String get myBookingsStatusPending => 'Pending';
+
+  @override
+  String get myBookingsStatusAccepted => 'Accepted';
+
+  @override
+  String get myBookingsStatusDeclined => 'Declined';
+
+  @override
+  String get myBookingsStatusCounterOffered => 'Counter Offer';
+
+  @override
+  String get myBookingsStatusCompleted => 'Completed';
+
+  @override
+  String get myBookingsStatusCancelled => 'Cancelled';
+
+  @override
+  String get myBookingsDateLabel => 'Event Date';
+
+  @override
+  String get myBookingsArtistLabel => 'Artist';
+
+  @override
+  String get myBookingsActionCancel => 'Cancel';
+
+  @override
+  String get myBookingsActionComplete => 'Mark Completed';
+
+  @override
+  String get myBookingsCancelConfirm => 'Cancel this booking?';
+
+  @override
+  String get myBookingsCompleteConfirm => 'Mark this booking as completed?';
+
+  @override
+  String get artistRequestsTitle => 'Requests';
+
+  @override
+  String get artistRequestsEmpty => 'No booking requests yet.';
+
+  @override
+  String get artistRequestsAccept => 'Accept';
+
+  @override
+  String get artistRequestsDecline => 'Decline';
+
+  @override
+  String get artistRequestsCounter => 'Propose Different Price';
+
+  @override
+  String get artistRequestsCounterLabel => 'Your Price (Rs.)';
+
+  @override
+  String get artistRequestsCounterHint => 'Enter your price';
+
+  @override
+  String get artistRequestsCounterSubmit => 'Send Counter Offer';
+
+  @override
+  String get artistRequestsAcceptSuccess =>
+      'Booking accepted! Date is now blocked on your calendar.';
+
+  @override
+  String get artistRequestsDeclineSuccess => 'Booking declined.';
+
+  @override
+  String get artistRequestsCounterSuccess => 'Counter offer sent.';
+
+  @override
+  String get artistRequestsCustomerName => 'Customer';
+
+  @override
+  String get artistRequestsDateLabel => 'Date';
+
+  @override
+  String get artistRequestsEventTypeLabel => 'Event';
+
+  @override
+  String get artistRequestsLocationLabel => 'Place';
+
+  @override
+  String get artistRequestsAudienceLabel => 'Audience';
+
+  @override
+  String get artistRequestsNoteLabel => 'Note';
+
+  @override
+  String get bookingErrorInvalidTransition =>
+      'This action is not allowed for the current status.';
+
+  @override
+  String get bookingErrorDateTaken => 'This date was taken by another booking.';
+
+  @override
+  String get bookingErrorCancelledByCustomer =>
+      'This request was cancelled by the customer.';
+
+  @override
+  String get bookingErrorAlreadyResponded =>
+      'You have already responded to this request.';
+
+  @override
+  String get bookingActionFailed => 'Action failed. Tap to retry.';
+
+  @override
+  String get bookingActionRetry => 'Retry';
 }
