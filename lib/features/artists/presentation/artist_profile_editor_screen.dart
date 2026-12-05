@@ -1,0 +1,1266 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:dhulia/core/sync/sync_chip.dart';
+import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/features/artists/data/static_data.dart';
+import 'package:dhulia/features/artists/domain/artist_model.dart';
+import 'package:dhulia/features/artists/domain/artist_repository.dart';
+import 'package:dhulia/features/artists/domain/photo_model.dart';
+import 'package:dhulia/features/artists/domain/photo_repository.dart';
+import 'package:dhulia/features/artists/domain/validation.dart';
+import 'package:dhulia/features/artists/presentation/photo_grid_editor.dart';
+import 'package:dhulia/l10n/app_localizations.dart';
+import 'package:dhulia/main.dart' as main;
+
+/// Provider for the current artist's profile (watches the document)
+final artistProfileProvider = StreamProvider.family<Artist?, String>((ref, artistId) {
+  final repository = ref.watch(main.artistRepositoryProvider);
+  return repository.watchArtist(artistId);
+});
+
+/// Provider for the artist's photos
+final artistPhotosProvider = StreamProvider.family<List<Photo>, String>((ref, artistId) {
+  final repository = ref.watch(main.photoRepositoryProvider);
+  return repository.watchPhotos(artistId);
+});
+
+/// State for the artist profile editor
+class ArtistProfileEditorState {
+  const ArtistProfileEditorState({
+    this.name = '',
+    this.nameLower = '',
+    this.categories = const [],
+    this.groupSize = '',
+    this.districts = const [],
+    this.priceFrom = 0,
+    this.priceNote = '',
+    this.languages = const [],
+    this.bio = '',
+    this.videoLinks = const [],
+    this.phone = '',
+    this.whatsapp = '',
+    this.unavailableDates = const [],
+    this.coverThumb,
+    this.photos = const [],
+    this.syncState = SyncState.synced,
+    this.photoSyncStates = const {},
+    this.isSaving = false,
+    this.validationErrors = const {},
+    this.missingFields = const [],
+  });
+
+  final String name;
+  final String nameLower;
+  final List<String> categories;
+  final String groupSize;
+  final List<String> districts;
+  final int priceFrom;
+  final String priceNote;
+  final List<String> languages;
+  final String bio;
+  final List<String> videoLinks;
+  final String phone;
+  final String whatsapp;
+  final List<String> unavailableDates;
+  final Uint8List? coverThumb;
+  final List<PhotoGridItem> photos;
+  final SyncState syncState;
+  final Map<int, SyncState> photoSyncStates;
+  final bool isSaving;
+  final Map<String, String> validationErrors;
+  final List<String> missingFields;
+
+  ArtistProfileEditorState copyWith({
+    String? name,
+    String? nameLower,
+    List<String>? categories,
+    String? groupSize,
+    List<String>? districts,
+    int? priceFrom,
+    String? priceNote,
+    List<String>? languages,
+    String? bio,
+    List<String>? videoLinks,
+    String? phone,
+    String? whatsapp,
+    List<String>? unavailableDates,
+    Uint8List? coverThumb,
+    List<PhotoGridItem>? photos,
+    SyncState? syncState,
+    Map<int, SyncState>? photoSyncStates,
+    bool? isSaving,
+    Map<String, String>? validationErrors,
+    List<String>? missingFields,
+  }) {
+    return ArtistProfileEditorState(
+      name: name ?? this.name,
+      nameLower: nameLower ?? this.nameLower,
+      categories: categories ?? this.categories,
+      groupSize: groupSize ?? this.groupSize,
+      districts: districts ?? this.districts,
+      priceFrom: priceFrom ?? this.priceFrom,
+      priceNote: priceNote ?? this.priceNote,
+      languages: languages ?? this.languages,
+      bio: bio ?? this.bio,
+      videoLinks: videoLinks ?? this.videoLinks,
+      phone: phone ?? this.phone,
+      whatsapp: whatsapp ?? this.whatsapp,
+      unavailableDates: unavailableDates ?? this.unavailableDates,
+      coverThumb: coverThumb ?? this.coverThumb,
+      photos: photos ?? this.photos,
+      syncState: syncState ?? this.syncState,
+      photoSyncStates: photoSyncStates ?? this.photoSyncStates,
+      isSaving: isSaving ?? this.isSaving,
+      validationErrors: validationErrors ?? this.validationErrors,
+      missingFields: missingFields ?? this.missingFields,
+    );
+  }
+}
+
+/// Notifier for the artist profile editor
+class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState> {
+  ArtistProfileEditorNotifier({
+    required this.artistId,
+    required this.artistRepository,
+    required this.photoRepository,
+    required Artist initialArtist,
+    required List<Photo> initialPhotos,
+  }) : super(_initialState(initialArtist, initialPhotos));
+
+  final String artistId;
+  final ArtistRepository artistRepository;
+  final PhotoRepository photoRepository;
+
+  static ArtistProfileEditorState _initialState(Artist artist, List<Photo> photos) {
+    final photoItems = photos.asMap().entries.map((entry) {
+      final index = entry.key;
+      final photo = entry.value;
+      return PhotoGridItem(
+        id: photo.id,
+        thumb: photo.thumb,
+        full: photo.full,
+        isCover: index == 0,
+      );
+    }).toList();
+
+    final missingFields = getMissingProfileFields(
+      name: artist.name,
+      categories: artist.categories,
+      districts: artist.districts,
+      priceFrom: artist.priceFrom,
+      photoCount: photos.length,
+    );
+
+    return ArtistProfileEditorState(
+      name: artist.name,
+      nameLower: artist.nameLower,
+      categories: artist.categories,
+      groupSize: artist.groupSize,
+      districts: artist.districts,
+      priceFrom: artist.priceFrom,
+      priceNote: artist.priceNote,
+      languages: artist.languages,
+      bio: artist.bio,
+      videoLinks: artist.videoLinks,
+      phone: artist.phone,
+      whatsapp: artist.whatsapp,
+      unavailableDates: artist.unavailableDates,
+      coverThumb: artist.coverThumb,
+      photos: photoItems,
+      missingFields: missingFields,
+    );
+  }
+
+  void updateName(String name) {
+    final nameLower = name.toLowerCase();
+    final missingFields = getMissingProfileFields(
+      name: name,
+      categories: state.categories,
+      districts: state.districts,
+      priceFrom: state.priceFrom,
+      photoCount: state.photos.length,
+    );
+    state = state.copyWith(
+      name: name,
+      nameLower: nameLower,
+      missingFields: missingFields,
+    );
+    _clearError('name');
+  }
+
+  void updateCategories(List<String> categories) {
+    final missingFields = getMissingProfileFields(
+      name: state.name,
+      categories: categories,
+      districts: state.districts,
+      priceFrom: state.priceFrom,
+      photoCount: state.photos.length,
+    );
+    state = state.copyWith(
+      categories: categories,
+      missingFields: missingFields,
+    );
+    _clearError('categories');
+  }
+
+  void updateGroupSize(String groupSize) {
+    state = state.copyWith(groupSize: groupSize);
+  }
+
+  void updateDistricts(List<String> districts) {
+    final missingFields = getMissingProfileFields(
+      name: state.name,
+      categories: state.categories,
+      districts: districts,
+      priceFrom: state.priceFrom,
+      photoCount: state.photos.length,
+    );
+    state = state.copyWith(
+      districts: districts,
+      missingFields: missingFields,
+    );
+    _clearError('districts');
+  }
+
+  void updatePriceFrom(int priceFrom) {
+    final missingFields = getMissingProfileFields(
+      name: state.name,
+      categories: state.categories,
+      districts: state.districts,
+      priceFrom: priceFrom,
+      photoCount: state.photos.length,
+    );
+    state = state.copyWith(
+      priceFrom: priceFrom,
+      missingFields: missingFields,
+    );
+    _clearError('priceFrom');
+  }
+
+  void updatePriceNote(String priceNote) {
+    state = state.copyWith(priceNote: priceNote);
+  }
+
+  void updateLanguages(List<String> languages) {
+    state = state.copyWith(languages: languages);
+  }
+
+  void updateBio(String bio) {
+    state = state.copyWith(bio: bio);
+    _clearError('bio');
+  }
+
+  void updateVideoLinks(List<String> videoLinks) {
+    state = state.copyWith(videoLinks: videoLinks);
+    _clearError('videoLinks');
+  }
+
+  void updatePhone(String phone) {
+    state = state.copyWith(phone: phone);
+  }
+
+  void updateWhatsApp(String whatsapp) {
+    state = state.copyWith(whatsapp: whatsapp);
+  }
+
+  void addPhoto(PhotoGridItem photo) {
+    final newPhotos = [...state.photos, photo];
+    final missingFields = getMissingProfileFields(
+      name: state.name,
+      categories: state.categories,
+      districts: state.districts,
+      priceFrom: state.priceFrom,
+      photoCount: newPhotos.length,
+    );
+    state = state.copyWith(
+      photos: newPhotos,
+      coverThumb: state.coverThumb ?? photo.thumb,
+      missingFields: missingFields,
+    );
+  }
+
+  void deletePhoto(int index) {
+    if (state.photos.length <= 1) return;
+
+    final isCover = index == 0;
+    final newPhotos = List<PhotoGridItem>.from(state.photos);
+    newPhotos.removeAt(index);
+
+    final updatedPhotos = newPhotos.asMap().entries.map((entry) {
+      final newIndex = entry.key;
+      final photo = entry.value;
+      return PhotoGridItem(
+        id: photo.id,
+        thumb: photo.thumb,
+        full: photo.full,
+        isCover: newIndex == 0,
+      );
+    }).toList();
+
+    Uint8List? newCoverThumb = state.coverThumb;
+    if (isCover && updatedPhotos.isNotEmpty) {
+      newCoverThumb = updatedPhotos.first.thumb;
+    }
+
+    final missingFields = getMissingProfileFields(
+      name: state.name,
+      categories: state.categories,
+      districts: state.districts,
+      priceFrom: state.priceFrom,
+      photoCount: updatedPhotos.length,
+    );
+
+    state = state.copyWith(
+      photos: updatedPhotos,
+      coverThumb: newCoverThumb,
+      missingFields: missingFields,
+    );
+  }
+
+  void reorderPhotos(List<PhotoGridItem> newOrder) {
+    state = state.copyWith(photos: newOrder);
+  }
+
+  void setCover(int index) {
+    final newPhotos = state.photos.asMap().entries.map((entry) {
+      final newIndex = entry.key;
+      final photo = entry.value;
+      return PhotoGridItem(
+        id: photo.id,
+        thumb: photo.thumb,
+        full: photo.full,
+        isCover: newIndex == index,
+      );
+    }).toList();
+
+    state = state.copyWith(
+      photos: newPhotos,
+      coverThumb: newPhotos[index].thumb,
+    );
+  }
+
+  void updatePhotoSyncState(int index, SyncState syncState) {
+    final newSyncStates = Map<int, SyncState>.from(state.photoSyncStates);
+    newSyncStates[index] = syncState;
+    state = state.copyWith(photoSyncStates: newSyncStates);
+  }
+
+  void _clearError(String field) {
+    if (state.validationErrors.containsKey(field)) {
+      final newErrors = Map<String, String>.from(state.validationErrors);
+      newErrors.remove(field);
+      state = state.copyWith(validationErrors: newErrors);
+    }
+  }
+
+  Future<void> saveProfile(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+
+    // Validate all fields
+    final errors = validateArtistProfile(
+      name: state.name,
+      categories: state.categories,
+      groupSize: state.groupSize,
+      districts: state.districts,
+      priceFrom: state.priceFrom,
+      priceNote: state.priceNote,
+      languages: state.languages,
+      bio: state.bio,
+      videoLinks: state.videoLinks,
+      phone: state.phone,
+      whatsapp: state.whatsapp,
+    );
+
+    if (errors.isNotEmpty) {
+      state = state.copyWith(validationErrors: errors);
+      return;
+    }
+
+    state = state.copyWith(isSaving: true, syncState: SyncState.pendingSync);
+
+    try {
+      final data = <String, dynamic>{
+        'name': state.name,
+        'nameLower': state.nameLower,
+        'categories': state.categories,
+        'groupSize': state.groupSize,
+        'districts': state.districts,
+        'priceFrom': state.priceFrom,
+        'priceNote': state.priceNote,
+        'languages': state.languages,
+        'bio': state.bio,
+        'videoLinks': state.videoLinks,
+        'phone': state.phone,
+        'whatsapp': state.whatsapp,
+        'coverThumb': state.coverThumb,
+      };
+
+      await artistRepository.updateArtist(
+        artistId: artistId,
+        data: data,
+      );
+
+      state = state.copyWith(
+        isSaving: false,
+        syncState: SyncState.synced,
+      );
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.profileSaveSuccess)),
+        );
+      }
+    } catch (e) {
+      state = state.copyWith(
+        isSaving: false,
+        syncState: SyncState.failed,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.profileSaveError)),
+        );
+      }
+    }
+  }
+}
+
+/// Provider for the artist profile editor notifier
+final artistProfileEditorProvider =
+    StateNotifierProvider.family<ArtistProfileEditorNotifier, ArtistProfileEditorState, String>(
+        (ref, artistId) {
+  final artistRepository = ref.watch(main.artistRepositoryProvider);
+  final photoRepository = ref.watch(main.photoRepositoryProvider);
+
+  return ArtistProfileEditorNotifier(
+    artistId: artistId,
+    artistRepository: artistRepository,
+    photoRepository: photoRepository,
+    initialArtist: const Artist(
+      id: '',
+      name: '',
+      nameLower: '',
+      categories: [],
+      groupSize: '',
+      districts: [],
+      priceFrom: 0,
+      priceNote: '',
+      languages: [],
+      bio: '',
+      videoLinks: [],
+      phone: '',
+      whatsapp: '',
+      unavailableDates: [],
+      verified: false,
+      ratingSum: 0,
+      ratingCount: 0,
+      hidden: false,
+    ),
+    initialPhotos: [],
+  );
+});
+
+/// Provider to track if the editor has been initialized
+final artistProfileEditorInitializedProvider = StateProvider.family<bool, String>((ref, artistId) {
+  return false;
+});
+
+/// Screen for editing artist profile
+class ArtistProfileEditorScreen extends ConsumerStatefulWidget {
+  const ArtistProfileEditorScreen({super.key});
+
+  @override
+  ConsumerState<ArtistProfileEditorScreen> createState() => _ArtistProfileEditorScreenState();
+}
+
+class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorScreen> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _priceFromController;
+  late final TextEditingController _priceNoteController;
+  late final TextEditingController _languagesController;
+  late final TextEditingController _bioController;
+  late final List<TextEditingController> _videoLinkControllers;
+  late final TextEditingController _phoneController;
+  late final TextEditingController _whatsappController;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController();
+    _priceFromController = TextEditingController();
+    _priceNoteController = TextEditingController();
+    _languagesController = TextEditingController();
+    _bioController = TextEditingController();
+    _videoLinkControllers = [TextEditingController()];
+    _phoneController = TextEditingController();
+    _whatsappController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _priceFromController.dispose();
+    _priceNoteController.dispose();
+    _languagesController.dispose();
+    _bioController.dispose();
+    for (final c in _videoLinkControllers) c.dispose();
+    _phoneController.dispose();
+    _whatsappController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    const artistId = 'current_user_id';
+
+    final artistAsync = ref.watch(artistProfileProvider(artistId));
+    final photosAsync = ref.watch(artistPhotosProvider(artistId));
+    final districtsAsync = ref.watch(districtDataProvider);
+    final categories = ref.watch(artistCategoriesProvider);
+    final groupSizes = ref.watch(groupSizesProvider);
+
+    return artistAsync.when(
+      data: (artist) {
+        return photosAsync.when(
+          data: (photos) {
+            return districtsAsync.when(
+              data: (districtData) {
+                return _buildEditor(
+                  context,
+                  l10n,
+                  theme,
+                  artist,
+                  photos,
+                  districtData,
+                  categories,
+                  groupSizes,
+                  artistId,
+                );
+              },
+              loading: () => _buildLoading(context, l10n),
+              error: (e, _) => _buildError(context, l10n, e.toString()),
+            );
+          },
+          loading: () => _buildLoading(context, l10n),
+          error: (e, _) => _buildError(context, l10n, e.toString()),
+        );
+      },
+      loading: () => _buildLoading(context, l10n),
+      error: (e, _) => _buildError(context, l10n, e.toString()),
+    );
+  }
+
+  Widget _buildLoading(BuildContext context, AppLocalizations l10n) {
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.editProfileTitle)),
+      body: const Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  Widget _buildError(BuildContext context, AppLocalizations l10n, String error) {
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.editProfileTitle)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(l10n.errorUnknown),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => context.pop(),
+              child: Text(l10n.continueButton),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEditor(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    Artist? artist,
+    List<Photo> photos,
+    DistrictData districtData,
+    List<String> categories,
+    List<String> groupSizes,
+    String artistId,
+  ) {
+    if (!_initialized && artist != null) {
+      _initialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _initializeEditor(artist, photos, artistId);
+        }
+      });
+    }
+
+    final editorState = ref.watch(artistProfileEditorProvider(artistId));
+    final isInitialized = ref.watch(artistProfileEditorInitializedProvider(artistId));
+
+    if (isInitialized) {
+      _syncControllers(editorState);
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.editProfileTitle),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: SyncChip(state: editorState.syncState),
+            ),
+          ),
+        ],
+      ),
+      body: _buildForm(
+        context,
+        l10n,
+        theme,
+        artist,
+        photos,
+        districtData,
+        categories,
+        groupSizes,
+        editorState,
+        artistId,
+      ),
+    );
+  }
+
+  void _initializeEditor(Artist artist, List<Photo> photos, String artistId) {
+    _nameController.text = artist.name;
+    _priceFromController.text = artist.priceFrom.toString();
+    _priceNoteController.text = artist.priceNote;
+    _languagesController.text = artist.languages.join(', ');
+    _bioController.text = artist.bio;
+    _phoneController.text = artist.phone;
+    _whatsappController.text = artist.whatsapp;
+
+    // Dispose old controllers and create new ones
+    for (final c in _videoLinkControllers) {
+      c.dispose();
+    }
+    _videoLinkControllers.clear();
+    _videoLinkControllers.addAll(
+      artist.videoLinks.map((link) => TextEditingController(text: link)),
+    );
+    if (_videoLinkControllers.isEmpty) {
+      _videoLinkControllers.add(TextEditingController());
+    }
+
+    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
+    notifier.updateName(artist.name);
+    notifier.updateCategories(artist.categories);
+    notifier.updateGroupSize(artist.groupSize);
+    notifier.updateDistricts(artist.districts);
+    notifier.updatePriceFrom(artist.priceFrom);
+    notifier.updatePriceNote(artist.priceNote);
+    notifier.updateLanguages(artist.languages);
+    notifier.updateBio(artist.bio);
+    notifier.updateVideoLinks(artist.videoLinks);
+    notifier.updatePhone(artist.phone);
+    notifier.updateWhatsApp(artist.whatsapp);
+
+    for (int i = 0; i < photos.length; i++) {
+      final photo = photos[i];
+      notifier.addPhoto(PhotoGridItem(
+        id: photo.id,
+        thumb: photo.thumb,
+        full: photo.full,
+        isCover: i == 0,
+      ));
+    }
+
+    ref.read(artistProfileEditorInitializedProvider(artistId).notifier).state = true;
+  }
+
+  void _syncControllers(ArtistProfileEditorState state) {
+    _nameController.text = state.name;
+    _priceFromController.text = state.priceFrom.toString();
+    _priceNoteController.text = state.priceNote;
+    _languagesController.text = state.languages.join(', ');
+    _bioController.text = state.bio;
+    _phoneController.text = state.phone;
+    _whatsappController.text = state.whatsapp;
+
+    while (_videoLinkControllers.length < state.videoLinks.length) {
+      _videoLinkControllers.add(TextEditingController());
+    }
+    for (int i = 0; i < state.videoLinks.length && i < _videoLinkControllers.length; i++) {
+      if (_videoLinkControllers[i].text != state.videoLinks[i]) {
+        _videoLinkControllers[i].text = state.videoLinks[i];
+      }
+    }
+    while (_videoLinkControllers.length > state.videoLinks.length && _videoLinkControllers.length > 1) {
+      _videoLinkControllers.removeLast().dispose();
+    }
+  }
+
+  Widget _buildForm(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    Artist? artist,
+    List<Photo> photos,
+    DistrictData districtData,
+    List<String> categories,
+    List<String> groupSizes,
+    ArtistProfileEditorState editorState,
+    String artistId,
+  ) {
+    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
+
+    return Form(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (artist != null) _buildCompletenessIndicator(l10n, editorState),
+          const SizedBox(height: 16),
+
+          _buildTextField(
+            controller: _nameController,
+            label: l10n.profileNameLabel,
+            hint: l10n.profileNameHint,
+            errorText: editorState.validationErrors['name'],
+            onChanged: notifier.updateName,
+          ),
+          const SizedBox(height: 16),
+
+          _buildMultiSelectChips(
+            label: l10n.profileCategoryLabel,
+            options: categories,
+            selected: editorState.categories,
+            onChanged: notifier.updateCategories,
+            l10n: l10n,
+            errorText: editorState.validationErrors['categories'],
+          ),
+          const SizedBox(height: 16),
+
+          _buildSingleSelectChips(
+            label: l10n.profileGroupSizeLabel,
+            options: groupSizes,
+            selected: editorState.groupSize,
+            onChanged: notifier.updateGroupSize,
+            l10n: l10n,
+          ),
+          const SizedBox(height: 16),
+
+          _buildDistrictSelector(
+            label: l10n.profileDistrictsLabel,
+            districtData: districtData,
+            selected: editorState.districts,
+            onChanged: notifier.updateDistricts,
+            l10n: l10n,
+            errorText: editorState.validationErrors['districts'],
+          ),
+          const SizedBox(height: 16),
+
+          Row(
+            children: [
+              Expanded(
+                child: _buildTextField(
+                  controller: _priceFromController,
+                  label: l10n.profilePriceFromLabel,
+                  hint: l10n.profilePriceFromHint,
+                  keyboardType: TextInputType.number,
+                  errorText: editorState.validationErrors['priceFrom'],
+                  onChanged: (value) => notifier.updatePriceFrom(int.tryParse(value) ?? 0),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: _buildTextField(
+                  controller: _priceNoteController,
+                  label: l10n.profilePriceNoteLabel,
+                  hint: l10n.profilePriceNoteHint,
+                  errorText: null,
+                  onChanged: notifier.updatePriceNote,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          _buildTextField(
+            controller: _languagesController,
+            label: l10n.profileLanguagesLabel,
+            hint: l10n.profileLanguagesHint,
+            errorText: null,
+            onChanged: (value) => notifier.updateLanguages(
+              value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()),
+          ),
+          const SizedBox(height: 16),
+
+          _buildBioField(
+            controller: _bioController,
+            label: l10n.profileBioLabel,
+            hint: l10n.profileBioHint,
+            errorText: editorState.validationErrors['bio'],
+            l10n: l10n,
+            onChanged: notifier.updateBio,
+          ),
+          const SizedBox(height: 16),
+
+          _buildVideoLinksField(
+            controllers: _videoLinkControllers,
+            label: l10n.profileVideoLinksLabel,
+            hint: l10n.profileVideoLinkHint,
+            errorText: editorState.validationErrors['videoLinks'],
+            l10n: l10n,
+                onAdd: () {
+                  setState(() {
+                    _videoLinkControllers.add(TextEditingController());
+                  });
+                  _updateVideoLinksFromControllers();
+                },
+                onRemove: (index) {
+                  if (_videoLinkControllers.length > 1) {
+                    setState(() {
+                      _videoLinkControllers[index].dispose();
+                      _videoLinkControllers.removeAt(index);
+                    });
+                    _updateVideoLinksFromControllers();
+                  }
+                },
+                onChanged: _updateVideoLinksFromControllers,
+          ),
+          const SizedBox(height: 16),
+
+          _buildPhoneField(
+            controller: _phoneController,
+            label: l10n.profilePhoneLabel,
+            hint: l10n.profilePhoneHint,
+            warning: l10n.profilePhoneWarning,
+            errorText: null,
+            onChanged: notifier.updatePhone,
+          ),
+          const SizedBox(height: 16),
+
+          _buildPhoneField(
+            controller: _whatsappController,
+            label: l10n.profileWhatsAppLabel,
+            hint: l10n.profileWhatsAppHint,
+            warning: l10n.profileWhatsAppWarning,
+            errorText: null,
+            onChanged: notifier.updateWhatsApp,
+          ),
+          const SizedBox(height: 24),
+
+          if (artist != null)
+            PhotoGridEditor(
+              photos: editorState.photos,
+              onAddPhoto: () {},
+              onDeletePhoto: notifier.deletePhoto,
+              onReorderPhotos: notifier.reorderPhotos,
+              onSetCover: notifier.setCover,
+              syncStates: editorState.photoSyncStates,
+            ),
+          const SizedBox(height: 24),
+
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: editorState.isSaving ? null : () => notifier.saveProfile(context),
+              child: editorState.isSaving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.saveProfile),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  void _updateVideoLinksFromControllers() {
+    final notifier = ref.read(artistProfileEditorProvider('current_user_id').notifier);
+    final links = _videoLinkControllers
+        .map((c) => c.text.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    notifier.updateVideoLinks(links);
+  }
+
+  Widget _buildCompletenessIndicator(
+    AppLocalizations l10n,
+    ArtistProfileEditorState state,
+  ) {
+    final missingFields = state.missingFields;
+    final isComplete = missingFields.isEmpty;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isComplete ? Icons.check_circle : Icons.info_outline,
+                  color: isComplete ? Colors.green : Colors.orange,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.profileCompletenessTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isComplete
+                  ? l10n.profileCompletenessComplete
+                  : l10n.profileCompletenessMissing(missingFields.join(', ')),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    TextInputType keyboardType = TextInputType.text,
+    String? errorText,
+    required void Function(String) onChanged,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        errorText: errorText,
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _buildMultiSelectChips({
+    required String label,
+    required List<String> options,
+    required List<String> selected,
+    required void Function(List<String>) onChanged,
+    required AppLocalizations l10n,
+    String? errorText,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: options.map((option) {
+            final isSelected = selected.contains(option);
+            final displayText = _getLocalizedString(l10n, option);
+            return FilterChip(
+              label: Text(displayText),
+              selected: isSelected,
+              onSelected: (isSelectedNow) {
+                final newSelected = List<String>.from(selected);
+                if (isSelectedNow) {
+                  newSelected.add(option);
+                } else {
+                  newSelected.remove(option);
+                }
+                onChanged(newSelected);
+              },
+            );
+          }).toList(),
+        ),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              errorText,
+              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSingleSelectChips({
+    required String label,
+    required List<String> options,
+    required String selected,
+    required void Function(String) onChanged,
+    required AppLocalizations l10n,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: options.map((option) {
+            final isSelected = selected == option;
+            final displayText = _getLocalizedString(l10n, option);
+            return ChoiceChip(
+              label: Text(displayText),
+              selected: isSelected,
+              onSelected: (selected) {
+                if (selected) onChanged(option);
+              },
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  String _getLocalizedString(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'categoryBihuDancer': return l10n.categoryBihuDancer;
+      case 'categoryDhulia': return l10n.categoryDhulia;
+      case 'categoryDhol': return l10n.categoryDhol;
+      case 'categoryPepaPlayer': return l10n.categoryPepaPlayer;
+      case 'categoryGogona': return l10n.categoryGogona;
+      case 'categoryToka': return l10n.categoryToka;
+      case 'categoryBihuTroupe': return l10n.categoryBihuTroupe;
+      case 'categoryBand': return l10n.categoryBand;
+      case 'categoryOther': return l10n.categoryOther;
+      case 'groupSizeSolo': return l10n.groupSizeSolo;
+      case 'groupSize2to5': return l10n.groupSize2to5;
+      case 'groupSize6to15': return l10n.groupSize6to15;
+      case 'groupSize15Plus': return l10n.groupSize15Plus;
+      case 'stateAssam': return l10n.stateAssam;
+      case 'stateArunachalPradesh': return l10n.stateArunachalPradesh;
+      case 'stateManipur': return l10n.stateManipur;
+      case 'stateMeghalaya': return l10n.stateMeghalaya;
+      case 'stateMizoram': return l10n.stateMizoram;
+      case 'stateNagaland': return l10n.stateNagaland;
+      case 'stateSikkim': return l10n.stateSikkim;
+      case 'stateTripura': return l10n.stateTripura;
+      default: return key;
+    }
+  }
+
+  Widget _buildDistrictSelector({
+    required String label,
+    required DistrictData districtData,
+    required List<String> selected,
+    required void Function(List<String>) onChanged,
+    required AppLocalizations l10n,
+    String? errorText,
+  }) {
+    final stateEntries = districtData.districtsByState.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        ExpansionPanelList(
+          expansionCallback: (index, isExpanded) {},
+          children: stateEntries.map((entry) {
+            final stateKey = entry.key;
+            final districts = entry.value;
+            final stateLabel = _getLocalizedString(l10n, 'state$stateKey');
+
+            return ExpansionPanel(
+              headerBuilder: (context, isExpanded) => ListTile(
+                title: Text(stateLabel),
+                subtitle: Text('${districts.length} districts'),
+              ),
+              body: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                    children: districts.map((district) {
+                      final isSelected = selected.contains(district);
+                      return FilterChip(
+                        label: Text(district),
+                        selected: isSelected,
+                        onSelected: (isSelectedNow) {
+                          final newSelected = List<String>.from(selected);
+                          if (isSelectedNow) {
+                            newSelected.add(district);
+                          } else {
+                            newSelected.remove(district);
+                          }
+                          onChanged(newSelected);
+                        },
+                      );
+                    }).toList(),
+                ),
+              ),
+              isExpanded: false,
+            );
+          }).toList(),
+        ),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              errorText,
+              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildBioField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    String? errorText,
+    required AppLocalizations l10n,
+    required void Function(String) onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextFormField(
+          controller: controller,
+          maxLines: 4,
+          maxLength: 300,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: hint,
+            errorText: errorText,
+            border: const OutlineInputBorder(),
+            counterText: '${controller.text.length}/300',
+          ),
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVideoLinksField({
+    required List<TextEditingController> controllers,
+    required String label,
+    required String hint,
+    String? errorText,
+    required AppLocalizations l10n,
+    required VoidCallback onAdd,
+    required void Function(int) onRemove,
+    required void Function() onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.titleSmall),
+            if (controllers.length < 3)
+              TextButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(l10n.addVideoLink),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ...controllers.asMap().entries.map((entry) {
+          final index = entry.key;
+          final controller = entry.value;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: controller,
+                    decoration: InputDecoration(
+                      hintText: hint,
+                      errorText: index == controllers.length - 1 ? errorText : null,
+                      border: const OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.link),
+                    ),
+                    onChanged: (_) => onChanged(),
+                  ),
+                ),
+                if (controllers.length > 1)
+                  IconButton(
+                    onPressed: () => onRemove(index),
+                    icon: const Icon(Icons.remove_circle_outline),
+                    tooltip: l10n.removeVideoLink,
+                  ),
+              ],
+            ),
+          );
+        }),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              errorText,
+              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildPhoneField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required String warning,
+    String? errorText,
+    required void Function(String) onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextFormField(
+          controller: controller,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: hint,
+            errorText: errorText,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: onChanged,
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, size: 14, color: Theme.of(context).colorScheme.secondary),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                warning,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

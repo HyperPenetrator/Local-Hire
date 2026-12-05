@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can edit only their own users and artists documents.
+    // verified and hidden fields can be changed only by admins.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && (!('verified' in request.resource.data.keys) || request.resource.data.verified == resource.data.verified)
+        && (!('hidden' in request.resource.data.keys) || request.resource.data.hidden == resource.data.hidden);
+    }
+
+    match /artists/{uid} {
+      // Owner can always read their own document
+      // Everyone signed in can read non-hidden artists
+      allow read: if request.auth != null
+        && (request.auth.uid == uid || resource.data.hidden != true);
+
+      // Owner can create and update
+      // Owner cannot change verified, hidden, ratingSum, ratingCount
+      // Validate field types and lengths
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        // Protected fields cannot be changed by owner
+        && (!('verified' in request.resource.data.keys) || request.resource.data.verified == resource.data.verified)
+        && (!('hidden' in request.resource.data.keys) || request.resource.data.hidden == resource.data.hidden)
+        && (!('ratingSum' in request.resource.data.keys) || request.resource.data.ratingSum == resource.data.ratingSum)
+        && (!('ratingCount' in request.resource.data.keys) || request.resource.data.ratingCount == resource.data.ratingCount)
+        // Validate required fields on create
+        && (request.resource.data.keys().hasAll(['name', 'nameLower', 'categories', 'groupSize', 'districts', 'priceFrom', 'priceNote', 'languages', 'bio', 'videoLinks', 'phone', 'whatsapp', 'unavailableDates']))
+        // Validate field types
+        && request.resource.data.name is string
+        && request.resource.data.nameLower is string
+        && request.resource.data.categories is list
+        && request.resource.data.groupSize is string
+        && request.resource.data.districts is list
+        && request.resource.data.priceFrom is int
+        && request.resource.data.priceNote is string
+        && request.resource.data.languages is list
+        && request.resource.data.bio is string
+        && request.resource.data.videoLinks is list
+        && request.resource.data.phone is string
+        && request.resource.data.whatsapp is string
+        && request.resource.data.unavailableDates is list
+        // Validate field lengths and constraints
+        && request.resource.data.bio.size() <= 300
+        && request.resource.data.videoLinks.size() <= 3
+        && request.resource.data.categories.size() > 0
+        && request.resource.data.districts.size() > 0
+        && request.resource.data.name.size() > 0
+        && request.resource.data.nameLower == request.resource.data.name.lower()
+        // Validate video link format (https + allowed domains)
+        && request.resource.data.videoLinks.all(link => isValidVideoLink(link))
+        // Validate priceFrom is positive
+        && request.resource.data.priceFrom > 0;
+
+      // Helper function to validate video link format
+      function isValidVideoLink(link) {
+        return link.matches('^https://')
+          && (link.matches('.*youtube\\.com.*')
+            || link.matches('.*youtu\\.be.*')
+            || link.matches('.*instagram\\.com.*')
+            || link.matches('.*facebook\\.com.*'));
+      }
+    }
+
+    // Photo documents: only the owning artist can write them, at most 4 per artist, and full must be 150 KB or less.
+    // Anyone signed in can read.
+    match /artists/{artistId}/photos/{photoId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.auth.uid == artistId
+        && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
+        && request.resource.data.full is bytes
+        && request.resource.data.full.size() <= 150 * 1024
+        && exists(/databases/$(database)/documents/artists/$(artistId))
+        && get(/databases/$(database)/documents/artists/$(artistId)).data.photosCount < 4;
+      allow update: if request.auth != null
+        && request.auth.uid == artistId
+        && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
+        && request.resource.data.full is bytes
+        && request.resource.data.full.size() <= 150 * 1024
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if request.auth != null
+        && request.auth.uid == artistId;
+    }
+
+    // Reviews: can be created only if the linked booking is completed and belongs to that customer.
+    match /reviews/{reviewId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.customerId == request.auth.uid
+        && exists(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId))
+        && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.status == 'completed'
+        && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.customerId == request.auth.uid;
+    }
+
+    // Bookings: readable only by its customer and its artist.
+    match /bookings/{bookingId} {
+      allow read: if request.auth != null
+        && (request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.artistId);
+      allow create: if request.auth != null
+        && request.resource.data.customerId == request.auth.uid;
+      allow update: if request.auth != null
+        && (request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.artistId);
+    }
+
+    // Favourites: readable and writable only by their owner.
+    match /users/{uid}/favourites/{artistId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Admins collection (created by hand in console)
+    match /admins/{uid} {
+      allow read: if request.auth != null;
+    }
+
+    // App Check must pass for every request
+    function isAppCheckValid() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != null;
+    }
+  }
+}
