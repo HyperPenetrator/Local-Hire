@@ -630,4 +630,65 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get bookingActionRetry => 'Punah Prayas Karein';
+
+  @override
+  String get signInTitle => 'Sign in karein';
+
+  @override
+  String get signInWithGoogle => 'Google se sign in karein';
+
+  @override
+  String get signInSubtitle => 'Google ke saath jari rakhein';
+
+  @override
+  String get signInError =>
+      'Sign in mein vifalta hui. Kripya punah prayas karein.';
+
+  @override
+  String get roleSelectionTitle => 'Apni bhumika chunein';
+
+  @override
+  String get roleSelectionSubtitle => 'Aap grahak hain ya kalakar?';
+
+  @override
+  String get roleCustomer => 'Grahak';
+
+  @override
+  String get roleArtist => 'Kalakar';
+
+  @override
+  String get nameLabel => 'Nam';
+
+  @override
+  String get nameHint => 'Apna nam darj karein';
+
+  @override
+  String get phoneEntryTitle => 'Phone number';
+
+  @override
+  String get phoneEntrySubtitle => 'Apna phone/WhatsApp number darj karein';
+
+  @override
+  String get phoneLabel => 'Phone number';
+
+  @override
+  String get phoneHint => 'udaharan: 9876543210';
+
+  @override
+  String get phoneError => 'Ek manya 10 ank ka phone number darj karein';
+
+  @override
+  String get phoneSave => 'Save karein';
+
+  @override
+  String get settingsTitle => 'Setein';
+
+  @override
+  String get settingsLanguage => 'Bhasha';
+
+  @override
+  String get settingsSignOut => 'Sign out karein';
+
+  @override
+  String get settingsSignOutConfirm => 'Kya aap sign out karna chahte hain?';
 }

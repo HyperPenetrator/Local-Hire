@@ -233,19 +233,22 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) {
                 final appError = error is AppError ? error : mapFirebaseException(error);
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(appError.localizedMessage(l10n), textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      FilledButton(
-                        onPressed: () => ref
-                            .read(homeArtistsProvider.notifier)
-                            .refresh(filters: ref.read(discoveryFiltersProvider)),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
+                return OverflowBox(
+                  maxHeight: double.infinity,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(appError.localizedMessage(l10n), textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          onPressed: () => ref
+                              .read(homeArtistsProvider.notifier)
+                              .refresh(filters: ref.read(discoveryFiltersProvider)),
+                          child: Text(l10n.retry),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -262,41 +265,48 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     }
 
     if (state.offlineEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.wifi_off, size: 48, color: Colors.grey),
-            const SizedBox(height: 12),
-            Text(l10n.offlineEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
-              child: Text(l10n.retry),
-            ),
-          ],
+      return OverflowBox(
+        maxHeight: double.infinity,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.wifi_off, size: 48, color: Colors.grey),
+              const SizedBox(height: 12),
+              Text(l10n.offlineEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
+                child: Text(l10n.retry),
+              ),
+            ],
+          ),
         ),
       );
     }
 
     if (state.error != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(state.error!.localizedMessage(l10n), textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
-              child: Text(l10n.retry),
-            ),
-          ],
+      return OverflowBox(
+        maxHeight: double.infinity,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(state.error!.localizedMessage(l10n), textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
+                child: Text(l10n.retry),
+              ),
+            ],
+          ),
         ),
       );
     }
 
     if (state.artists.isEmpty) {
-      return Center(
+      return OverflowBox(
+        maxHeight: double.infinity,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

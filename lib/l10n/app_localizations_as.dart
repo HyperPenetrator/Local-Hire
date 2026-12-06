@@ -628,4 +628,65 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get bookingActionRetry => 'Punoraye Chesta Korok';
+
+  @override
+  String get signInTitle => 'Sign in kora';
+
+  @override
+  String get signInWithGoogle => 'Google dwara sign in kora';
+
+  @override
+  String get signInSubtitle => 'Google dwara abagaman korok';
+
+  @override
+  String get signInError =>
+      'Sign-in biphol. Anugroho kori punoraye prayas korok.';
+
+  @override
+  String get roleSelectionTitle => 'Apunar bhumika bachoni korok';
+
+  @override
+  String get roleSelectionSubtitle => 'Apuni graheki ki shilpi?';
+
+  @override
+  String get roleCustomer => 'Grahek';
+
+  @override
+  String get roleArtist => 'Shilpi';
+
+  @override
+  String get nameLabel => 'Nam';
+
+  @override
+  String get nameHint => 'Apunar nam likhok';
+
+  @override
+  String get phoneEntryTitle => 'Phone nombor';
+
+  @override
+  String get phoneEntrySubtitle => 'Apunar phone/WhatsApp nombor likhok';
+
+  @override
+  String get phoneLabel => 'Phone nombor';
+
+  @override
+  String get phoneHint => 'udaharan: 9876543210';
+
+  @override
+  String get phoneError => 'Ekti manya 10 okhorer phone nombor likhok';
+
+  @override
+  String get phoneSave => 'Save korok';
+
+  @override
+  String get settingsTitle => 'Sothikarok';
+
+  @override
+  String get settingsLanguage => 'Bhasha';
+
+  @override
+  String get settingsSignOut => 'Sign out kora';
+
+  @override
+  String get settingsSignOutConfirm => 'Apuni sign out koriboi nischit?';
 }

@@ -12,7 +12,8 @@ artists/{uid}
   name, nameLower, categories[], groupSize, districts[], priceFrom, priceNote,
   languages[], bio, coverThumb (bytes, at most 15 KB), videoLinks[], phone, whatsapp,
   unavailableDates[] (ISO yyyy-mm-dd),
-  verified (bool), ratingSum, ratingCount (average = sum / count), hidden (bool)
+  verified (bool), ratingSum, ratingCount (average = sum / count), hidden (bool),
+  photosCount (int, number of photos in the artists/{uid}/photos subcollection)
 
 artists/{uid}/photos/{photoId}
   order, thumb (bytes), full (bytes), createdAt
@@ -25,7 +26,7 @@ admins/{uid}
 
 bookings/{bookingId}
   customerId, artistId, date, eventType, district, locationText,
-  customerPhone, audienceSize, note, status, offeredPrice, createdAt, updatedAt
+  customerPhone, audienceSize, note, status, offeredPrice, declineReason, createdAt, updatedAt
 
 reviews/{reviewId}
   bookingId, artistId, customerId, rating, text, createdAt

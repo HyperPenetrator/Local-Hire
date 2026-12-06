@@ -622,4 +622,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingActionRetry => 'Retry';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get signInSubtitle => 'Continue with Google';
+
+  @override
+  String get signInError => 'Sign-in failed. Please try again.';
+
+  @override
+  String get roleSelectionTitle => 'Choose your role';
+
+  @override
+  String get roleSelectionSubtitle => 'Are you a customer or an artist?';
+
+  @override
+  String get roleCustomer => 'Customer';
+
+  @override
+  String get roleArtist => 'Artist';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get nameHint => 'Enter your name';
+
+  @override
+  String get phoneEntryTitle => 'Phone number';
+
+  @override
+  String get phoneEntrySubtitle => 'Enter your phone/WhatsApp number';
+
+  @override
+  String get phoneLabel => 'Phone number';
+
+  @override
+  String get phoneHint => 'e.g. 9876543210';
+
+  @override
+  String get phoneError => 'Enter a valid 10-digit phone number';
+
+  @override
+  String get phoneSave => 'Save';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsSignOut => 'Sign out';
+
+  @override
+  String get settingsSignOutConfirm => 'Are you sure you want to sign out?';
 }
