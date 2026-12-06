@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhulia: how the app would look</title>
+<style>
+:root{
+  --red:#a8142b; --red-d:#7d0e20; --ink:#1d1a1a; --muted:#6f6764; --bone:#fbfaf7;
+  --line:#e6e0d8; --gold:#c8962c; --river:#0f4448; --paper:#ffffff; --amber:#fff1d0;
+  --page:#efeae2;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Bengali","Noto Sans Devanagari",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--page);color:var(--ink);font-family:var(--sans);line-height:1.4}
+header.top{padding:28px 24px 8px;max-width:1280px;margin:0 auto}
+header.top h1{font-family:var(--serif);font-size:30px;color:var(--red-d);font-weight:700}
+header.top p{max-width:60ch;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:28px;padding:20px 24px 48px;overflow-x:auto;max-width:1280px;margin:0 auto}
+figure{flex:0 0 auto;width:300px}
+figcaption{margin-top:12px;font-size:14px;color:var(--muted);max-width:300px}
+figcaption b{color:var(--ink);display:block;font-size:15px}
+.phone{width:300px;height:620px;border:9px solid #201c1c;border-radius:36px;background:var(--bone);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{height:26px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:11px;font-weight:600;background:var(--paper)}
+.gamosa{height:9px;flex:none;background:
+  linear-gradient(135deg,transparent 38%,#fff 38% 62%,transparent 62%) 0 0/9px 9px,
+  linear-gradient(45deg,transparent 38%,#fff 38% 62%,transparent 62%) 0 0/9px 9px,var(--red)}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding:12px 14px 16px}
+.scroll::-webkit-scrollbar{display:none}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px;background:var(--paper)}
+.mark{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--red)}
+.lang{display:flex;gap:4px}
+.lang button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:3px 9px;cursor:pointer;color:var(--ink)}
+.lang button.on{background:var(--red);border-color:var(--red);color:#fff}
+h2{font-family:var(--serif);font-size:20px;line-height:1.2;margin:6px 0 10px}
+.search{border:1px solid var(--line);background:var(--paper);border-radius:22px;padding:10px 14px;font-size:14px;color:var(--muted);margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.chip{flex:none;font-size:12px;padding:6px 11px;border-radius:15px;background:var(--paper);border:1px solid var(--line)}
+.chip.on{background:var(--river);border-color:var(--river);color:#fff}
+.filters{display:flex;gap:6px;margin-bottom:12px;font-size:12px}
+.filters span{border:1px dashed #b9afa5;border-radius:6px;padding:4px 8px;color:var(--ink)}
+.card{display:flex;gap:11px;background:var(--paper);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px;margin-bottom:10px}
+.cover{flex:none;width:76px;height:84px;border-radius:10px 10px 4px 10px;display:grid;place-items:center;font-size:30px}
+.c1{background:linear-gradient(160deg,#f4c95d,#c8512c)}
+.c2{background:linear-gradient(160deg,#7fc1b6,#0f4448)}
+.c3{background:linear-gradient(160deg,#e9a0b0,#7d0e20)}
+.card h3{font-size:15px;display:flex;align-items:center;gap:5px;line-height:1.2}
+.ok{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--river);color:#fff;font-size:10px}
+.meta{font-size:12px;color:var(--muted);margin-top:3px}
+.price{font-size:13px;font-weight:600;color:var(--red-d);margin-top:6px}
+.star{color:var(--gold)}
+nav.tabs{flex:none;display:flex;border-top:1px solid var(--line);background:var(--paper);padding:6px 0 8px}
+nav.tabs div{flex:1;text-align:center;font-size:10.5px;color:var(--muted)}
+nav.tabs div i{display:block;font-style:normal;font-size:17px;margin-bottom:1px}
+nav.tabs div.on{color:var(--red);font-weight:600}
+.hero{height:170px;position:relative;background:linear-gradient(150deg,#f4c95d 0%,#c8512c 55%,#7d0e20 100%);display:grid;place-items:center;font-size:64px;flex:none}
+.hero .back{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:14px}
+.hero .count{position:absolute;bottom:10px;right:10px;background:rgba(29,26,26,.72);color:#fff;font-size:11px;padding:3px 9px;border-radius:11px}
+.name{font-family:var(--serif);font-size:21px;display:flex;gap:6px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.tag{font-size:11.5px;border-radius:5px;padding:3px 8px;background:#f1ece4}
+.tag.d{background:#dcebe8}
+.bio{font-size:13px;color:#3d3735;margin:8px 0}
+.box{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px;margin:10px 0}
+.box h4{font-size:13px;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px}
+.cal b{font-weight:500;color:var(--muted);font-size:10px}
+.cal span{padding:4px 0;border-radius:6px}
+.cal .no{color:#b4aaa2;text-decoration:line-through;background:#f4efe9}
+.cal .pick{background:var(--red);color:#fff}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;text-align:center;font-size:14px;font-weight:600;padding:11px 8px;border-radius:12px;border:1.5px solid var(--river);color:var(--river);background:var(--paper)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;border-radius:12px 12px 12px 3px}
+.btn.wide{display:block;margin-top:12px}
+.btn.s{font-size:12.5px;padding:8px 4px}
+.btn.quiet{border-color:var(--line);color:var(--muted)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.field{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 11px;font-size:13.5px}
+.field small{display:block;color:var(--river);font-size:11.5px;margin-top:2px}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.info{font-size:12px;background:#eef5f3;border-left:3px solid var(--river);padding:8px 10px;border-radius:4px;margin-top:12px}
+.toast{margin-top:12px;background:var(--ink);color:#fff;border-radius:12px;padding:11px 12px;font-size:12.5px}
+.toast .btn{margin-top:8px;border-color:#fff;background:transparent;color:#fff;padding:8px}
+.offline{background:var(--amber);color:#5b4200;font-size:12px;padding:7px 14px;border-bottom:1px solid #ecd9a2;flex:none}
+.tabs2{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:0 -14px 12px;padding:0 14px;font-size:14px}
+.tabs2 div{padding:8px 0;color:var(--muted)}
+.tabs2 div.on{color:var(--red);border-bottom:2.5px solid var(--red);font-weight:600}
+.req{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.req h3{font-size:15px}
+.req p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--amber);color:#5b4200;margin-top:8px}
+.pill.g{background:#dcebe8;color:var(--river)}
+.pill.x{background:#f1ece4;color:var(--muted)}
+.acts{display:flex;gap:6px;margin-top:10px}
+@media (prefers-reduced-motion:no-preference){.btn,.chip,.lang button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Dhulia: how the app would look</h1>
+  <p>Four sample screens with made-up artists and customers. The red woven band at the top of each screen borrows from the gamosa, the Assamese cloth with a red patterned border.</p>
+</header>
+
+<main class="row">
+
+<figure>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>4G ▂▄▆ 82%</span></div>
+    <div class="gamosa"></div>
+    <div class="bar"><span class="mark">Dhulia</span>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-l="as">অসমীয়া</button><button data-l="hi">हिन्दी</button><button data-l="en" class="on">English</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <h2 data-t="h">Find artists for your event</h2>
+      <div class="search" data-t="s">Search artists by name</div>
+      <div class="chips"><span class="chip on">All</span><span class="chip">Bihu dancer</span><span class="chip">Dhulia</span><span class="chip">Dhol</span><span class="chip">Pepa</span><span class="chip">Band</span></div>
+      <div class="filters"><span>Jorhat</span><span>14 Apr 2027</span><span>Up to ₹15,000</span></div>
+      <div class="card"><div class="cover c1">🥁</div><div>
+        <h3>Kamal Dhulia <span class="ok">✓</span></h3>
+        <div class="meta">Dhulia and Dhol</div><div class="meta">Jorhat, Sivasagar</div>
+        <div class="price"><span class="star">★</span> 4.8 (32) &nbsp; From ₹8,000</div></div></div>
+      <div class="card"><div class="cover c3">💃</div><div>
+        <h3>Rongali Bihu Dol <span class="ok">✓</span></h3>
+        <div class="meta">Bihu troupe of 12</div><div class="meta">Jorhat, Golaghat</div>
+        <div class="price"><span class="star">★</span> 4.9 (58) &nbsp; From ₹14,000</div></div></div>
+      <div class="card"><div class="cover c2">🎶</div><div>
+        <h3>Brahmaputra Beats</h3>
+        <div class="meta">Local band of 5</div><div class="meta">Jorhat</div>
+        <div class="price"><span class="star">★</span> 4.5 (9) &nbsp; From ₹12,000</div></div></div>
+    </div>
+    <nav class="tabs"><div class="on"><i>⌕</i><span data-t="n1">Browse</span></div><div><i>♡</i><span data-t="n2">Saved</span></div><div><i>▦</i><span data-t="n3">Bookings</span></div><div><i>☺</i><span data-t="n4">Profile</span></div></nav>
+  </div>
+  <figcaption><b>Customer: browse</b>Filters by district and event date. Lists show only small cover photos, so they load fast on a weak connection. Tap a language to see the labels change.</figcaption>
+</figure>
+
+<figure>
+  <div class="phone">
+    <div class="status"><span>9:42</span><span>4G ▂▄▆ 82%</span></div>
+    <div class="hero"><span class="back">←</span>🥁<span class="count">1/4</span></div>
+    <div class="scroll">
+      <div class="name">Kamal Dhulia <span class="ok">✓</span></div>
+      <div class="meta"><span class="star">★</span> 4.8 from 32 reviews</div>
+      <div class="tags"><span class="tag">Dhulia</span><span class="tag">Dhol</span><span class="tag d">Jorhat</span><span class="tag d">Sivasagar</span><span class="tag">Assamese</span><span class="tag">Hindi</span></div>
+      <p class="bio">Dhulia from Titabor with 15 years on stage. Weddings, Bohag Bihu functions and puja processions. We bring a Dhol and a Pepa player on request.</p>
+      <div class="box"><h4>Unavailable dates in April 2027</h4><div class="cal" id="cal1"></div></div>
+      <div class="box"><h4>From ₹8,000 per event</h4><div class="meta">Within 50 km of Jorhat. Travel is extra beyond that.</div></div>
+      <div class="btns"><span class="btn">Call</span><span class="btn">WhatsApp</span></div>
+      <span class="btn main wide">Send booking request</span>
+    </div>
+  </div>
+  <figcaption><b>Customer: artist page</b>Up to four photos, a calendar of dates already taken, and a price. Call and WhatsApp sit next to the booking button.</figcaption>
+</figure>
+
+<figure>
+  <div class="phone">
+    <div class="status"><span>9:44</span><span>4G ▂▄ 80%</span></div>
+    <div class="gamosa"></div>
+    <div class="scroll">
+      <h2>Request Kamal Dhulia</h2>
+      <label>Event date</label><div class="field">Wednesday, 14 Apr 2027<small>Available</small></div>
+      <label>Type of event</label>
+      <div class="wrap"><span class="chip on">Wedding</span><span class="chip">Bihu function</span><span class="chip">Puja</span><span class="chip">College fest</span><span class="chip">Other</span></div>
+      <label>Where</label><div class="field">Jorhat<br><span class="meta">Titabor, near the community hall</span></div>
+      <label>Guests</label><div class="wrap"><span class="chip">Under 100</span><span class="chip on">100 to 300</span><span class="chip">300+</span></div>
+      <label>Note for the artist</label><div class="field">We need Dhol and Dhulia for the morning procession.</div>
+      <div class="info">Your phone number, 98XXXXXX21, goes with this request so the artist can reach you.</div>
+      <span class="btn main wide">Send request</span>
+      <div class="toast">Request saved. It will be sent when you are back online.
+        <span class="btn">Also message Kamal on WhatsApp</span></div>
+    </div>
+  </div>
+  <figcaption><b>Customer: booking request</b>One short form. If the network drops, the request is saved on the phone and sent later. A ready-made WhatsApp message is offered as a backup.</figcaption>
+</figure>
+
+<figure>
+  <div class="phone">
+    <div class="status"><span>9:47</span><span>No signal</span></div>
+    <div class="gamosa"></div>
+    <div class="offline">Offline. Your changes will be sent when you reconnect.</div>
+    <div class="scroll">
+      <h2>Requests</h2>
+      <div class="tabs2"><div class="on">New (2)</div><div>Accepted</div><div>Past</div></div>
+      <div class="req"><h3>Wedding on 14 Apr 2027</h3>
+        <p>Titabor, Jorhat. About 200 guests.</p><p>Rupam B. asked for Dhol and Dhulia.</p>
+        <span class="pill">Pending sync</span>
+        <div class="acts"><span class="btn s main">Accept</span><span class="btn s quiet">Decline</span><span class="btn s">Counter price</span></div></div>
+      <div class="req"><h3>Bohag Bihu function on 15 Apr 2027</h3>
+        <p>Teok, Jorhat. About 500 guests.</p><p>Gaon Sabha committee</p>
+        <div class="acts"><span class="btn s main">Accept</span><span class="btn s quiet">Decline</span><span class="btn s">Counter price</span></div></div>
+      <div class="req"><h3>Wedding on 14 Apr 2027</h3>
+        <p>Neematighat. Another request for the same date.</p>
+        <span class="pill x">Will be declined if you accept Rupam’s</span></div>
+      <div class="req"><h3>Puja procession on 9 Oct 2026</h3><p>Completed. Review received.</p><span class="pill g">★ 5 from Dipankar</span></div>
+    </div>
+    <nav class="tabs"><div class="on"><i>✉</i>Requests</div><div><i>▦</i>Calendar</div><div><i>☺</i>My profile</div></nav>
+  </div>
+  <figcaption><b>Artist: requests, while offline</b>The artist taps Accept with no signal. It shows as pending and goes through once the phone reconnects. Accepting also blocks the date.</figcaption>
+</figure>
+
+</main>
+
+<script>
+var T={
+  en:{h:"Find artists for your event",s:"Search artists by name",n1:"Browse",n2:"Saved",n3:"Bookings",n4:"Profile"},
+  hi:{h:"आपके कार्यक्रम के लिए कलाकार",s:"नाम से कलाकार खोजें",n1:"खोजें",n2:"सहेजे गए",n3:"बुकिंग",n4:"प्रोफ़ाइल"},
+  as:{h:"আপোনাৰ অনুষ্ঠানৰ বাবে শিল্পী",s:"নামেৰে শিল্পী বিচাৰক",n1:"বিচাৰক",n2:"সংৰক্ষিত",n3:"বুকিং",n4:"প্ৰফাইল"}
+};
+document.querySelectorAll(".lang button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".lang button").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");
+    var d=T[b.dataset.l];
+    document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=d[e.dataset.t]});
+    document.documentElement.lang=b.dataset.l;
+  });
+});
+(function(){
+  var el=document.getElementById("cal1"),no=[5,6,11,12,25,26];
+  "SMTWTFS".split("").forEach(function(c){el.insertAdjacentHTML("beforeend","<b>"+c+"</b>")});
+  for(var i=0;i<4;i++)el.insertAdjacentHTML("beforeend","<span></span>");
+  for(var d=1;d<=30;d++){
+    el.insertAdjacentHTML("beforeend",'<span'+(no.indexOf(d)>-1?' class="no"':'')+'>'+d+'</span>');
+  }
+})();
+</script>
+</body>
+</html>
