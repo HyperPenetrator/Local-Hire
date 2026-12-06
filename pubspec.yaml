@@ -24,7 +24,7 @@ dependencies:
   google_sign_in: 6.3.0
   firebase_messaging: 15.2.6
   firebase_remote_config: 5.4.5
-  firebase_crashlytics: 4.3.5
+  firebase_crashlytics: 4.3.8
   firebase_app_check: 0.3.2+6
   image_picker: 1.2.0
   flutter_image_compress: 2.4.0
