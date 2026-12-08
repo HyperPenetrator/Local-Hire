@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
+import 'package:dhulia/core/widgets.dart';
+import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/photo_model.dart';
 import 'package:dhulia/features/artists/presentation/artist_card.dart';
@@ -23,46 +25,46 @@ class ArtistDetailScreen extends ConsumerWidget {
     final photosAsync = ref.watch(artistPhotosProvider(artistId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: artistAsync.maybeWhen(
-          data: (artist) => artist == null ? null : Text(artist.name),
-          orElse: () => null,
-        ),
-      ),
+      backgroundColor: AppColors.bone,
       body: artistAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) {
           final l10n = AppLocalizations.of(context);
           final appError = error is AppError ? error : mapFirebaseException(error);
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(appError.localizedMessage(l10n), textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => ref.invalidate(artistProfileProvider(artistId)),
-                  child: Text(l10n.retry),
-                ),
-              ],
-            ),
-          );
+          return _buildErrorState(l10n, appError.localizedMessage(l10n), ref);
         },
         data: (artist) {
           if (artist == null) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.people_outline, size: 48, color: Colors.grey),
-                  const SizedBox(height: 12),
-                  Text(AppLocalizations.of(context).errorNotFound, style: const TextStyle(fontSize: 16)),
-                ],
-              ),
+            return _buildErrorState(
+              AppLocalizations.of(context),
+              AppLocalizations.of(context).errorNotFound,
+              ref,
+              icon: Icons.people_outline,
             );
           }
           return DetailContent(artist: artist, photosAsync: photosAsync, artistId: artistId);
         },
+      ),
+    );
+  }
+
+  Widget _buildErrorState(AppLocalizations l10n, String message, WidgetRef ref, {IconData? icon}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon ?? Icons.error_outline, size: 48, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            const SizedBox(height: 12),
+            PrimaryButton(
+              onPressed: () => ref.invalidate(artistProfileProvider(artistId)),
+              child: Text(l10n.retry),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -79,13 +81,20 @@ class DetailContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final gradientIndex = artist.categories.isNotEmpty
+        ? artistCategories.indexOf(artist.categories.first) % AppGradients.photoPlaceholders.length
+        : 0;
 
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
           child: Column(
             children: [
-              PhotoGallery(artist: artist, photosAsync: photosAsync),
+              PhotoHero(
+                artist: artist,
+                photosAsync: photosAsync,
+                gradientIndex: gradientIndex,
+              ),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -93,36 +102,84 @@ class DetailContent extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(artist.name, style: theme.textTheme.headlineSmall)),
-                        if (artist.verified)
-                          Chip(
-                            label: Text(l10n.verifiedBadge, style: const TextStyle(fontSize: 11)),
-                            avatar: const Icon(Icons.verified, size: 16),
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        Expanded(
+                          child: Text(
+                            artist.name,
+                            style: theme.textTheme.displaySmall,
                           ),
+                        ),
+                        if (artist.verified)
+                          const VerifiedBadge(),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Wrap(
-                      spacing: 8,
+                      spacing: 6,
                       runSpacing: 4,
                       children: [
                         if (artist.categories.isNotEmpty)
-                          Chip(label: Text(categoryLabel(artist.categories.first, l10n))),
-                        if (artist.districts.isNotEmpty) Chip(label: Text(artist.districts.first)),
+                          Chip(
+                            label: Text(categoryLabel(artist.categories.first, l10n)),
+                            backgroundColor: AppColors.sand,
+                            side: BorderSide.none,
+                            shape: RoundedRectangleBorder(borderRadius: AppRadii.tag),
+                            labelStyle: theme.textTheme.labelMedium!.copyWith(
+                              fontSize: 11.5,
+                              color: AppColors.muted,
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        if (artist.districts.isNotEmpty)
+                          Chip(
+                            label: Text(artist.districts.first),
+                            backgroundColor: AppColors.riverTint,
+                            side: BorderSide.none,
+                            shape: RoundedRectangleBorder(borderRadius: AppRadii.tag),
+                            labelStyle: theme.textTheme.labelMedium!.copyWith(
+                              fontSize: 11.5,
+                              color: AppColors.river,
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        if (artist.languages.isNotEmpty)
+                          Chip(
+                            label: Text(artist.languages.first),
+                            backgroundColor: AppColors.sand,
+                            side: BorderSide.none,
+                            shape: RoundedRectangleBorder(borderRadius: AppRadii.tag),
+                            labelStyle: theme.textTheme.labelMedium!.copyWith(
+                              fontSize: 11.5,
+                              color: AppColors.muted,
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    InfoRow(label: l10n.priceLabel,
-                        value: '${l10n.priceStarting(artist.priceFrom.toString())}'
-                            '${artist.priceNote.isNotEmpty ? ' \u2022 ${artist.priceNote}' : ''}'),
-                    if (artist.languages.isNotEmpty)
-                      InfoRow(label: l10n.languagesLabel, value: artist.languages.join(', ')),
+                    PriceText(price: artist.priceFrom),
+                    if (artist.priceNote.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          artist.priceNote,
+                          style: theme.textTheme.bodySmall!.copyWith(color: AppColors.muted),
+                        ),
+                      ),
+                    if (artist.languages.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text('${l10n.languagesLabel}: ${artist.languages.join(', ')}',
+                          style: theme.textTheme.bodyMedium!.copyWith(color: AppColors.ink)),
+                    ],
                     const SizedBox(height: 16),
                     Text(l10n.aboutLabel, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 6),
-                    Text(artist.bio.isNotEmpty ? artist.bio : '\u2014', style: const TextStyle(fontSize: 14)),
+                    Text(
+                      artist.bio.isNotEmpty ? artist.bio : '—',
+                      style: theme.textTheme.bodyMedium!.copyWith(fontSize: 14, color: AppColors.ink),
+                    ),
                     if (artist.videoLinks.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(l10n.videosLabel, style: theme.textTheme.titleMedium),
@@ -130,6 +187,7 @@ class DetailContent extends StatelessWidget {
                       ...artist.videoLinks.map((link) => Padding(
                             padding: const EdgeInsets.only(bottom: 6),
                             child: ListTile(
+                              contentPadding: EdgeInsets.zero,
                               title: Text(link, style: const TextStyle(fontSize: 14)),
                               trailing: const Icon(Icons.open_in_new, size: 18),
                               onTap: () => _launchExternal(context, link),
@@ -137,51 +195,23 @@ class DetailContent extends StatelessWidget {
                           )),
                     ],
                     const SizedBox(height: 16),
-                    Text(l10n.availabilityLabel, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 6),
-                    if (artist.unavailableDates.isNotEmpty)
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: artist.unavailableDates.map((date) {
-                          return Chip(
-                            label: Text(date, style: const TextStyle(fontSize: 12)),
-                            avatar: const Icon(Icons.event_busy, size: 16),
-                            backgroundColor: theme.colorScheme.errorContainer,
-                            labelStyle: TextStyle(
-                              color: theme.colorScheme.onErrorContainer,
-                              fontSize: 12,
-                            ),
-                          );
-                        }).toList(),
-                      )
-                    else
-                      Text(l10n.availabilityAvailableAllDates,
-                          style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant)),
+                    UnavailableDatesBox(artist: artist),
                     const SizedBox(height: 16),
-                    Text(l10n.reviewsLabel, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 6),
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Text(l10n.reviewsEmpty,
-                            style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant)),
-                      ),
-                    ),
+                    PriceBox(artist: artist),
                     const SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
-                          child: FilledButton(
+                          child: SecondaryButton(
                             onPressed: artist.phone.isNotEmpty
                                 ? () => _launchExternal(context, 'tel:${artist.phone}')
                                 : null,
                             child: Text(l10n.callButton),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: FilledButton(
+                          child: SecondaryButton(
                             onPressed: artist.whatsapp.isNotEmpty
                                 ? () => _launchExternal(context, 'https://wa.me/${artist.whatsapp}')
                                 : null,
@@ -191,24 +221,22 @@ class DetailContent extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () {
-                          GoRouter.of(context).push('/booking/request/$artistId');
-                        },
-                        child: Text(l10n.sendBookingRequest),
-                      ),
+                    PrimaryButton(
+                      isFullWidth: true,
+                      onPressed: () {
+                        GoRouter.of(context).push('/booking/request/$artistId');
+                      },
+                      child: Text(l10n.sendBookingRequest),
                     ),
                     const SizedBox(height: 24),
-                    ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-        );
+        ),
+      ],
+    );
   }
 
   void _launchExternal(BuildContext context, String url) async {
@@ -223,41 +251,52 @@ class DetailContent extends StatelessWidget {
   }
 }
 
-class PhotoGallery extends ConsumerStatefulWidget {
-  const PhotoGallery({super.key, required this.artist, required this.photosAsync});
+class PhotoHero extends ConsumerStatefulWidget {
+  const PhotoHero({
+    super.key,
+    required this.artist,
+    required this.photosAsync,
+    required this.gradientIndex,
+  });
 
   final Artist artist;
   final AsyncValue<List<Photo>> photosAsync;
+  final int gradientIndex;
 
   @override
-  ConsumerState<PhotoGallery> createState() => _PhotoGalleryState();
+  ConsumerState<PhotoHero> createState() => _PhotoHeroState();
 }
 
-class _PhotoGalleryState extends ConsumerState<PhotoGallery> {
+class _PhotoHeroState extends ConsumerState<PhotoHero> {
   int _page = 0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final photos = widget.photosAsync.valueOrNull ?? [];
+    final imageCount = photos.isNotEmpty
+        ? photos.length
+        : (widget.artist.coverThumb != null ? 1 : 0);
 
     return SizedBox(
-      height: 200,
-      child: widget.photosAsync.when(
-        data: (photos) {
-          final imageCount = photos.isNotEmpty ? photos.length : (widget.artist.coverThumb != null ? 1 : 0);
-          if (imageCount == 0) {
-            return const Center(
-              child: Icon(Icons.photo, size: 48, color: Colors.grey),
-            );
-          }
-          return Stack(
-            children: [
-              PageView.builder(
+      height: 170,
+      child: Stack(
+        children: [
+          widget.photosAsync.when(
+            data: (photos) {
+              if (imageCount == 0) {
+                return HeroPhotoPlaceholder();
+              }
+              return PageView.builder(
                 itemCount: imageCount,
                 onPageChanged: (index) => setState(() => _page = index),
                 itemBuilder: (context, index) {
                   if (photos.isEmpty) {
-                    return Image.memory(widget.artist.coverThumb!, fit: BoxFit.cover, width: double.infinity);
+                    return Image.memory(
+                      widget.artist.coverThumb!,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                    );
                   }
                   final photo = photos[index];
                   return InkWell(
@@ -265,22 +304,44 @@ class _PhotoGalleryState extends ConsumerState<PhotoGallery> {
                     child: Image.memory(photo.full, fit: BoxFit.cover, width: double.infinity),
                   );
                 },
-              ),
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  color: Colors.black54,
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Text(l10n.photoCounter('${_page + 1}', '$imageCount'),
-                      style: const TextStyle(color: Colors.white, fontSize: 12)),
+              );
+            },
+            loading: () => HeroPhotoPlaceholder(),
+            error: (_, __) => HeroPhotoPlaceholder(),
+          ),
+          Positioned(
+            top: 10,
+            left: 10,
+            child: Material(
+              color: AppColors.paper.withValues(alpha: 0.9),
+              shape: const CircleBorder(),
+              child: InkWell(
+                onTap: () => Navigator.pop(context),
+                borderRadius: BorderRadius.circular(15),
+                child: const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Icon(Icons.arrow_back, size: 20),
                 ),
               ),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const Center(child: Icon(Icons.error_outline, color: Colors.grey)),
+            ),
+          ),
+          if (imageCount > 0)
+            Positioned(
+              bottom: 10,
+              right: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.ink.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Text(
+                  l10n.photoCounter('${_page + 1}', '$imageCount'),
+                  style: const TextStyle(color: AppColors.paper, fontSize: 11),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -289,11 +350,15 @@ class _PhotoGalleryState extends ConsumerState<PhotoGallery> {
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
         child: Column(
           children: [
             Row(children: [
-              IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(dialogContext)),
               const Expanded(child: SizedBox()),
+              IconButton(
+                icon: const Icon(Icons.close, color: AppColors.paper),
+                onPressed: () => Navigator.pop(dialogContext),
+              ),
             ]),
             Expanded(
               child: Center(
@@ -313,25 +378,146 @@ class _PhotoGalleryState extends ConsumerState<PhotoGallery> {
   }
 }
 
-class InfoRow extends StatelessWidget {
-  const InfoRow({super.key, required this.label, required this.value});
+class UnavailableDatesBox extends StatelessWidget {
+  const UnavailableDatesBox({super.key, required this.artist});
 
-  final String label;
-  final String value;
+  final Artist artist;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: AppRadii.infoBox,
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.availabilityLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          if (artist.unavailableDates.isNotEmpty)
+            _UnavailableCalendar(unavailableDates: artist.unavailableDates)
+          else
+            Text(
+              l10n.availabilityAvailableAllDates,
+              style: theme.textTheme.bodyMedium!.copyWith(color: AppColors.muted),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnavailableCalendar extends StatelessWidget {
+  const _UnavailableCalendar({required this.unavailableDates});
+
+  final List<String> unavailableDates;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: RichText(
-        text: TextSpan(
-          style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface),
-          children: [
-            TextSpan(text: '$label: ', style: TextStyle(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurfaceVariant)),
-            TextSpan(text: value),
-          ],
+    final today = DateTime.now();
+    final firstDayOfMonth = DateTime(today.year, today.month, 1);
+    final lastDayOfMonth = DateTime(today.year, today.month + 1, 0);
+    final firstWeekday = firstDayOfMonth.weekday % 7; // 0 = Sunday
+    final daysInMonth = lastDayOfMonth.day;
+
+    final unavailableSet = unavailableDates.toSet();
+
+    return Column(
+      children: [
+        Row(
+          children: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+              .map((d) => Expanded(
+                    child: Center(
+                      child: Text(
+                        d,
+                        style: theme.textTheme.labelSmall!.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ),
+                  ))
+              .toList(),
         ),
+        const SizedBox(height: 4),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            childAspectRatio: 1,
+            crossAxisSpacing: 2,
+            mainAxisSpacing: 2,
+          ),
+          itemCount: firstWeekday + daysInMonth,
+          itemBuilder: (context, index) {
+            if (index < firstWeekday) {
+              return const SizedBox.shrink();
+            }
+            final day = index - firstWeekday + 1;
+            final iso = '${today.year}-${today.month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+            final isUnavailable = unavailableSet.contains(iso);
+
+            return Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isUnavailable ? AppColors.struck : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '$day',
+                style: theme.textTheme.labelSmall!.copyWith(
+                  fontSize: 11,
+                  color: isUnavailable ? AppColors.struckText : AppColors.ink,
+                  decoration: isUnavailable ? TextDecoration.lineThrough : TextDecoration.none,
+                  fontWeight: isUnavailable ? FontWeight.w500 : FontWeight.w400,
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class PriceBox extends StatelessWidget {
+  const PriceBox({super.key, required this.artist});
+
+  final Artist artist;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: AppRadii.infoBox,
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PriceText(price: artist.priceFrom, prefix: '', suffix: ' per event'),
+          if (artist.priceNote.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              artist.priceNote,
+              style: theme.textTheme.bodySmall!.copyWith(color: AppColors.muted),
+            ),
+          ],
+        ],
       ),
     );
   }

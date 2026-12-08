@@ -5,7 +5,10 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
 import 'package:dhulia/core/utils/stale_label.dart';
+import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
+import 'package:dhulia/features/artists/domain/artist_filter.dart';
+import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/presentation/artist_card.dart';
 import 'package:dhulia/features/artists/presentation/home_artists_provider.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
@@ -19,10 +22,7 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
 
 class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   final _searchController = TextEditingController();
-  final _budgetController = TextEditingController();
   final _scrollController = ScrollController();
-  String? _selectedDistrict;
-  DateTime? _selectedEventDate;
 
   @override
   void initState() {
@@ -35,7 +35,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   void dispose() {
     _scrollController.dispose();
     _searchController.dispose();
-    _budgetController.dispose();
     super.dispose();
   }
 
@@ -56,305 +55,356 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final districtsAsync = ref.watch(districtDataProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeTitle)),
+      backgroundColor: AppColors.bone,
+      appBar: _buildAppBar(l10n),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: l10n.searchHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          ref.read(discoveryFiltersProvider.notifier).setNamePrefix(null);
-                        },
-                      )
-                    : null,
-                border: const OutlineInputBorder(),
-              ),
-              onSubmitted: (value) {
-                ref.read(discoveryFiltersProvider.notifier).setNamePrefix(
-                      value.isEmpty ? null : value.trim(),
-                    );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Text(l10n.filterCategory, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 8),
-                  const Text('(tap to filter)', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                ]),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilterChip(
-                      label: Text(l10n.filterAll),
-                      selected: filters.categories.isEmpty,
-                      onSelected: (_) => ref.read(discoveryFiltersProvider.notifier).clearFilters(),
-                    ),
-                    ...artistCategories.map((key) {
-                      final selected = filters.categories.contains(key);
-                      return FilterChip(
-                        label: Text(categoryLabel(key, l10n)),
-                        selected: selected,
-                        onSelected: (_) => ref.read(discoveryFiltersProvider.notifier).toggleCategory(key),
-                      );
-                    }),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.filtersLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: districtsAsync.when(
-                          data: (data) => DropdownMenu<String?>(
-                          initialSelection: _selectedDistrict ?? filters.district,
-                          hintText: l10n.filterDistrict,
-                          onSelected: (value) {
-                            _selectedDistrict = value;
-                            ref
-                                .read(discoveryFiltersProvider.notifier)
-                                .setDistrict(value == null || value.isEmpty ? null : value);
-                          },
-                          dropdownMenuEntries: [
-                            DropdownMenuEntry<String?>(
-                              value: null,
-                              label: l10n.filterAll,
-                            ),
-                            ...data.allDistricts.map((district) {
-                              return DropdownMenuEntry<String?>(value: district, label: district);
-                            }),
-                          ],
-                        ),
-                        loading: () => Text(l10n.filterDistrict),
-                        error: (_, __) => Text(l10n.filterDistrict),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: TextField(
-                        controller: _budgetController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          hintText: l10n.budgetHint,
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                        onSubmitted: (value) {
-                          final price = int.tryParse(value.trim());
-                          ref.read(discoveryFiltersProvider.notifier).setPriceMax(price);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: groupSizes.map((key) {
-                    final selected = filters.groupSize == key;
-                    return FilterChip(
-                      label: Text(categoryLabel(key, l10n)),
-                      selected: selected,
-                      onSelected: (_) =>
-                          ref.read(discoveryFiltersProvider.notifier).setGroupSize(selected ? null : key),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-              child: Row(
-                children: [
-                  Text(l10n.filterEventDate, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: _selectedEventDate ?? DateTime.now(),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 548)),
-                        );
-                        if (picked != null) {
-                          _selectedEventDate = picked;
-                          final iso = '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
-                          ref.read(discoveryFiltersProvider.notifier).setEventDate(iso);
-                        }
-                      },
-                      child: Text(_selectedEventDate == null
-                          ? l10n.filterEventDateHint
-                          : '${_selectedEventDate!.year}-${_selectedEventDate!.month.toString().padLeft(2, '0')}-${_selectedEventDate!.day.toString().padLeft(2, '0')}'),
-                    ),
-                  ),
-                  if (_selectedEventDate != null)
-                    IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _selectedEventDate = null;
-                        ref.read(discoveryFiltersProvider.notifier).setEventDate(null);
-                      },
-                    ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 4),
+          const GamosaBand(),
           Expanded(
-            child: asyncState.when(
-              data: (state) => _buildList(l10n, state, ref),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) {
-                final appError = error is AppError ? error : mapFirebaseException(error);
-                return OverflowBox(
-                  maxHeight: double.infinity,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(appError.localizedMessage(l10n), textAlign: TextAlign.center),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: () => ref
-                              .read(homeArtistsProvider.notifier)
-                              .refresh(filters: ref.read(discoveryFiltersProvider)),
-                          child: Text(l10n.retry),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+            child: ListView(
+              controller: _scrollController,
+              padding: EdgeInsets.zero,
+              children: [
+                _buildTitle(l10n),
+                _buildSearchField(l10n),
+                _buildCategoryChips(l10n, filters),
+                _buildFilterButtons(l10n, filters, districtsAsync),
+                _buildArtistList(l10n, asyncState, ref),
+              ],
             ),
           ),
+          _buildBottomNav(),
         ],
       ),
-      );
-    }
+    );
+  }
 
-  Widget _buildList(AppLocalizations l10n, HomeArtistsState state, WidgetRef ref) {
+  PreferredSizeWidget _buildAppBar(AppLocalizations l10n) {
+    return AppBar(
+      backgroundColor: AppColors.paper,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      title: Text(
+        l10n.appName,
+        style: Theme.of(context).textTheme.displayLarge,
+      ),
+      actions: const [
+        LanguagePills(),
+        SizedBox(width: 16),
+      ],
+    );
+  }
+
+  Widget _buildTitle(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 10),
+      child: Text(
+        l10n.homeTitle,
+        style: Theme.of(context).textTheme.displayMedium,
+      ),
+    );
+  }
+
+  Widget _buildSearchField(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 10),
+      child: SearchField(
+        controller: _searchController,
+        hintText: l10n.searchHint,
+        onChanged: (value) {
+          ref.read(discoveryFiltersProvider.notifier).setNamePrefix(
+                value.isEmpty ? null : value.trim(),
+              );
+        },
+        onSubmitted: (value) {
+          ref.read(discoveryFiltersProvider.notifier).setNamePrefix(
+                value.isEmpty ? null : value.trim(),
+              );
+        },
+        onClear: () {
+          _searchController.clear();
+          ref.read(discoveryFiltersProvider.notifier).setNamePrefix(null);
+        },
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips(AppLocalizations l10n, DiscoveryFilters filters) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 10),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            CategoryChip(
+              label: l10n.filterAll,
+              isSelected: filters.categories.isEmpty,
+              onTap: () => ref.read(discoveryFiltersProvider.notifier).clearFilters(),
+            ),
+            const SizedBox(width: AppSpacing.chipGap),
+            ...artistCategories.map((key) {
+              final selected = filters.categories.contains(key);
+              return Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.chipGap),
+                child: CategoryChip(
+                  label: categoryLabel(key, l10n),
+                  isSelected: selected,
+                  onTap: () => ref.read(discoveryFiltersProvider.notifier).toggleCategory(key),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterButtons(AppLocalizations l10n, DiscoveryFilters filters, AsyncValue<DistrictData> districtsAsync) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 12),
+      child: districtsAsync.when(
+        data: (districtData) {
+          final filters = <Widget>[];
+          if (_selectedDistrict != null && _selectedDistrict!.isNotEmpty) {
+            filters.add(FilterButton(
+              label: _selectedDistrict!,
+              onTap: () {
+                setState(() => _selectedDistrict = null);
+                ref.read(discoveryFiltersProvider.notifier).setDistrict(null);
+              },
+            ));
+          }
+          if (_selectedEventDate != null) {
+            filters.add(FilterButton(
+              label: '${_selectedEventDate!.year}-${_selectedEventDate!.month.toString().padLeft(2, '0')}-${_selectedEventDate!.day.toString().padLeft(2, '0')}',
+              onTap: () {
+                setState(() => _selectedEventDate = null);
+                ref.read(discoveryFiltersProvider.notifier).setEventDate(null);
+              },
+            ));
+          }
+          if (_selectedPriceMax != null) {
+            filters.add(FilterButton(
+              label: 'Up to ₹${_selectedPriceMax}',
+              onTap: () {
+                setState(() => _selectedPriceMax = null);
+                ref.read(discoveryFiltersProvider.notifier).setPriceMax(null);
+              },
+            ));
+          }
+          if (filters.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: filters,
+          );
+        },
+        loading: () => const SizedBox.shrink(),
+        error: (_, __) => const SizedBox.shrink(),
+      ),
+    );
+  }
+
+  String? _selectedDistrict;
+  DateTime? _selectedEventDate;
+  int? _selectedPriceMax;
+
+  Widget _buildArtistList(AppLocalizations l10n, AsyncValue<HomeArtistsState> asyncState, WidgetRef ref) {
+    return asyncState.when(
+      data: (state) => _buildListContent(l10n, state, ref),
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      ),
+      error: (error, _) {
+        final appError = error is AppError ? error : mapFirebaseException(error);
+        return _buildErrorState(l10n, appError.localizedMessage(l10n), ref);
+      },
+    );
+  }
+
+  Widget _buildListContent(AppLocalizations l10n, HomeArtistsState state, WidgetRef ref) {
     if (state.isLoadingMore && state.artists.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     if (state.offlineEmpty) {
-      return OverflowBox(
-        maxHeight: double.infinity,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.wifi_off, size: 48, color: Colors.grey),
-              const SizedBox(height: 12),
-              Text(l10n.offlineEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
-                child: Text(l10n.retry),
-              ),
-            ],
-          ),
-        ),
-      );
+      return _buildErrorState(l10n, l10n.offlineEmpty, ref, icon: Icons.wifi_off);
     }
 
     if (state.error != null) {
-      return OverflowBox(
-        maxHeight: double.infinity,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(state.error!.localizedMessage(l10n), textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
-                child: Text(l10n.retry),
-              ),
-            ],
-          ),
-        ),
-      );
+      return _buildErrorState(l10n, state.error!.localizedMessage(l10n), ref);
     }
 
     if (state.artists.isEmpty) {
-      return OverflowBox(
-        maxHeight: double.infinity,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.people_outline, size: 48, color: Colors.grey),
-            const SizedBox(height: 12),
-            Text(l10n.noArtists, style: const TextStyle(fontSize: 16)),
-          ],
-        ),
-      );
+      return _buildErrorState(l10n, l10n.noArtists, ref, icon: Icons.people_outline);
     }
 
     return Column(
       children: [
         if (state.isFromCache && state.lastUpdated != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: StaleLabel(lastUpdated: state.lastUpdated),
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            child: StaleLabel(lastUpdated: state.lastUpdated!),
           ),
-        Expanded(
-          child: ListView.builder(
-            controller: _scrollController,
-            itemCount: state.artists.length + (state.hasMore ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (index == state.artists.length) {
-                if (state.isLoadingMore) {
-                  return const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                return Align(
-                  child: FilledButton(
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: state.artists.length + (state.hasMore ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index == state.artists.length) {
+              if (state.isLoadingMore) {
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                  child: TextButton(
                     onPressed: state.hasMore
                         ? () => ref.read(homeArtistsProvider.notifier)
                             .loadMore(filters: ref.read(discoveryFiltersProvider))
                         : null,
                     child: Text(l10n.loadMore),
                   ),
-                );
-              }
-              return ArtistCard(
-                artist: state.artists[index],
-                onTap: () => context.push('/artist/${state.artists[index].id}'),
+                ),
               );
-            },
-          ),
+            }
+            return _ArtistCardItem(
+              artist: state.artists[index],
+              onTap: () => context.push('/artist/${state.artists[index].id}'),
+            );
+          },
         ),
       ],
+    );
+  }
+
+  Widget _buildErrorState(AppLocalizations l10n, String message, WidgetRef ref, {IconData? icon}) {
+    return SizedBox(
+      height: 200,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon ?? Icons.error_outline, size: 48, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            const SizedBox(height: 12),
+            PrimaryButton(
+              onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
+              child: Text(l10n.retry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return AppBottomNavigation(
+      variant: BottomNavVariant.customer,
+      currentIndex: 0,
+    );
+  }
+}
+
+class _ArtistCardItem extends StatelessWidget {
+  const _ArtistCardItem({
+    required this.artist,
+    this.onTap,
+  });
+
+  final Artist artist;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final hasPhoto = artist.coverThumb != null && artist.coverThumb!.isNotEmpty;
+    final gradientIndex = artist.categories.isNotEmpty
+        ? artistCategories.indexOf(artist.categories.first) % AppGradients.photoPlaceholders.length
+        : 0;
+
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.cardInnerMax),
+      child: Row(
+        children: [
+          AppCardPhoto(
+            child: hasPhoto
+                ? Image.memory(
+                    artist.coverThumb!,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: double.infinity,
+                  )
+                : PhotoPlaceholder(
+                    category: artist.categories.isNotEmpty ? artist.categories.first : 'categoryOther',
+                    gradientIndex: gradientIndex,
+                  ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        artist.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall!.copyWith(
+                          fontSize: AppTextSizes.cardTitle,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (artist.verified)
+                      const VerifiedBadge(),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '${categoryLabel(artist.categories.isNotEmpty ? artist.categories.first : null, l10n)}'
+                  '${artist.districts.isNotEmpty ? ' • ${artist.districts.join(", ")}' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall!.copyWith(
+                    fontSize: AppTextSizes.meta,
+                    color: AppColors.muted,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    RatingText(
+                      rating: artist.averageRating,
+                      count: artist.ratingCount,
+                    ),
+                    const SizedBox(width: 8),
+                    PriceText(price: artist.priceFrom),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

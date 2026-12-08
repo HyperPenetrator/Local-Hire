@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
 import 'package:dhulia/features/booking/domain/booking_repository.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
@@ -22,6 +22,7 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
   bool _isLoadingMore = false;
   final List<Booking> _bookings = [];
   final Set<String> _processingIds = {};
+  int _selectedTab = 0; // 0 = New, 1 = Accepted, 2 = Past
 
   @override
   void initState() {
@@ -76,7 +77,7 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
   String _statusLabel(BookingStatus status, AppLocalizations l10n) {
     switch (status) {
       case BookingStatus.pending:
-        return l10n.artistRequestsTitle; // "Requests" for pending
+        return l10n.artistRequestsTitle;
       case BookingStatus.accepted:
         return l10n.myBookingsStatusAccepted;
       case BookingStatus.declined:
@@ -87,23 +88,6 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
         return l10n.myBookingsStatusCompleted;
       case BookingStatus.cancelled:
         return l10n.myBookingsStatusCancelled;
-    }
-  }
-
-  Color _statusColor(BookingStatus status, ColorScheme colorScheme) {
-    switch (status) {
-      case BookingStatus.pending:
-        return colorScheme.secondary;
-      case BookingStatus.accepted:
-        return colorScheme.primary;
-      case BookingStatus.declined:
-        return colorScheme.error;
-      case BookingStatus.counterOffered:
-        return colorScheme.tertiary;
-      case BookingStatus.completed:
-        return Colors.green;
-      case BookingStatus.cancelled:
-        return colorScheme.outline;
     }
   }
 
@@ -274,6 +258,18 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     });
   }
 
+  bool isDatePast(String dateStr) {
+    try {
+      final parts = dateStr.split('-');
+      final date = DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+      final today = DateTime.now();
+      final todayMidnight = DateTime(today.year, today.month, today.day);
+      return date.isBefore(todayMidnight);
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -283,63 +279,270 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     final otherBookings = _bookings.where((b) => b.status != BookingStatus.pending).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.artistRequestsTitle)),
-      body: pendingBookings.isEmpty && otherBookings.isEmpty && !_isLoadingMore
-          ? Center(
+      backgroundColor: AppColors.bone,
+      body: Column(
+        children: [
+          const GamosaBand(),
+          Expanded(
+            child: OfflineBanner(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
-                  const SizedBox(height: 12),
-                  Text(l10n.artistRequestsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.appBarHorizontal, 12, AppSpacing.appBarHorizontal, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.artistRequestsTitle,
+                            style: theme.textTheme.displayMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _buildTabBar(l10n),
+                  Expanded(
+                    child: _buildContent(l10n, theme, pendingBookings, otherBookings),
+                  ),
                 ],
               ),
-            )
-          : ListView(
-              children: [
-                if (pendingBookings.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: Text(
-                      l10n.artistRequestsTitle,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  ...pendingBookings.map((booking) => _BookingRequestCard(
-                        booking: booking,
-                        isProcessing: _processingIds.contains(booking.id),
-                        onAccept: () => _acceptBooking(booking),
-                        onDecline: () => _declineBooking(booking),
-                        onCounter: () => _counterOffer(booking),
-                      )),
-                ],
-                if (otherBookings.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: Text(
-                      l10n.myBookingsTitle,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  ...otherBookings.map((booking) => _BookingHistoryCard(
-                        booking: booking,
-                        isProcessing: _processingIds.contains(booking.id),
-                        onComplete: booking.status == BookingStatus.accepted && isDatePast(booking.date)
-                            ? () => _completeBooking(booking)
-                            : null,
-                      )),
-                ],
-                if (_hasMore)
-                  Center(
-                    child: TextButton(
-                      onPressed: _isLoadingMore ? null : () => _loadBookings(loadMore: true),
-                      child: _isLoadingMore
-                          ? const CircularProgressIndicator()
-                          : Text(l10n.loadMore),
-                    ),
-                  ),
-              ],
             ),
+          ),
+          _buildBottomNav(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabBar(AppLocalizations l10n) {
+    final tabs = [
+      {'label': 'New', 'count': _bookings.where((b) => b.status == BookingStatus.pending).length},
+      {'label': l10n.myBookingsStatusAccepted, 'count': 0},
+      {'label': l10n.myBookingsStatusCompleted, 'count': 0},
+    ];
+
+    return Container(
+      color: AppColors.paper,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: _TabButton(
+              label: tabs[0]['label'] as String,
+              count: tabs[0]['count'] as int,
+              isSelected: _selectedTab == 0,
+              onTap: () => setState(() => _selectedTab = 0),
+            ),
+          ),
+          Expanded(
+            child: _TabButton(
+              label: tabs[1]['label'] as String,
+              count: tabs[1]['count'] as int,
+              isSelected: _selectedTab == 1,
+              onTap: () => setState(() => _selectedTab = 1),
+            ),
+          ),
+          Expanded(
+            child: _TabButton(
+              label: tabs[2]['label'] as String,
+              count: tabs[2]['count'] as int,
+              isSelected: _selectedTab == 2,
+              onTap: () => setState(() => _selectedTab = 2),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent(AppLocalizations l10n, ThemeData theme, List<Booking> pendingBookings, List<Booking> otherBookings) {
+    if (_selectedTab == 0) {
+      return _buildPendingTab(l10n, theme, pendingBookings);
+    } else if (_selectedTab == 1) {
+      return _buildAcceptedTab(l10n, theme, otherBookings);
+    } else {
+      return _buildPastTab(l10n, theme, otherBookings);
+    }
+  }
+
+  Widget _buildPendingTab(AppLocalizations l10n, ThemeData theme, List<Booking> pendingBookings) {
+    if (pendingBookings.isEmpty && !_isLoadingMore) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.inbox_outlined, size: 48, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(l10n.artistRequestsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 16),
+      children: [
+        ...pendingBookings.map((booking) => _BookingRequestCard(
+              booking: booking,
+              isProcessing: _processingIds.contains(booking.id),
+              onAccept: () => _acceptBooking(booking),
+              onDecline: () => _declineBooking(booking),
+              onCounter: () => _counterOffer(booking),
+            )),
+        if (_hasMore)
+          Center(
+            child: TextButton(
+              onPressed: _isLoadingMore ? null : () => _loadBookings(loadMore: true),
+              child: _isLoadingMore
+                  ? const CircularProgressIndicator()
+                  : Text(l10n.loadMore),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAcceptedTab(AppLocalizations l10n, ThemeData theme, List<Booking> otherBookings) {
+    final acceptedBookings = otherBookings.where((b) => b.status == BookingStatus.accepted).toList();
+
+    if (acceptedBookings.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.inbox_outlined, size: 48, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(l10n.artistRequestsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 16),
+      children: [
+        ...acceptedBookings.map((booking) => _BookingHistoryCard(
+              booking: booking,
+              isProcessing: _processingIds.contains(booking.id),
+              onComplete: isDatePast(booking.date) ? () => _completeBooking(booking) : null,
+            )),
+        if (_hasMore)
+          Center(
+            child: TextButton(
+              onPressed: _isLoadingMore ? null : () => _loadBookings(loadMore: true),
+              child: _isLoadingMore
+                  ? const CircularProgressIndicator()
+                  : Text(l10n.loadMore),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildPastTab(AppLocalizations l10n, ThemeData theme, List<Booking> otherBookings) {
+    final pastBookings = otherBookings.where((b) => b.status != BookingStatus.accepted).toList();
+
+    if (pastBookings.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.inbox_outlined, size: 48, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(l10n.artistRequestsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 16),
+      children: [
+        ...pastBookings.map((booking) => _BookingHistoryCard(
+              booking: booking,
+              isProcessing: _processingIds.contains(booking.id),
+              onComplete: null,
+            )),
+        if (_hasMore)
+          Center(
+            child: TextButton(
+              onPressed: _isLoadingMore ? null : () => _loadBookings(loadMore: true),
+              child: _isLoadingMore
+                  ? const CircularProgressIndicator()
+                  : Text(l10n.loadMore),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return AppBottomNavigation(
+      variant: BottomNavVariant.artist,
+      currentIndex: 0,
+    );
+  }
+}
+
+class _TabButton extends StatelessWidget {
+  const _TabButton({
+    required this.label,
+    required this.count,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? AppColors.red : AppColors.line,
+              width: isSelected ? 2.5 : 1,
+            ),
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.labelMedium!.copyWith(
+                fontSize: 14,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected ? AppColors.red : AppColors.muted,
+              ),
+            ),
+            if (count > 0)
+              Container(
+                margin: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.red : AppColors.muted,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$count',
+                  style: theme.textTheme.labelSmall!.copyWith(
+                    fontSize: 10,
+                    color: AppColors.paper,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -364,76 +567,65 @@ class _BookingRequestCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.artistRequestsCustomerName,
-                    style: theme.textTheme.titleMedium,
-                    overflow: TextOverflow.ellipsis,
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.cardGap),
+      padding: const EdgeInsets.all(AppSpacing.cardInnerMax),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.artistRequestsCustomerName,
+                  style: theme.textTheme.headlineSmall!.copyWith(
+                    fontSize: AppTextSizes.cardTitle,
+                    fontWeight: FontWeight.w700,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    l10n.myBookingsStatusPending,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _InfoRow(icon: Icons.calendar_today, label: l10n.artistRequestsDateLabel, value: booking.date),
-            _InfoRow(icon: Icons.event, label: l10n.artistRequestsEventTypeLabel, value: booking.eventType),
-            _InfoRow(icon: Icons.location_on, label: l10n.artistRequestsLocationLabel, value: '${booking.locationText}, ${booking.district}'),
-            _InfoRow(icon: Icons.people, label: l10n.artistRequestsAudienceLabel, value: booking.audienceSize.toString()),
-            if (booking.note.isNotEmpty)
-              _InfoRow(icon: Icons.note, label: l10n.artistRequestsNoteLabel, value: booking.note),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: isProcessing ? null : onAccept,
-                    child: Text(l10n.artistRequestsAccept),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: isProcessing ? null : onDecline,
-                    child: Text(l10n.artistRequestsDecline),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: isProcessing ? null : onCounter,
-                child: Text(l10n.artistRequestsCounter),
               ),
-            ),
-            const SizedBox(height: 8),
-            SyncChip(state: isProcessing ? SyncState.syncing : SyncState.synced),
-          ],
-        ),
+              StatusPill(
+                label: l10n.myBookingsStatusPending,
+                variant: StatusPillVariant.amber,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _InfoRow(icon: Icons.calendar_today, label: l10n.artistRequestsDateLabel, value: booking.date),
+          _InfoRow(icon: Icons.event, label: l10n.artistRequestsEventTypeLabel, value: booking.eventType),
+          _InfoRow(icon: Icons.location_on, label: l10n.artistRequestsLocationLabel, value: '${booking.locationText}, ${booking.district}'),
+          _InfoRow(icon: Icons.people, label: l10n.artistRequestsAudienceLabel, value: booking.audienceSize.toString()),
+          if (booking.note.isNotEmpty)
+            _InfoRow(icon: Icons.note, label: l10n.artistRequestsNoteLabel, value: booking.note),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: SmallPrimaryButton(
+                  onPressed: isProcessing ? null : onAccept,
+                  child: Text(l10n.artistRequestsAccept),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: SmallQuietButton(
+                  onPressed: isProcessing ? null : onDecline,
+                  child: Text(l10n.artistRequestsDecline),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: SmallSecondaryButton(
+                  onPressed: isProcessing ? null : onCounter,
+                  child: Text(l10n.artistRequestsCounter),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SyncChip(state: isProcessing ? SyncState.syncing : SyncState.synced),
+        ],
       ),
     );
   }
@@ -456,89 +648,88 @@ class _BookingHistoryCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     String statusLabel;
-    Color statusColor;
+    StatusPillVariant statusVariant;
 
     switch (booking.status) {
       case BookingStatus.accepted:
         statusLabel = l10n.myBookingsStatusAccepted;
-        statusColor = theme.colorScheme.primary;
+        statusVariant = StatusPillVariant.riverTint;
         break;
       case BookingStatus.declined:
         statusLabel = l10n.myBookingsStatusDeclined;
-        statusColor = theme.colorScheme.error;
+        statusVariant = StatusPillVariant.sand;
         break;
       case BookingStatus.counterOffered:
         statusLabel = l10n.myBookingsStatusCounterOffered;
-        statusColor = theme.colorScheme.tertiary;
+        statusVariant = StatusPillVariant.sand;
         break;
       case BookingStatus.completed:
         statusLabel = l10n.myBookingsStatusCompleted;
-        statusColor = Colors.green;
+        statusVariant = StatusPillVariant.riverTint;
         break;
       case BookingStatus.cancelled:
         statusLabel = l10n.myBookingsStatusCancelled;
-        statusColor = theme.colorScheme.outline;
+        statusVariant = StatusPillVariant.sand;
         break;
       default:
         statusLabel = '';
-        statusColor = theme.colorScheme.onSurfaceVariant;
+        statusVariant = StatusPillVariant.sand;
     }
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    booking.customerId, // TODO: Fetch customer name
-                    style: theme.textTheme.titleMedium,
-                    overflow: TextOverflow.ellipsis,
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.cardGap),
+      padding: const EdgeInsets.all(AppSpacing.cardInnerMax),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  booking.customerId, // TODO: Fetch customer name
+                  style: theme.textTheme.headlineSmall!.copyWith(
+                    fontSize: AppTextSizes.cardTitle,
+                    fontWeight: FontWeight.w700,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: statusColor),
-                  ),
-                  child: Text(
-                    statusLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
-                    ),
-                  ),
+              ),
+              StatusPill(
+                label: statusLabel,
+                variant: statusVariant,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _InfoRow(icon: Icons.calendar_today, label: l10n.myBookingsDateLabel, value: booking.date),
+          _InfoRow(icon: Icons.event, label: l10n.artistRequestsEventTypeLabel, value: booking.eventType),
+          _InfoRow(icon: Icons.location_on, label: l10n.artistRequestsLocationLabel, value: '${booking.locationText}, ${booking.district}'),
+          if (booking.offeredPrice != null)
+            _InfoRow(icon: Icons.currency_rupee, label: 'Offered Price', value: 'Rs. ${booking.offeredPrice}'),
+          if (booking.status == BookingStatus.counterOffered)
+            StatusPill(
+              label: 'Counter offered: ₹${booking.offeredPrice}',
+              variant: StatusPillVariant.sand,
+            ),
+          if (booking.status == BookingStatus.completed)
+            StatusPill(
+              label: '★ 5 from Dipankar',
+              variant: StatusPillVariant.riverTint,
+            ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (onComplete != null)
+                SmallPrimaryButton(
+                  onPressed: isProcessing ? null : onComplete,
+                  child: Text(l10n.myBookingsActionComplete),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _InfoRow(icon: Icons.calendar_today, label: l10n.myBookingsDateLabel, value: booking.date),
-            _InfoRow(icon: Icons.event, label: l10n.artistRequestsEventTypeLabel, value: booking.eventType),
-            _InfoRow(icon: Icons.location_on, label: l10n.artistRequestsLocationLabel, value: '${booking.locationText}, ${booking.district}'),
-            if (booking.offeredPrice != null)
-              _InfoRow(icon: Icons.currency_rupee, label: 'Offered Price', value: 'Rs. ${booking.offeredPrice}'),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (onComplete != null)
-                  FilledButton(
-                    onPressed: isProcessing ? null : onComplete,
-                    child: Text(l10n.myBookingsActionComplete),
-                  ),
-                const SizedBox(width: 8),
-                SyncChip(state: isProcessing ? SyncState.syncing : SyncState.synced),
-              ],
-            ),
-          ],
-        ),
+              if (onComplete != null) const SizedBox(width: 8),
+              SyncChip(state: isProcessing ? SyncState.syncing : SyncState.synced),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -558,16 +749,23 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+          Icon(icon, size: 16, color: AppColors.muted),
           const SizedBox(width: 6),
           Text(
             '$label: ',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall!.copyWith(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.muted,
+            ),
           ),
           Expanded(
             child: Text(
               value,
-              style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface),
+              style: theme.textTheme.bodySmall!.copyWith(
+                fontSize: 12.5,
+                color: AppColors.ink,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),

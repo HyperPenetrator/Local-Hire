@@ -703,6 +703,12 @@ abstract class AppLocalizations {
   /// **'Artists'**
   String get homeTitle;
 
+  /// No description provided for @savedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedTitle;
+
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
@@ -1044,6 +1050,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This date is not available for the artist'**
   String get bookingRequestDateUnavailable;
+
+  /// No description provided for @bookingRequestDateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get bookingRequestDateAvailable;
+
+  /// No description provided for @bookingRequestToastMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Request saved. It will be sent when you are back online.'**
+  String get bookingRequestToastMessage;
 
   /// No description provided for @myBookingsTitle.
   ///

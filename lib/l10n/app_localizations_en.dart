@@ -328,6 +328,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Artists';
 
   @override
+  String get savedTitle => 'Saved';
+
+  @override
   String get searchHint => 'Search artists by name';
 
   @override
@@ -506,6 +509,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bookingRequestDateUnavailable =>
       'This date is not available for the artist';
+
+  @override
+  String get bookingRequestDateAvailable => 'Available';
+
+  @override
+  String get bookingRequestToastMessage =>
+      'Request saved. It will be sent when you are back online.';
 
   @override
   String get myBookingsTitle => 'My Bookings';

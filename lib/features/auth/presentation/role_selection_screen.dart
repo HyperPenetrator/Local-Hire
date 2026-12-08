@@ -42,15 +42,10 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     }
     setState(() => _saving = true);
     try {
-      await ref.read(authControllerProvider.notifier).updateRole(_selectedRole!);
-      // Update the name on the user document as well.
-      final user = ref.read(authControllerProvider).user;
-      if (user != null && user.name != name) {
-        await ref.read(userRepositoryProvider).updateUser(
-              uid: user.uid,
-              data: {'name': name},
-            );
-      }
+      await ref
+          .read(authControllerProvider.notifier)
+          .updateNameAndRole(name, _selectedRole!);
+
       if (!mounted) return;
       final updated = ref.read(authControllerProvider).user;
       if (updated?.phone.isEmpty ?? true) {
@@ -76,7 +71,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.roleSelectionTitle)),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -104,7 +99,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
               ..._roleOptions(l10n).map(
                 (o) => Card(
                   margin: const EdgeInsets.symmetric(vertical: 6),
-                    child: RadioListTile<UserRole>(
+                  child: RadioListTile<UserRole>(
                     key: Key('role_${o.role.value}'),
                     value: o.role,
                     groupValue: _selectedRole,

@@ -26,14 +26,18 @@ class FirestoreArtistRepository implements ArtistRepository {
     return _artistRef(artistId).snapshots().map((snapshot) {
       if (!snapshot.exists) return null;
       return Artist.fromMap(snapshot.id, snapshot.data()!);
-    });
+    }).handleError((_) => null);
   }
 
   @override
   Future<Artist?> getArtist(String artistId) async {
-    final snapshot = await _artistRef(artistId).get();
-    if (!snapshot.exists) return null;
-    return Artist.fromMap(snapshot.id, snapshot.data()!);
+    try {
+      final snapshot = await _artistRef(artistId).get();
+      if (!snapshot.exists) return null;
+      return Artist.fromMap(snapshot.id, snapshot.data()!);
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -74,7 +78,17 @@ class FirestoreArtistRepository implements ArtistRepository {
 
     query = query.limit(_kPageSize);
 
-    final snapshot = await query.get(options ?? const GetOptions(source: Source.server));
+    QuerySnapshot<Map<String, dynamic>> snapshot;
+    try {
+      snapshot = await query.get(options ?? const GetOptions(source: Source.server));
+    } catch (_) {
+      try {
+        snapshot = await query.get(const GetOptions(source: Source.cache));
+      } catch (_) {
+        return const ArtistPage(artists: [], lastCursor: null, hasMore: false);
+      }
+    }
+
     final artists = snapshot.docs
         .map((doc) => Artist.fromMap(doc.id, doc.data()))
         .toList();
@@ -116,7 +130,7 @@ class FirestoreArtistRepository implements ArtistRepository {
     required Map<String, dynamic> data,
   }) async {
     // Filter out protected fields that users cannot change
-    final protectedFields = {'verified', 'hidden', 'ratingSum', 'ratingCount', 'nameLower'};
+    final protectedFields = {'verified', 'hidden', 'ratingSum', 'ratingCount'};
     final filteredData = Map<String, dynamic>.from(data);
     for (final field in protectedFields) {
       filteredData.remove(field);
@@ -127,7 +141,7 @@ class FirestoreArtistRepository implements ArtistRepository {
       filteredData['nameLower'] = (filteredData['name'] as String).toLowerCase();
     }
 
-    await _artistRef(artistId).update(filteredData);
+    print("UPDATING ARTIST: $filteredData"); await _artistRef(artistId).set(filteredData, SetOptions(merge: true));
   }
 
   @override
@@ -135,9 +149,35 @@ class FirestoreArtistRepository implements ArtistRepository {
     required String artistId,
     required String date,
   }) async {
-    await _artistRef(artistId).update({
-      'unavailableDates': FieldValue.arrayUnion([date]),
-    });
+    final doc = await _artistRef(artistId).get();
+    if (!doc.exists) {
+      final defaultArtist = Artist(
+        id: artistId,
+        name: 'Artist',
+        nameLower: 'artist',
+        categories: const ['categoriesBihuTroupe'],
+        groupSize: 'groupSizeSolo',
+        districts: const ['districtsKamrupMetropolitan'],
+        priceFrom: 1000,
+        priceNote: '',
+        languages: const ['languagesAssamese'],
+        bio: '',
+        coverThumb: null,
+        videoLinks: const [],
+        phone: '',
+        whatsapp: '',
+        unavailableDates: [date],
+        verified: false,
+        ratingSum: 0,
+        ratingCount: 0,
+        hidden: false,
+      );
+      await createArtist(artistId: artistId, artist: defaultArtist);
+    } else {
+      await _artistRef(artistId).update({
+        'unavailableDates': FieldValue.arrayUnion([date]),
+      });
+    }
   }
 
   @override
@@ -145,9 +185,12 @@ class FirestoreArtistRepository implements ArtistRepository {
     required String artistId,
     required String date,
   }) async {
-    await _artistRef(artistId).update({
-      'unavailableDates': FieldValue.arrayRemove([date]),
-    });
+    final doc = await _artistRef(artistId).get();
+    if (doc.exists) {
+      await _artistRef(artistId).update({
+        'unavailableDates': FieldValue.arrayRemove([date]),
+      });
+    }
   }
 
   /// Optimistic update that returns a result with sync state tracking
@@ -157,7 +200,7 @@ class FirestoreArtistRepository implements ArtistRepository {
     required Artist Function() createLocalModel,
   }) {
     // Filter out protected fields that users cannot change
-    final protectedFields = {'verified', 'hidden', 'ratingSum', 'ratingCount', 'nameLower'};
+    final protectedFields = {'verified', 'hidden', 'ratingSum', 'ratingCount'};
     final filteredData = Map<String, dynamic>.from(data);
     for (final field in protectedFields) {
       filteredData.remove(field);

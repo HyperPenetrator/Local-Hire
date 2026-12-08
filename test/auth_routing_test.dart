@@ -91,7 +91,7 @@ void main() {
       uid: 'u1',
       name: 'Qwi',
       phone: '',
-      role: UserRole.artist,
+      role: UserRole.customer,
       language: 'en',
       createdAt: DateTime.now(),
     ));

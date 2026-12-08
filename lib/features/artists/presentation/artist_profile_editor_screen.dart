@@ -1,11 +1,15 @@
-import 'dart:typed_data';
-
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/widgets/bottom_navigation.dart';
+import 'package:dhulia/features/auth/presentation/auth_controller.dart';
+import 'package:dhulia/features/artists/data/photo_compressor.dart';
+import 'package:dhulia/features/artists/data/photo_picker.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
@@ -15,17 +19,24 @@ import 'package:dhulia/features/artists/domain/validation.dart';
 import 'package:dhulia/features/artists/presentation/photo_grid_editor.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 import 'package:dhulia/main.dart' as main;
+import 'package:uuid/uuid.dart';
 
 /// Provider for the current artist's profile (watches the document)
 final artistProfileProvider = StreamProvider.family<Artist?, String>((ref, artistId) {
   final repository = ref.watch(main.artistRepositoryProvider);
-  return repository.watchArtist(artistId);
+  return repository.watchArtist(artistId).timeout(
+        const Duration(seconds: 2),
+        onTimeout: (sink) => sink.add(null),
+      );
 });
 
 /// Provider for the artist's photos
 final artistPhotosProvider = StreamProvider.family<List<Photo>, String>((ref, artistId) {
   final repository = ref.watch(main.photoRepositoryProvider);
-  return repository.watchPhotos(artistId);
+  return repository.watchPhotos(artistId).timeout(
+        const Duration(seconds: 2),
+        onTimeout: (sink) => sink.add([]),
+      );
 });
 
 /// State for the artist profile editor
@@ -175,7 +186,12 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
     );
   }
 
+  void initialize(Artist artist, List<Photo> photos) {
+    state = _initialState(artist, photos);
+  }
+
   void updateName(String name) {
+    if (state.name == name) return;
     final nameLower = name.toLowerCase();
     final missingFields = getMissingProfileFields(
       name: name,
@@ -193,6 +209,7 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
   }
 
   void updateCategories(List<String> categories) {
+    if (listEquals(state.categories, categories)) return;
     final missingFields = getMissingProfileFields(
       name: state.name,
       categories: categories,
@@ -208,10 +225,12 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
   }
 
   void updateGroupSize(String groupSize) {
+    if (state.groupSize == groupSize) return;
     state = state.copyWith(groupSize: groupSize);
   }
 
   void updateDistricts(List<String> districts) {
+    if (listEquals(state.districts, districts)) return;
     final missingFields = getMissingProfileFields(
       name: state.name,
       categories: state.categories,
@@ -227,6 +246,7 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
   }
 
   void updatePriceFrom(int priceFrom) {
+    if (state.priceFrom == priceFrom) return;
     final missingFields = getMissingProfileFields(
       name: state.name,
       categories: state.categories,
@@ -242,28 +262,34 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
   }
 
   void updatePriceNote(String priceNote) {
+    if (state.priceNote == priceNote) return;
     state = state.copyWith(priceNote: priceNote);
   }
 
   void updateLanguages(List<String> languages) {
+    if (listEquals(state.languages, languages)) return;
     state = state.copyWith(languages: languages);
   }
 
   void updateBio(String bio) {
+    if (state.bio == bio) return;
     state = state.copyWith(bio: bio);
     _clearError('bio');
   }
 
   void updateVideoLinks(List<String> videoLinks) {
+    if (listEquals(state.videoLinks, videoLinks)) return;
     state = state.copyWith(videoLinks: videoLinks);
     _clearError('videoLinks');
   }
 
   void updatePhone(String phone) {
+    if (state.phone == phone) return;
     state = state.copyWith(phone: phone);
   }
 
   void updateWhatsApp(String whatsapp) {
+    if (state.whatsapp == whatsapp) return;
     state = state.copyWith(whatsapp: whatsapp);
   }
 
@@ -396,7 +422,9 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
         'videoLinks': state.videoLinks,
         'phone': state.phone,
         'whatsapp': state.whatsapp,
+        'unavailableDates': state.unavailableDates,
         'coverThumb': state.coverThumb,
+        'photosCount': state.photos.length,
       };
 
       await artistRepository.updateArtist(
@@ -414,14 +442,15 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
           SnackBar(content: Text(l10n.profileSaveSuccess)),
         );
       }
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('SAVE PROFILE ERROR: $e\n$stack');
       state = state.copyWith(
         isSaving: false,
         syncState: SyncState.failed,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.profileSaveError)),
+          SnackBar(content: Text('Profile error: $e')),
         );
       }
     }
@@ -507,10 +536,46 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     _priceNoteController.dispose();
     _languagesController.dispose();
     _bioController.dispose();
-    for (final c in _videoLinkControllers) c.dispose();
+    for (final c in _videoLinkControllers) {
+      c.dispose();
+    }
     _phoneController.dispose();
     _whatsappController.dispose();
     super.dispose();
+  }
+
+  Artist _defaultArtist(String artistId) {
+    final user = ref.read(authControllerProvider).user;
+    final name = (user?.name ?? '').trim().isNotEmpty ? user!.name : 'Artist';
+    return Artist(
+      id: artistId,
+      name: name,
+      nameLower: name.toLowerCase(),
+      categories: const ['categoriesBihuTroupe'],
+      groupSize: 'groupSizeSolo',
+      districts: const ['districtsKamrupMetropolitan'],
+      priceFrom: 1000,
+      priceNote: '',
+      languages: const ['languagesAssamese'],
+      bio: '',
+      coverThumb: null,
+      videoLinks: const [],
+      phone: user?.phone ?? '',
+      whatsapp: user?.phone ?? '',
+      unavailableDates: const [],
+      verified: false,
+      ratingSum: 0,
+      ratingCount: 0,
+      hidden: false,
+    );
+  }
+
+  String? get _currentAuthUid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -518,7 +583,8 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    const artistId = 'current_user_id';
+    final user = ref.watch(authControllerProvider).user;
+    final artistId = _currentAuthUid ?? user?.uid ?? 'current_user_id';
 
     final artistAsync = ref.watch(artistProfileProvider(artistId));
     final photosAsync = ref.watch(artistPhotosProvider(artistId));
@@ -526,30 +592,21 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     final categories = ref.watch(artistCategoriesProvider);
     final groupSizes = ref.watch(groupSizesProvider);
 
-    return artistAsync.when(
-      data: (artist) {
-        return photosAsync.when(
-          data: (photos) {
-            return districtsAsync.when(
-              data: (districtData) {
-                return _buildEditor(
-                  context,
-                  l10n,
-                  theme,
-                  artist,
-                  photos,
-                  districtData,
-                  categories,
-                  groupSizes,
-                  artistId,
-                );
-              },
-              loading: () => _buildLoading(context, l10n),
-              error: (e, _) => _buildError(context, l10n, e.toString()),
-            );
-          },
-          loading: () => _buildLoading(context, l10n),
-          error: (e, _) => _buildError(context, l10n, e.toString()),
+    final photos = photosAsync.valueOrNull ?? const <Photo>[];
+
+    return districtsAsync.when(
+      data: (districtData) {
+        final artist = artistAsync.valueOrNull ?? _defaultArtist(artistId);
+        return _buildEditor(
+          context,
+          l10n,
+          theme,
+          artist,
+          photos,
+          districtData,
+          categories,
+          groupSizes,
+          artistId,
         );
       },
       loading: () => _buildLoading(context, l10n),
@@ -604,11 +661,6 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     }
 
     final editorState = ref.watch(artistProfileEditorProvider(artistId));
-    final isInitialized = ref.watch(artistProfileEditorInitializedProvider(artistId));
-
-    if (isInitialized) {
-      _syncControllers(editorState);
-    }
 
     return Scaffold(
       appBar: AppBar(
@@ -634,76 +686,49 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
         editorState,
         artistId,
       ),
+      bottomNavigationBar: const AppBottomNavigation(
+        variant: BottomNavVariant.artist,
+        currentIndex: 2,
+      ),
     );
   }
 
   void _initializeEditor(Artist artist, List<Photo> photos, String artistId) {
-    _nameController.text = artist.name;
-    _priceFromController.text = artist.priceFrom.toString();
-    _priceNoteController.text = artist.priceNote;
-    _languagesController.text = artist.languages.join(', ');
-    _bioController.text = artist.bio;
-    _phoneController.text = artist.phone;
-    _whatsappController.text = artist.whatsapp;
-
-    // Dispose old controllers and create new ones
-    for (final c in _videoLinkControllers) {
-      c.dispose();
+    if (_nameController.text != artist.name) {
+      _nameController.text = artist.name;
     }
-    _videoLinkControllers.clear();
-    _videoLinkControllers.addAll(
-      artist.videoLinks.map((link) => TextEditingController(text: link)),
-    );
+    final priceStr = artist.priceFrom.toString();
+    if (_priceFromController.text != priceStr) {
+      _priceFromController.text = priceStr;
+    }
+    if (_priceNoteController.text != artist.priceNote) {
+      _priceNoteController.text = artist.priceNote;
+    }
+    final langs = artist.languages.join(', ');
+    if (_languagesController.text != langs) {
+      _languagesController.text = langs;
+    }
+    if (_bioController.text != artist.bio) {
+      _bioController.text = artist.bio;
+    }
+    if (_phoneController.text != artist.phone) {
+      _phoneController.text = artist.phone;
+    }
+    if (_whatsappController.text != artist.whatsapp) {
+      _whatsappController.text = artist.whatsapp;
+    }
+
     if (_videoLinkControllers.isEmpty) {
-      _videoLinkControllers.add(TextEditingController());
-    }
-
-    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
-    notifier.updateName(artist.name);
-    notifier.updateCategories(artist.categories);
-    notifier.updateGroupSize(artist.groupSize);
-    notifier.updateDistricts(artist.districts);
-    notifier.updatePriceFrom(artist.priceFrom);
-    notifier.updatePriceNote(artist.priceNote);
-    notifier.updateLanguages(artist.languages);
-    notifier.updateBio(artist.bio);
-    notifier.updateVideoLinks(artist.videoLinks);
-    notifier.updatePhone(artist.phone);
-    notifier.updateWhatsApp(artist.whatsapp);
-
-    for (int i = 0; i < photos.length; i++) {
-      final photo = photos[i];
-      notifier.addPhoto(PhotoGridItem(
-        id: photo.id,
-        thumb: photo.thumb,
-        full: photo.full,
-        isCover: i == 0,
-      ));
-    }
-
-    ref.read(artistProfileEditorInitializedProvider(artistId).notifier).state = true;
-  }
-
-  void _syncControllers(ArtistProfileEditorState state) {
-    _nameController.text = state.name;
-    _priceFromController.text = state.priceFrom.toString();
-    _priceNoteController.text = state.priceNote;
-    _languagesController.text = state.languages.join(', ');
-    _bioController.text = state.bio;
-    _phoneController.text = state.phone;
-    _whatsappController.text = state.whatsapp;
-
-    while (_videoLinkControllers.length < state.videoLinks.length) {
-      _videoLinkControllers.add(TextEditingController());
-    }
-    for (int i = 0; i < state.videoLinks.length && i < _videoLinkControllers.length; i++) {
-      if (_videoLinkControllers[i].text != state.videoLinks[i]) {
-        _videoLinkControllers[i].text = state.videoLinks[i];
+      if (artist.videoLinks.isNotEmpty) {
+        _videoLinkControllers.addAll(
+          artist.videoLinks.map((link) => TextEditingController(text: link)),
+        );
+      } else {
+        _videoLinkControllers.add(TextEditingController());
       }
     }
-    while (_videoLinkControllers.length > state.videoLinks.length && _videoLinkControllers.length > 1) {
-      _videoLinkControllers.removeLast().dispose();
-    }
+
+    ref.read(artistProfileEditorProvider(artistId).notifier).initialize(artist, photos);
   }
 
   Widget _buildForm(
@@ -821,7 +846,7 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
                   setState(() {
                     _videoLinkControllers.add(TextEditingController());
                   });
-                  _updateVideoLinksFromControllers();
+                  _updateVideoLinksFromControllers(artistId);
                 },
                 onRemove: (index) {
                   if (_videoLinkControllers.length > 1) {
@@ -829,10 +854,10 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
                       _videoLinkControllers[index].dispose();
                       _videoLinkControllers.removeAt(index);
                     });
-                    _updateVideoLinksFromControllers();
+                    _updateVideoLinksFromControllers(artistId);
                   }
                 },
-                onChanged: _updateVideoLinksFromControllers,
+                onChanged: () => _updateVideoLinksFromControllers(artistId),
           ),
           const SizedBox(height: 16),
 
@@ -859,8 +884,8 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
           if (artist != null)
             PhotoGridEditor(
               photos: editorState.photos,
-              onAddPhoto: () {},
-              onDeletePhoto: notifier.deletePhoto,
+              onAddPhoto: () => _pickAndAddPhoto(artistId),
+              onDeletePhoto: (index) => _deletePhoto(artistId, index),
               onReorderPhotos: notifier.reorderPhotos,
               onSetCover: notifier.setCover,
               syncStates: editorState.photoSyncStates,
@@ -886,8 +911,88 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     );
   }
 
-  void _updateVideoLinksFromControllers() {
-    final notifier = ref.read(artistProfileEditorProvider('current_user_id').notifier);
+  Future<void> _pickAndAddPhoto(String artistId) async {
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
+    final editorState = ref.read(artistProfileEditorProvider(artistId));
+
+    if (editorState.photos.length >= 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.photoMaxLimit)),
+      );
+      return;
+    }
+
+    try {
+      final bytes = await PhotoPicker().pickImage();
+      if (bytes == null) return;
+
+      final compressed = await PhotoCompressor().compress(bytes);
+      final photoRepo = ref.read(main.photoRepositoryProvider);
+      final artistRepo = ref.read(main.artistRepositoryProvider);
+
+      final existingArtist = await artistRepo.getArtist(artistId);
+      if (existingArtist == null) {
+        final defaultArtist = _defaultArtist(artistId);
+        await artistRepo.createArtist(artistId: artistId, artist: defaultArtist);
+      }
+
+      final order = editorState.photos.length;
+      await photoRepo.addPhoto(
+        artistId: artistId,
+        compressed: compressed,
+        order: order,
+      );
+
+      final photoItem = PhotoGridItem(
+        id: const Uuid().v4(),
+        thumb: compressed.thumb,
+        full: compressed.full,
+        isCover: order == 0,
+      );
+
+      notifier.addPhoto(photoItem);
+    } catch (e, stack) {
+      debugPrint('ADD PHOTO ERROR: $e\n$stack');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Photo error: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _deletePhoto(String artistId, int index) async {
+    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
+    final editorState = ref.read(artistProfileEditorProvider(artistId));
+    if (index < 0 || index >= editorState.photos.length) return;
+
+    final photoItem = editorState.photos[index];
+    final photoRepo = ref.read(main.photoRepositoryProvider);
+
+    try {
+      final isCover = index == 0;
+      String? nextThumbBase64;
+      if (isCover && editorState.photos.length > 1) {
+        final nextPhoto = editorState.photos[1];
+        nextThumbBase64 = String.fromCharCodes(nextPhoto.thumb);
+      }
+
+      await photoRepo.deletePhoto(
+        artistId: artistId,
+        photoId: photoItem.id,
+        isCover: isCover,
+        nextPhotoThumbBase64: nextThumbBase64,
+      );
+
+      notifier.deletePhoto(index);
+    } catch (_) {
+      notifier.deletePhoto(index);
+    }
+  }
+
+  void _updateVideoLinksFromControllers(String artistId) {
+    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
     final links = _videoLinkControllers
         .map((c) => c.text.trim())
         .where((s) => s.isNotEmpty)
@@ -1077,42 +1182,43 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
       children: [
         Text(label, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
-        ExpansionPanelList(
-          expansionCallback: (index, isExpanded) {},
+        Column(
           children: stateEntries.map((entry) {
             final stateKey = entry.key;
             final districts = entry.value;
             final stateLabel = _getLocalizedString(l10n, 'state$stateKey');
 
-            return ExpansionPanel(
-              headerBuilder: (context, isExpanded) => ListTile(
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ExpansionTile(
                 title: Text(stateLabel),
                 subtitle: Text('${districts.length} districts'),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: districts.map((district) {
+                        final isSelected = selected.contains(district);
+                        return FilterChip(
+                          label: Text(district),
+                          selected: isSelected,
+                          onSelected: (isSelectedNow) {
+                            final newSelected = List<String>.from(selected);
+                            if (isSelectedNow) {
+                              newSelected.add(district);
+                            } else {
+                              newSelected.remove(district);
+                            }
+                            onChanged(newSelected);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
               ),
-              body: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                    children: districts.map((district) {
-                      final isSelected = selected.contains(district);
-                      return FilterChip(
-                        label: Text(district),
-                        selected: isSelected,
-                        onSelected: (isSelectedNow) {
-                          final newSelected = List<String>.from(selected);
-                          if (isSelectedNow) {
-                            newSelected.add(district);
-                          } else {
-                            newSelected.remove(district);
-                          }
-                          onChanged(newSelected);
-                        },
-                      );
-                    }).toList(),
-                ),
-              ),
-              isExpanded: false,
             );
           }).toList(),
         ),

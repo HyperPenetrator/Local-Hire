@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vector_math/vector_math_64.dart';
@@ -44,6 +43,17 @@ class PhotoGridItem {
   final Uint8List thumb;
   final Uint8List full;
   final bool isCover;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PhotoGridItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          isCover == other.isCover;
+
+  @override
+  int get hashCode => id.hashCode ^ isCover.hashCode;
 }
 
 class _PhotoGridEditorState extends ConsumerState<PhotoGridEditor> {
@@ -58,7 +68,7 @@ class _PhotoGridEditorState extends ConsumerState<PhotoGridEditor> {
   @override
   void didUpdateWidget(covariant PhotoGridEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.photos != oldWidget.photos) {
+    if (!listEquals(widget.photos, oldWidget.photos)) {
       _photos = List.from(widget.photos);
     }
   }
@@ -211,8 +221,7 @@ class _PhotoSlotState extends State<_PhotoSlot> {
           final transform = isTarget
               ? (Matrix4.identity()..scaleByVector3(Vector3(1.05, 1.05, 1.05)))
               : Matrix4.identity();
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          return Container(
             transform: transform,
             child: _buildPhotoCard(isDragging: _isDragging),
           );
@@ -225,13 +234,26 @@ class _PhotoSlotState extends State<_PhotoSlot> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    final image = Image.memory(
-      widget.photo.thumb,
-      width: 96,
-      height: 96,
-      fit: BoxFit.cover,
-      gaplessPlayback: true,
-    );
+    final image = widget.photo.thumb.isNotEmpty
+        ? Image.memory(
+            widget.photo.thumb,
+            width: 96,
+            height: 96,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => Container(
+              width: 96,
+              height: 96,
+              color: theme.colorScheme.surfaceContainerHighest,
+              child: const Icon(Icons.image),
+            ),
+          )
+        : Container(
+            width: 96,
+            height: 96,
+            color: theme.colorScheme.surfaceContainerHighest,
+            child: const Icon(Icons.image),
+          );
 
     return Material(
       elevation: isDragging ? 8 : 2,

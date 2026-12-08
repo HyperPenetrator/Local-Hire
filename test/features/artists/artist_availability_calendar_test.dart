@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'package:dhulia/features/artists/data/fake_artist_repository.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
 import 'package:dhulia/features/artists/presentation/artist_availability_calendar.dart';
@@ -88,5 +89,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No unavailable dates'), findsOneWidget);
+  });
+
+  test('addUnavailableDate creates default artist if document does not exist', () async {
+    final repo = FakeArtistRepository();
+    const artistId = 'new_artist_id';
+
+    // Verify document does not exist initially
+    final initialArtist = await repo.getArtist(artistId);
+    expect(initialArtist, isNull);
+
+    // Add unavailable date
+    await repo.addUnavailableDate(artistId: artistId, date: '2026-12-08');
+
+    // Document should now exist and contain the date
+    final createdArtist = await repo.getArtist(artistId);
+    expect(createdArtist, isNotNull);
+    expect(createdArtist!.unavailableDates, contains('2026-12-08'));
   });
 }

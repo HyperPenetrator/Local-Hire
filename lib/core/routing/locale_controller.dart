@@ -25,7 +25,7 @@ class LocaleController extends Notifier<LocaleState> {
     final prefs = ref.watch(app_main.sharedPreferencesProvider);
     final code = prefs.getString(kLocaleCodeKey);
     if (code == null || code.isEmpty) {
-      return const LocaleState(locale: null, hasChosenLanguage: false);
+      return const LocaleState(locale: Locale('en'), hasChosenLanguage: false);
     }
     return LocaleState(locale: Locale(code), hasChosenLanguage: true);
   }

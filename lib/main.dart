@@ -11,6 +11,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
+import 'package:dhulia/firebase_options.dart';
+
 import 'package:dhulia/core/connectivity/connectivity_service.dart';
 import 'package:dhulia/core/connectivity/offline_banner.dart';
 import 'package:dhulia/core/firestore/firestore_settings.dart';
@@ -47,18 +49,25 @@ final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  await configureFirestore();
-  if (kDebugMode) {
-    await FirebaseAppCheck.instance.activate(
-      androidProvider: AndroidProvider.debug,
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
-  } else {
-    await FirebaseAppCheck.instance.activate(
-      androidProvider: AndroidProvider.playIntegrity,
-    );
+    await configureFirestore();
+    if (kDebugMode) {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: AndroidProvider.debug,
+      );
+    } else {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: AndroidProvider.playIntegrity,
+      );
+    }
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  } catch (e, stack) {
+    debugPrint('Initialization error: $e\n$stack');
   }
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+
   final prefs = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(
@@ -68,15 +77,13 @@ Future<void> main() async {
           connectivity: Connectivity(),
           firestore: FirebaseFirestore.instance,
         )),
-        authRepositoryProvider.overrideWithValue(
-          FirebaseAuthRepository(
-            auth: FirebaseAuth.instance,
-            googleSignIn: GoogleSignIn(),
-          ),
-        ),
-        userRepositoryProvider.overrideWithValue(
-          FirestoreUserRepository(firestore: FirebaseFirestore.instance),
-        ),
+        authRepositoryProvider.overrideWith((ref) => FirebaseAuthRepository(
+          auth: FirebaseAuth.instance,
+          googleSignIn: GoogleSignIn(),
+        )),
+        userRepositoryProvider.overrideWith((ref) => FirestoreUserRepository(
+          firestore: FirebaseFirestore.instance,
+        )),
       ],
       child: const DhuliaApp(),
     ),

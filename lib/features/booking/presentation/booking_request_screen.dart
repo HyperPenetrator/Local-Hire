@@ -8,10 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
-import 'package:dhulia/core/sync/sync_chip.dart';
-import 'package:dhulia/core/sync/sync_state.dart';
 import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/core/utils/write_optimistic.dart';
+import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
@@ -45,6 +44,7 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
   String? _bookingId;
   String? _whatsAppUrl;
   OptimisticWriteResult<Booking>? _writeResult;
+  bool _showToast = false;
 
   static const List<String> _eventTypes = [
     'wedding',
@@ -187,7 +187,10 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
         onSuccess: (b) {
           if (mounted) {
             _buildWhatsAppUrl(b, artist);
-            _showSuccessDialog(b);
+            setState(() {
+              _showToast = true;
+              _isSubmitting = false;
+            });
           }
         },
         onError: (error) {
@@ -198,6 +201,9 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(message)),
             );
+            setState(() {
+              _isSubmitting = false;
+            });
           }
         },
       );
@@ -206,9 +212,6 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).errorUnknown)),
         );
-      }
-    } finally {
-      if (mounted) {
         setState(() {
           _isSubmitting = false;
         });
@@ -222,39 +225,6 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
     final message = 'Booking request for $eventTypeLabel on ${booking.date} at ${booking.locationText}, ${booking.district}. Please check the Dhulia app for details.';
     final encodedMessage = Uri.encodeComponent(message);
     _whatsAppUrl = 'https://wa.me/${artist.whatsapp}?text=$encodedMessage';
-  }
-
-  void _showSuccessDialog(Booking booking) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).bookingRequestSuccess),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppLocalizations.of(context).bookingRequestWhatsAppOffer),
-            const SizedBox(height: 16),
-            if (_whatsAppUrl != null)
-              FilledButton.icon(
-                onPressed: () => _launchWhatsApp(dialogContext),
-                icon: const Icon(Icons.chat),
-                label: Text(AppLocalizations.of(context).bookingRequestWhatsAppButton),
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              Navigator.pop(context);
-            },
-            child: Text(AppLocalizations.of(context).continueButton),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _launchWhatsApp(BuildContext context) async {
@@ -271,67 +241,78 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
     }
   }
 
+  void _dismissToast() {
+    setState(() {
+      _showToast = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     final artistAsync = ref.watch(_artistProvider(widget.artistId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bookingRequestTitle)),
-      body: artistAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) {
-          final appError = error is AppError ? error : mapFirebaseException(error);
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(appError.localizedMessage(l10n), textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => ref.invalidate(_artistProvider(widget.artistId)),
-                  child: Text(l10n.retry),
-                ),
-              ],
+      backgroundColor: AppColors.bone,
+      body: Stack(
+        children: [
+          artistAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) {
+              final appError = error is AppError ? error : mapFirebaseException(error);
+              return _buildErrorState(l10n, appError.localizedMessage(l10n), ref);
+            },
+            data: (artist) {
+              if (artist == null) {
+                return _buildErrorState(l10n, l10n.errorNotFound, ref, icon: Icons.people_outline);
+              }
+              return _BookingForm(
+                artist: artist,
+                formKey: _formKey,
+                locationController: _locationController,
+                audienceController: _audienceController,
+                noteController: _noteController,
+                selectedDate: _selectedDate,
+                selectedEventType: _selectedEventType,
+                selectedDistrict: _selectedDistrict,
+                isSubmitting: _isSubmitting,
+                writeResult: _writeResult,
+                eventTypes: _eventTypes,
+                eventTypeLabel: _eventTypeLabel,
+                isDateAvailable: (date) => _isDateAvailable(date, artist),
+                onPickDate: () => _pickDate(artist),
+                onEventTypeChanged: (value) => setState(() => _selectedEventType = value),
+                onDistrictChanged: (value) => setState(() => _selectedDistrict = value),
+                onSubmit: () => _submit(artist),
+                onWhatsAppLaunch: _whatsAppUrl != null ? () => _launchWhatsApp(context) : null,
+                showToast: _showToast,
+                onDismissToast: _dismissToast,
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(AppLocalizations l10n, String message, WidgetRef ref, {IconData? icon}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon ?? Icons.error_outline, size: 48, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            const SizedBox(height: 12),
+            PrimaryButton(
+              onPressed: () => ref.invalidate(_artistProvider(widget.artistId)),
+              child: Text(l10n.retry),
             ),
-          );
-        },
-        data: (artist) {
-          if (artist == null) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.people_outline, size: 48, color: Colors.grey),
-                  const SizedBox(height: 12),
-                  Text(l10n.errorNotFound, style: const TextStyle(fontSize: 16)),
-                ],
-              ),
-            );
-          }
-          return _BookingForm(
-            artist: artist,
-            formKey: _formKey,
-            locationController: _locationController,
-            audienceController: _audienceController,
-            noteController: _noteController,
-            selectedDate: _selectedDate,
-            selectedEventType: _selectedEventType,
-            selectedDistrict: _selectedDistrict,
-            isSubmitting: _isSubmitting,
-            writeResult: _writeResult,
-            eventTypes: _eventTypes,
-            eventTypeLabel: _eventTypeLabel,
-            isDateAvailable: (date) => _isDateAvailable(date, artist),
-            onPickDate: () => _pickDate(artist),
-            onEventTypeChanged: (value) => setState(() => _selectedEventType = value),
-            onDistrictChanged: (value) => setState(() => _selectedDistrict = value),
-            onSubmit: () => _submit(artist),
-            onWhatsAppLaunch: _whatsAppUrl != null ? () => _launchWhatsApp(context) : null,
-          );
-        },
+          ],
+        ),
       ),
     );
   }
@@ -357,6 +338,8 @@ class _BookingForm extends StatelessWidget {
     required this.onDistrictChanged,
     required this.onSubmit,
     this.onWhatsAppLaunch,
+    required this.showToast,
+    required this.onDismissToast,
   });
 
   final Artist artist;
@@ -377,137 +360,339 @@ class _BookingForm extends StatelessWidget {
   final ValueChanged<String?> onDistrictChanged;
   final VoidCallback onSubmit;
   final VoidCallback? onWhatsAppLaunch;
+  final bool showToast;
+  final VoidCallback onDismissToast;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Form(
-      key: formKey,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Stack(
+      children: [
+        Column(
+          children: [
+            const GamosaBand(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.appBarHorizontal, 12, AppSpacing.appBarHorizontal, 8),
+              child: Row(
                 children: [
-                  Text(l10n.bookingRequestDateLabel, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  InkWell(
-                    onTap: onPickDate,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        hintText: l10n.bookingRequestDateHint,
-                        suffixIcon: const Icon(Icons.calendar_today),
-                      ),
-                      child: Text(
-                        selectedDate != null
-                            ? DateFormat('EEE, MMM d, yyyy').format(selectedDate!)
-                            : l10n.bookingRequestDateHint,
-                        style: TextStyle(
-                          color: selectedDate != null
-                              ? theme.colorScheme.onSurface
-                              : theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                  Expanded(
+                    child: Text(
+                      '${l10n.bookingRequestTitle} ${artist.name}',
+                      style: theme.textTheme.displayMedium,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (selectedDate != null && !isDateAvailable(selectedDate!))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        l10n.bookingRequestDateUnavailable,
-                        style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
-                      ),
-                    ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            value: selectedEventType,
-            decoration: InputDecoration(
-              labelText: l10n.bookingRequestEventTypeLabel,
-              hintText: l10n.bookingRequestEventTypeHint,
-            ),
-            items: eventTypes.map((type) {
-              return DropdownMenuItem(
-                value: type,
-                child: Text(eventTypeLabel(type, l10n)),
-              );
-            }).toList(),
-            onChanged: onEventTypeChanged,
-            validator: (value) => value == null ? l10n.bookingRequestEventTypeHint : null,
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            value: selectedDistrict,
-            decoration: InputDecoration(
-              labelText: l10n.bookingRequestDistrictLabel,
-              hintText: l10n.bookingRequestDistrictHint,
-            ),
-            items: artist.districts.map((district) {
-              return DropdownMenuItem(value: district, child: Text(district));
-            }).toList(),
-            onChanged: onDistrictChanged,
-            validator: (value) => value == null ? l10n.bookingRequestDistrictHint : null,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: locationController,
-            decoration: InputDecoration(
-              labelText: l10n.bookingRequestLocationLabel,
-              hintText: l10n.bookingRequestLocationHint,
-            ),
-            validator: (value) =>
-                value?.trim().isEmpty ?? true ? l10n.bookingRequestLocationHint : null,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: audienceController,
-            decoration: InputDecoration(
-              labelText: l10n.bookingRequestAudienceLabel,
-              hintText: l10n.bookingRequestAudienceHint,
-            ),
-            keyboardType: TextInputType.number,
-            validator: (value) {
-              if (value?.trim().isEmpty ?? true) return l10n.bookingRequestAudienceHint;
-              if (int.tryParse(value!) == null) return 'Enter a valid number';
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: noteController,
-            decoration: InputDecoration(
-              labelText: l10n.bookingRequestNoteLabel,
-              hintText: l10n.bookingRequestNoteHint,
-            ),
-            maxLines: 3,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            '${l10n.bookingRequestPhoneLabel}: ${audienceController.text.isNotEmpty ? "..." : "N/A"}',
-            style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: isSubmitting ? null : onSubmit,
-            child: isSubmitting
-                ? Text(l10n.bookingRequestSubmitting)
-                : Text(l10n.bookingRequestSubmit),
-          ),
-          if (writeResult != null) ...[
-            const SizedBox(height: 16),
-            SyncChip(
-              state: SyncState.pendingSync,
+            Expanded(
+              child: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 16),
+                  child: Column(
+                    children: [
+                      _buildDateField(context, l10n, theme),
+                      const SizedBox(height: 16),
+                      _buildEventTypeChips(context, l10n),
+                      const SizedBox(height: 16),
+                      _buildDistrictField(context, l10n),
+                      const SizedBox(height: 16),
+                      _buildLocationField(context, l10n),
+                      const SizedBox(height: 16),
+                      _buildAudienceField(context, l10n),
+                      const SizedBox(height: 16),
+                      _buildNoteField(context, l10n),
+                      const SizedBox(height: 16),
+                      _buildInfoBox(context, l10n),
+                      const SizedBox(height: 16),
+                      PrimaryButton(
+                        isFullWidth: true,
+                        onPressed: isSubmitting ? null : onSubmit,
+                        isLoading: isSubmitting,
+                        child: Text(isSubmitting ? l10n.bookingRequestSubmitting : l10n.bookingRequestSubmit),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
-        ],
+        ),
+        if (showToast)
+          Positioned(
+            bottom: 16,
+            left: 16,
+            right: 16,
+            child: ToastMessage(
+              message: l10n.bookingRequestToastMessage,
+              actionLabel: l10n.bookingRequestWhatsAppButton,
+              onAction: onWhatsAppLaunch,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildDateField(BuildContext context, AppLocalizations l10n, ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.bookingRequestDateLabel,
+          style: theme.textTheme.labelMedium!.copyWith(
+            fontSize: AppTextSizes.chip,
+            color: AppColors.muted,
+          ),
+        ),
+        const SizedBox(height: 4),
+        InkWell(
+          onTap: onPickDate,
+          borderRadius: AppRadii.formField,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.paper,
+              borderRadius: AppRadii.formField,
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    selectedDate != null
+                        ? DateFormat('EEE, MMM d, yyyy').format(selectedDate!)
+                        : l10n.bookingRequestDateHint,
+                    style: TextStyle(
+                      fontSize: AppTextSizes.body,
+                      color: selectedDate != null ? AppColors.ink : AppColors.muted,
+                    ),
+                  ),
+                ),
+                Icon(Icons.calendar_today, color: AppColors.muted, size: 20),
+              ],
+            ),
+          ),
+        ),
+        if (selectedDate != null && !isDateAvailable(selectedDate!))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.bookingRequestDateUnavailable,
+              style: TextStyle(color: AppColors.redDark, fontSize: 12),
+            ),
+          )
+        else if (selectedDate != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              l10n.bookingRequestDateAvailable,
+              style: TextStyle(color: AppColors.river, fontSize: 11.5),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildEventTypeChips(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.bookingRequestEventTypeLabel,
+          style: Theme.of(context).textTheme.labelMedium!.copyWith(
+            fontSize: AppTextSizes.chip,
+            color: AppColors.muted,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: eventTypes.map((type) {
+            final isSelected = selectedEventType == type;
+            return CategoryChip(
+              label: eventTypeLabel(type, l10n),
+              isSelected: isSelected,
+              onTap: () => onEventTypeChanged(type),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDistrictField(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.bookingRequestDistrictLabel,
+          style: Theme.of(context).textTheme.labelMedium!.copyWith(
+            fontSize: AppTextSizes.chip,
+            color: AppColors.muted,
+          ),
+        ),
+        const SizedBox(height: 4),
+        DropdownButtonFormField<String>(
+          value: selectedDistrict,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AppColors.paper,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            border: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: AppBorders.river,
+            ),
+          ),
+          items: artist.districts.map((district) {
+            return DropdownMenuItem(value: district, child: Text(district));
+          }).toList(),
+          onChanged: onDistrictChanged,
+          validator: (value) => value == null ? l10n.bookingRequestDistrictHint : null,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLocationField(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.bookingRequestLocationLabel,
+          style: Theme.of(context).textTheme.labelMedium!.copyWith(
+            fontSize: AppTextSizes.chip,
+            color: AppColors.muted,
+          ),
+        ),
+        const SizedBox(height: 4),
+        TextFormField(
+          controller: locationController,
+          decoration: InputDecoration(
+            hintText: l10n.bookingRequestLocationHint,
+            filled: true,
+            fillColor: AppColors.paper,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            border: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: AppBorders.river,
+            ),
+          ),
+          validator: (value) =>
+              value?.trim().isEmpty ?? true ? l10n.bookingRequestLocationHint : null,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAudienceField(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.bookingRequestAudienceLabel,
+          style: Theme.of(context).textTheme.labelMedium!.copyWith(
+            fontSize: AppTextSizes.chip,
+            color: AppColors.muted,
+          ),
+        ),
+        const SizedBox(height: 4),
+        TextFormField(
+          controller: audienceController,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: l10n.bookingRequestAudienceHint,
+            filled: true,
+            fillColor: AppColors.paper,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            border: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: AppBorders.river,
+            ),
+          ),
+          validator: (value) {
+            if (value?.trim().isEmpty ?? true) return l10n.bookingRequestAudienceHint;
+            if (int.tryParse(value!) == null) return 'Enter a valid number';
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNoteField(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.bookingRequestNoteLabel,
+          style: Theme.of(context).textTheme.labelMedium!.copyWith(
+            fontSize: AppTextSizes.chip,
+            color: AppColors.muted,
+          ),
+        ),
+        const SizedBox(height: 4),
+        TextFormField(
+          controller: noteController,
+          maxLines: 3,
+          decoration: InputDecoration(
+            hintText: l10n.bookingRequestNoteHint,
+            filled: true,
+            fillColor: AppColors.paper,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            border: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadii.formField,
+              borderSide: AppBorders.river,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoBox(BuildContext context, AppLocalizations l10n) {
+    return InfoBox(
+      child: Text(
+        l10n.bookingRequestPhoneLabel,
+        style: Theme.of(context).textTheme.bodySmall!.copyWith(
+          fontSize: 12,
+          color: AppColors.ink,
+        ),
       ),
     );
   }

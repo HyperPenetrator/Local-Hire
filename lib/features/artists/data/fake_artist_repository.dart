@@ -112,7 +112,7 @@ class FakeArtistRepository implements ArtistRepository {
     required Map<String, dynamic> data,
   }) async {
     // Filter out protected fields that users cannot change
-    final protectedFields = {'verified', 'hidden', 'ratingSum', 'ratingCount', 'nameLower'};
+    final protectedFields = {'verified', 'hidden', 'ratingSum', 'ratingCount'};
     final filteredData = Map<String, dynamic>.from(data);
     for (final field in protectedFields) {
       filteredData.remove(field);
@@ -123,7 +123,12 @@ class FakeArtistRepository implements ArtistRepository {
       filteredData['nameLower'] = (filteredData['name'] as String).toLowerCase();
     }
 
-    await _artistRef(artistId).update(filteredData);
+    final doc = await _artistRef(artistId).get();
+    if (doc.exists) {
+      await _artistRef(artistId).update(filteredData);
+    } else {
+      await _artistRef(artistId).set(filteredData);
+    }
   }
 
   @override
@@ -134,7 +139,29 @@ class FakeArtistRepository implements ArtistRepository {
     final artistRef = _artistRef(artistId);
     final snapshot = await artistRef.get();
     if (!snapshot.exists) {
-      throw ArgumentError('Artist not found');
+      final defaultArtist = Artist(
+        id: artistId,
+        name: 'Artist',
+        nameLower: 'artist',
+        categories: const ['categoriesBihuTroupe'],
+        groupSize: 'groupSizeSolo',
+        districts: const ['districtsKamrupMetropolitan'],
+        priceFrom: 1000,
+        priceNote: '',
+        languages: const ['languagesAssamese'],
+        bio: '',
+        coverThumb: null,
+        videoLinks: const [],
+        phone: '',
+        whatsapp: '',
+        unavailableDates: [date],
+        verified: false,
+        ratingSum: 0,
+        ratingCount: 0,
+        hidden: false,
+      );
+      await createArtist(artistId: artistId, artist: defaultArtist);
+      return;
     }
 
     final currentDates = (snapshot.data()!['unavailableDates'] as List<dynamic>? ?? []).cast<String>();
@@ -151,9 +178,7 @@ class FakeArtistRepository implements ArtistRepository {
   }) async {
     final artistRef = _artistRef(artistId);
     final snapshot = await artistRef.get();
-    if (!snapshot.exists) {
-      throw ArgumentError('Artist not found');
-    }
+    if (!snapshot.exists) return;
 
     final currentDates = (snapshot.data()!['unavailableDates'] as List<dynamic>? ?? []).cast<String>();
     currentDates.remove(date);

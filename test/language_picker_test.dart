@@ -43,7 +43,7 @@ Future<FakeUserRepository> _signedInUserRepository() async {
     uid: 'u1',
     name: 'Qwi',
     phone: '',
-    role: UserRole.artist,
+    role: UserRole.customer,
     language: 'en',
     createdAt: DateTime.now(),
   ));
@@ -79,6 +79,6 @@ void main() {
 
     expect(prefs.getString(kLocaleCodeKey), 'hi');
     expect(find.byType(AppBar), findsOneWidget);
-    expect(find.text('ढुलिया'), findsWidgets);
+    expect(find.text('धुलिया'), findsWidgets);
   });
 }

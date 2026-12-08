@@ -6,16 +6,18 @@ import 'package:dhulia/features/auth/domain/auth_repository.dart';
 
 /// In-memory implementation of [AuthRepository] for tests.
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository() : _controller = StreamController<User?>();
+  FakeAuthRepository([User? initialUser]) : _user = initialUser, _controller = StreamController<User?>.broadcast();
 
   final StreamController<User?> _controller;
   User? _user;
 
   @override
-  Stream<User?> get authState => _controller.stream;
+  Stream<User?> get authState async* {
+    yield _user;
+    yield* _controller.stream;
+  }
 
   /// Simulates a Google sign-in with the given [user]. Pass `null` to sign out.
-  /// Emits the value synchronously so tests can observe it immediately.
   void setUser(User? user) {
     _user = user;
     _controller.add(user);

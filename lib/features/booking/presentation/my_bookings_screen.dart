@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/widgets/bottom_navigation.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
 import 'package:dhulia/features/booking/domain/booking_repository.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
@@ -334,6 +335,10 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                 );
               },
             ),
+      bottomNavigationBar: const AppBottomNavigation(
+        variant: BottomNavVariant.customer,
+        currentIndex: 2,
+      ),
     );
   }
 }

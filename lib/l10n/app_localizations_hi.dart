@@ -10,157 +10,155 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appName => 'Dhulia';
+  String get appName => 'धुलिया';
 
   @override
-  String get chooseLanguage => 'Apni bhasha chunein';
+  String get chooseLanguage => 'अपनी भाषा चुनें';
 
   @override
-  String get continueButton => 'Jari rakhein';
+  String get continueButton => 'जारी रखें';
 
   @override
-  String get languageAssamese => 'Asamiya';
+  String get languageAssamese => 'असमिया';
 
   @override
-  String get languageHindi => 'Hindi';
+  String get languageHindi => 'हिंदी';
 
   @override
-  String get languageEnglish => 'English';
+  String get languageEnglish => 'अंग्रेज़ी';
 
   @override
-  String get offlineBanner => 'Aap offline hain';
+  String get offlineBanner => 'आप ऑफ़लाइन हैं';
 
   @override
-  String get backOnline => 'Wapas online';
+  String get backOnline => 'वापस ऑनलाइन';
 
   @override
   String get offlineBannerMessage =>
-      'Offline. Aapke badlav phir se connect hone par bheje jayenge.';
+      'ऑफ़लाइन। आपके बदलाव फिर से कनेक्ट होने पर भेजे जाएंगे।';
 
   @override
-  String get backOnlineMessage => 'Wapas online. Sync ho raha hai…';
+  String get backOnlineMessage => 'वापस ऑनलाइन। सिंक हो रहा है…';
 
   @override
-  String get syncStatePending => 'Sync pratiksharat';
+  String get syncStatePending => 'सिंक प्रतिक्षारत';
 
   @override
-  String get syncStateSyncing => 'Sync ho raha hai…';
+  String get syncStateSyncing => 'सिंक हो रहा है…';
 
   @override
-  String get syncStateFailed => 'Viphal';
+  String get syncStateFailed => 'विफल';
 
   @override
-  String get syncStateSynced => 'Sync ho gaya';
+  String get syncStateSynced => 'सिंक हो गया';
 
   @override
-  String get errorNetwork =>
-      'Network truti. Kripya apna connection check karein.';
+  String get errorNetwork => 'नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें।';
 
   @override
-  String get errorPermissionDenied => 'Anumati asweekrit.';
+  String get errorPermissionDenied => 'अनुमति अस्वीकृत।';
 
   @override
   String get errorResourceExhausted =>
-      'Server vyast hai, kripya baad mein punah prayas karein.';
+      'सर्वर व्यस्त है, कृपया बाद में पुनः प्रयास करें।';
 
   @override
-  String get errorNotFound => 'Nahi mila.';
+  String get errorNotFound => 'नहीं मिला।';
 
   @override
-  String get errorUnknown => 'Kuch galat ho gaya. Kripya punah prayas karein.';
+  String get errorUnknown => 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।';
 
   @override
-  String get lastUpdatedLabel => 'Antim update:';
+  String get lastUpdatedLabel => 'अंतिम अपडेट:';
 
   @override
-  String get photoAdd => 'Photo jodein';
+  String get photoAdd => 'फ़ोटो जोड़ें';
 
   @override
-  String get photoDelete => 'Hataein';
+  String get photoDelete => 'हटाएं';
 
   @override
-  String get photoReorder => 'Kram badalne ke liye khinchein';
+  String get photoReorder => 'क्रम बदलने के लिए खींचें';
 
   @override
-  String get photoCover => 'Cover';
+  String get photoCover => 'कवर';
 
   @override
-  String get photoMaxLimit => 'Adhikta 4 photo anumati hain';
+  String get photoMaxLimit => 'अधिकतम 4 फ़ोटो अनुमत हैं';
 
   @override
   String get photoCompressFailed =>
-      'Photo ko compress nahi kiya ja saka. Kripya chhoti image chunein.';
+      'फ़ोटो को कंप्रेस नहीं किया जा सका। कृपया छोटी इमेज चुनें।';
 
   @override
-  String get photoExifStripped => 'Photo se sthan data hata diya gaya';
+  String get photoExifStripped => 'फ़ोटो से स्थान डेटा हटा दिया गया';
 
   @override
   String get photoSaveError =>
-      'Photo save karne mein viphal. Punah prayas karne ke liye tap karein.';
+      'फ़ोटो सेव करने में विफल। पुनः प्रयास करने के लिए टैप करें।';
 
   @override
-  String get photoDeleteConfirm => 'Is photo ko hataein?';
+  String get photoDeleteConfirm => 'इस फ़ोटो को हटाएं?';
 
   @override
   String get photoDeleteCoverConfirm =>
-      'Yeh cover photo hai. Agli photo cover ban jayegi.';
+      'यह कवर फ़ोटो है। अगली फ़ोटो कवर बन जाएगी।';
 
   @override
-  String get editProfileTitle => 'Profile sampadit karein';
+  String get editProfileTitle => 'प्रोफ़ाइल संपादित करें';
 
   @override
-  String get saveProfile => 'Save karein';
+  String get saveProfile => 'सेव करें';
 
   @override
-  String get profileNameLabel => 'Nam ya dal ka nam';
+  String get profileNameLabel => 'नाम या दल का नाम';
 
   @override
-  String get profileNameHint => 'Apna ya apne dal ka nam darj karein';
+  String get profileNameHint => 'अपना या अपने दल का नाम दर्ज करें';
 
   @override
-  String get profileCategoryLabel => 'Shreni';
+  String get profileCategoryLabel => 'श्रेणी';
 
   @override
-  String get profileCategoryHint => 'Ek ya adhik shreniyan chunein';
+  String get profileCategoryHint => 'एक या अधिक श्रेणियां चुनें';
 
   @override
-  String get profileGroupSizeLabel => 'Samuh ka aakar';
+  String get profileGroupSizeLabel => 'समूह का आकार';
 
   @override
-  String get profileGroupSizeHint => 'Samuh ka aakar chunein';
+  String get profileGroupSizeHint => 'समूह का आकार चुनें';
 
   @override
-  String get profileDistrictsLabel => 'Seva kshetra (jile)';
+  String get profileDistrictsLabel => 'सेवा क्षेत्र (जिले)';
 
   @override
   String get profileDistrictsHint =>
-      'Aap jin jilon mein seva dete hain unhe chunein';
+      'आप जिन जिलों में सेवा देते हैं उन्हें चुनें';
 
   @override
-  String get profilePriceFromLabel => 'Shuruati keemat (Rs.)';
+  String get profilePriceFromLabel => 'शुरुआती कीमत (₹)';
 
   @override
-  String get profilePriceFromHint => 'Shuruati keemat darj karein';
+  String get profilePriceFromHint => 'शुरुआती कीमत दर्ज करें';
 
   @override
-  String get profilePriceNoteLabel => 'Keemat note';
+  String get profilePriceNoteLabel => 'कीमत नोट';
 
   @override
-  String get profilePriceNoteHint => 'Udaharan: prati ayojan, 50 km ke andar';
+  String get profilePriceNoteHint => 'उदाहरण: प्रति आयोजन, 50 किमी के अंदर';
 
   @override
-  String get profileLanguagesLabel => 'Pradarshan ki bhashayein';
+  String get profileLanguagesLabel => 'प्रदर्शन की भाषाएं';
 
   @override
-  String get profileLanguagesHint =>
-      'Bhashayein darj karein (comma se alag karein)';
+  String get profileLanguagesHint => 'भाषाएं दर्ज करें (कॉमा से अलग करें)';
 
   @override
-  String get profileBioLabel => 'Sankshipt jivani';
+  String get profileBioLabel => 'संक्षिप्त जीवनी';
 
   @override
   String get profileBioHint =>
-      'Graahkon ko apne baare mein batayein (adhiktam 300 varn)';
+      'ग्राहकों को अपने बारे में बताएं (अधिकतम 300 वर्ण)';
 
   @override
   String profileBioCharCount(Object count) {
@@ -168,527 +166,536 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get profileVideoLinksLabel => 'Video link';
+  String get profileVideoLinksLabel => 'वीडियो लिंक';
 
   @override
   String get profileVideoLinksHint =>
-      'Adhiktam 3 YouTube/Instagram/Facebook link jodein';
+      'अधिकतम 3 YouTube/Instagram/Facebook लिंक जोड़ें';
 
   @override
   String get profileVideoLinkHint =>
-      'https://youtube.com/... ya https://instagram.com/...';
+      'https://youtube.com/... या https://instagram.com/...';
 
   @override
   String get profileVideoLinkError =>
-      'Kewal youtube.com, youtu.be, instagram.com, ya facebook.com ke https link anumati hain';
+      'केवल youtube.com, youtu.be, instagram.com या facebook.com के https लिंक अनुमत हैं';
 
   @override
-  String get profileVideoLinksMaxError => 'Adhiktam 3 video link anumati hain';
+  String get profileVideoLinksMaxError => 'अधिकतम 3 वीडियो लिंक अनुमत हैं';
 
   @override
-  String get profilePhoneLabel => 'Phone number';
+  String get profilePhoneLabel => 'फोन नंबर';
 
   @override
-  String get profilePhoneHint => 'Apna phone number darj karein';
+  String get profilePhoneHint => 'अपना फोन नंबर दर्ज करें';
 
   @override
-  String get profilePhoneWarning => 'Graahak yeh aapki profile par dekhenge';
+  String get profilePhoneWarning => 'ग्राहक यह आपकी प्रोफ़ाइल पर देखेंगे';
 
   @override
-  String get profileWhatsAppLabel => 'WhatsApp number';
+  String get profileWhatsAppLabel => 'व्हाट्सएप नंबर';
 
   @override
-  String get profileWhatsAppHint => 'Apna WhatsApp number darj karein';
+  String get profileWhatsAppHint => 'अपना व्हाट्सएप नंबर दर्ज करें';
 
   @override
-  String get profileWhatsAppWarning => 'Graahak yeh aapki profile par dekhenge';
+  String get profileWhatsAppWarning => 'ग्राहक यह आपकी प्रोफ़ाइल पर देखेंगे';
 
   @override
-  String get profileSaveSuccess => 'Profile save ho gayi';
+  String get profileSaveSuccess => 'प्रोफ़ाइल सेव हो गई';
 
   @override
-  String get profileSaveError => 'Profile save karne mein viphal';
+  String get profileSaveError => 'प्रोफ़ाइल सेव करने में विफल';
 
   @override
-  String get profileCompletenessTitle => 'Profile purnata';
+  String get profileCompletenessTitle => 'प्रोफ़ाइल पूर्णता';
 
   @override
-  String get profileCompletenessComplete => 'Aapki profile purna hai!';
+  String get profileCompletenessComplete => 'आपकी प्रोफ़ाइल पूर्ण है!';
 
   @override
   String get profileCompletenessIncomplete =>
-      'Adhik booking paane ke liye apni profile purna karein';
+      'अधिक बुकिंग पाने के लिए अपनी प्रोफ़ाइल पूर्ण करें';
 
   @override
   String profileCompletenessMissing(Object fields) {
-    return 'Anuplabdh: $fields';
+    return 'अनुपलब्ध: $fields';
   }
 
   @override
-  String get categoryBihuDancer => 'Bihu nartak';
+  String get categoryBihuDancer => 'बिहू नर्तक';
 
   @override
-  String get categoryDhulia => 'Dhulia';
+  String get categoryDhulia => 'धुलिया';
 
   @override
-  String get categoryDhol => 'Dhol';
+  String get categoryDhol => 'ढोल वादक';
 
   @override
-  String get categoryPepaPlayer => 'Pepa vadak';
+  String get categoryPepaPlayer => 'पेपा वादक';
 
   @override
-  String get categoryGogona => 'Gogona';
+  String get categoryGogona => 'गोगोना वादक';
 
   @override
-  String get categoryToka => 'Toka';
+  String get categoryToka => 'टोका वादक';
 
   @override
-  String get categoryBihuTroupe => 'Bihu dal';
+  String get categoryBihuTroupe => 'बिहू दल';
 
   @override
-  String get categoryBand => 'Band';
+  String get categoryBand => 'बैंड';
 
   @override
-  String get categoryOther => 'Any';
+  String get categoryOther => 'अन्य';
 
   @override
-  String get groupSizeSolo => 'Ekal';
+  String get groupSizeSolo => 'एकल';
 
   @override
-  String get groupSize2to5 => '2 se 5';
+  String get groupSize2to5 => '2 से 5';
 
   @override
-  String get groupSize6to15 => '6 se 15';
+  String get groupSize6to15 => '6 से 15';
 
   @override
   String get groupSize15Plus => '15+';
 
   @override
-  String get stateAssam => 'Assam';
+  String get stateAssam => 'असम';
 
   @override
-  String get stateArunachalPradesh => 'Arunachal Pradesh';
+  String get stateArunachalPradesh => 'अरुणाचल प्रदेश';
 
   @override
-  String get stateManipur => 'Manipur';
+  String get stateManipur => 'मणिपुर';
 
   @override
-  String get stateMeghalaya => 'Meghalaya';
+  String get stateMeghalaya => 'मेघालय';
 
   @override
-  String get stateMizoram => 'Mizoram';
+  String get stateMizoram => 'मिजोरम';
 
   @override
-  String get stateNagaland => 'Nagaland';
+  String get stateNagaland => 'नागालैंड';
 
   @override
-  String get stateSikkim => 'Sikkim';
+  String get stateSikkim => 'सिक्किम';
 
   @override
-  String get stateTripura => 'Tripura';
+  String get stateTripura => 'त्रिपुरा';
 
   @override
   String get districtsNote =>
-      'Jilon ki suchi ko sthaniya vakta dwara satyapit karne ki avashyakta hai';
+      'जिलों की सूची को स्थानीय वक्ता द्वारा सत्यापित करने की आवश्यकता है';
 
   @override
-  String get validationBioTooLong => 'Jivani 300 varnon se adhik nahi ho sakti';
+  String get validationBioTooLong => 'जीवनी 300 वर्णों से अधिक नहीं हो सकती';
 
   @override
-  String get validationPriceRequired => 'Shuruati keemat aavashyak hai';
+  String get validationPriceRequired => 'शुरुआती कीमत आवश्यक है';
 
   @override
-  String get validationCategoryRequired => 'Kam se kam ek shreni aavashyak hai';
+  String get validationCategoryRequired => 'कम से कम एक श्रेणी आवश्यक है';
 
   @override
-  String get validationDistrictRequired => 'Kam se kam ek jila aavashyak hai';
+  String get validationDistrictRequired => 'कम से कम एक जिला आवश्यक है';
 
   @override
-  String get validationNameRequired => 'Nam aavashyak hai';
+  String get validationNameRequired => 'नाम आवश्यक है';
 
   @override
-  String get validationVideoLinkInvalid => 'Amanya video link format';
+  String get validationVideoLinkInvalid => 'अमान्य वीडियो लिंक प्रारूप';
 
   @override
-  String get addVideoLink => 'Video link jodein';
+  String get addVideoLink => 'वीडियो लिंक जोड़ें';
 
   @override
-  String get removeVideoLink => 'Hataein';
+  String get removeVideoLink => 'हटाएं';
 
   @override
-  String get loadingDistricts => 'Jile load ho rahe hain...';
+  String get loadingDistricts => 'जिले लोड हो रहे हैं...';
 
   @override
-  String get districtsLoadError => 'Jile load karne mein viphal';
+  String get districtsLoadError => 'जिले लोड करने में विफल';
 
   @override
-  String get filtersLabel => 'Filter';
+  String get filtersLabel => 'फ़िल्टर';
 
   @override
-  String get reviewsLabel => 'Samikshayein';
+  String get reviewsLabel => 'समीक्षाएं';
 
   @override
-  String get homeTitle => 'Kalaakar';
+  String get homeTitle => 'कलाकार';
 
   @override
-  String get searchHint => 'Naam dwara kalaakar khojein';
+  String get savedTitle => 'सहेजे गए';
 
   @override
-  String get searchLabel => 'Khojein';
+  String get searchHint => 'नाम द्वारा कलाकार खोजें';
 
   @override
-  String get filterAll => 'Sab';
+  String get searchLabel => 'खोजें';
 
   @override
-  String get filterDistrict => 'Jila';
+  String get filterAll => 'सब';
 
   @override
-  String get filterCategory => 'Shreni';
+  String get filterDistrict => 'जिला';
 
   @override
-  String get filterGroupSize => 'Samuh ka aakar';
+  String get filterCategory => 'श्रेणी';
 
   @override
-  String get filterBudget => 'Adhiktam budget (Rs.)';
+  String get filterGroupSize => 'समूह का आकार';
 
   @override
-  String get budgetHint => 'Adhiktam keemat';
+  String get filterBudget => 'अधिकतम बजट (₹)';
 
   @override
-  String get loadMore => 'Aur load karein';
+  String get budgetHint => 'अधिकतम कीमत';
 
   @override
-  String get noArtists => 'Koi kalaakar nahi';
+  String get loadMore => 'और लोड करें';
+
+  @override
+  String get noArtists => 'कोई कलाकार नहीं मिला';
 
   @override
   String get offlineEmpty =>
-      'Aap offline hain. Zyada kalaakar dekhne ke liye phir se connect karein.';
+      'आप ऑफ़लाइन हैं। ज़्यादा कलाकार देखने के लिए फिर से कनेक्ट करें।';
 
   @override
-  String get retry => 'Punah prayas karein';
+  String get retry => 'पुनः प्रयास करें';
 
   @override
-  String get aboutLabel => 'Baare mein';
+  String get aboutLabel => 'के बारे में';
 
   @override
-  String get priceLabel => 'Shuruati keemat';
+  String get priceLabel => 'शुरुआती कीमत';
 
   @override
-  String get languagesLabel => 'Bhashayein';
+  String get languagesLabel => 'भाषाएं';
 
   @override
-  String get videosLabel => 'Videos';
+  String get videosLabel => 'वीडियो';
 
   @override
-  String get reviewsEmpty => 'Koi review nahi';
+  String get reviewsEmpty => 'कोई समीक्षा नहीं';
 
   @override
-  String get callButton => 'Call karein';
+  String get callButton => 'कॉल करें';
 
   @override
-  String get whatsappButton => 'WhatsApp';
+  String get whatsappButton => 'व्हाट्सएप';
 
   @override
-  String get sendBookingRequest => 'Booking anuroop bhejein';
+  String get sendBookingRequest => 'बुकिंग अनुरोध भेजें';
 
   @override
-  String get bookingRequestComingSoon => 'Booking anuroop jaldi aa raha hai';
+  String get bookingRequestComingSoon => 'बुकिंग अनुरोध जल्द आ रहा है';
 
   @override
   String photoCounter(Object current, Object total) {
-    return '$current of $total';
+    return '$current / $total';
   }
 
   @override
-  String get verifiedBadge => 'Satyaapit';
+  String get verifiedBadge => 'सत्यापित';
 
   @override
   String ratingFormat(Object count, Object rating) {
-    return '$rating ($count review)';
+    return '$rating ($count समीक्षाएं)';
   }
 
   @override
   String priceStarting(Object price) {
-    return 'Rs. $price';
+    return '₹$price';
   }
 
   @override
-  String get filterEventDate => 'Ivrent tareekh';
+  String get filterEventDate => 'कार्यक्रम की तारीख';
 
   @override
-  String get filterEventDateHint => 'Tareekh chunein';
+  String get filterEventDateHint => 'तारीख चुनें';
 
   @override
-  String get availabilityUnavailableDates => 'Anupalabdh tareekhein';
+  String get availabilityUnavailableDates => 'अनुपलब्ध तारीखें';
 
   @override
-  String get availabilityNoUnavailableDates => 'Koi anupalabdh tareekh nahi';
+  String get availabilityNoUnavailableDates => 'कोई अनुपलब्ध तारीख नहीं';
 
   @override
-  String get availabilityLabel => 'Uplabdhata';
+  String get availabilityLabel => 'उपलब्धता';
 
   @override
-  String get availabilityAvailableAllDates => 'Sabhi tareekhon mein uplabdh';
+  String get availabilityAvailableAllDates => 'सभी तारीखों में उपलब्ध';
 
   @override
-  String get bookingRequestTitle => 'Booking Anuroop Bhejein';
+  String get bookingRequestTitle => 'बुकिंग अनुरोध भेजें';
 
   @override
-  String get bookingRequestDateLabel => 'Ivrent Ki Tareekh';
+  String get bookingRequestDateLabel => 'कार्यक्रम की तारीख';
 
   @override
-  String get bookingRequestDateHint => 'Tareekh chunein';
+  String get bookingRequestDateHint => 'तारीख चुनें';
 
   @override
-  String get bookingRequestEventTypeLabel => 'Ivrent Ka Prakar';
+  String get bookingRequestEventTypeLabel => 'कार्यक्रम का प्रकार';
 
   @override
-  String get bookingRequestEventTypeHint => 'Ivrent ka prakar chunein';
+  String get bookingRequestEventTypeHint => 'कार्यक्रम का प्रकार चुनें';
 
   @override
-  String get bookingRequestEventTypeWedding => 'Shaadi';
+  String get bookingRequestEventTypeWedding => 'शादी';
 
   @override
-  String get bookingRequestEventTypeBihu => 'Bihu Karyakram';
+  String get bookingRequestEventTypeBihu => 'बिहू कार्यक्रम';
 
   @override
-  String get bookingRequestEventTypePuja => 'Puja';
+  String get bookingRequestEventTypePuja => 'पूजा';
 
   @override
-  String get bookingRequestEventTypeCollegeFest => 'College Fest';
+  String get bookingRequestEventTypeCollegeFest => 'कॉलेज फेस्ट';
 
   @override
-  String get bookingRequestEventTypePrivateParty => 'Niji Party';
+  String get bookingRequestEventTypePrivateParty => 'निजी पार्टी';
 
   @override
-  String get bookingRequestEventTypeOther => 'Any';
+  String get bookingRequestEventTypeOther => 'अन्य';
 
   @override
-  String get bookingRequestDistrictLabel => 'Jila';
+  String get bookingRequestDistrictLabel => 'जिला';
 
   @override
-  String get bookingRequestDistrictHint => 'Jila chunein';
+  String get bookingRequestDistrictHint => 'जिला चुनें';
 
   @override
-  String get bookingRequestLocationLabel => 'Sthaan (gaon/shehar)';
+  String get bookingRequestLocationLabel => 'स्थान (गांव/शहर)';
 
   @override
-  String get bookingRequestLocationHint => 'Gaon ya shehar ka naam darj karein';
+  String get bookingRequestLocationHint => 'गांव या शहर का नाम दर्ज करें';
 
   @override
-  String get bookingRequestAudienceLabel => 'Anumanit Darshak Sankhya';
+  String get bookingRequestAudienceLabel => 'अनुमानित दर्शक संख्या';
 
   @override
-  String get bookingRequestAudienceHint => 'Sankhya darj karein';
+  String get bookingRequestAudienceHint => 'संख्या दर्ज करें';
 
   @override
-  String get bookingRequestNoteLabel => 'Note (vaikalpik)';
+  String get bookingRequestNoteLabel => 'नोट (वैकल्पिक)';
 
   @override
-  String get bookingRequestNoteHint => 'Koi vishesh aavashyakta...';
+  String get bookingRequestNoteHint => 'कोई विशेष आवश्यकता...';
 
   @override
-  String get bookingRequestPhoneLabel => 'Aapka Phone (profile se)';
+  String get bookingRequestPhoneLabel => 'आपका फोन (प्रोफ़ाइल से)';
 
   @override
-  String get bookingRequestSubmit => 'Anuroop Bhejein';
+  String get bookingRequestSubmit => 'अनुरोध भेजें';
 
   @override
-  String get bookingRequestSubmitting => 'Bhej rahe hain...';
+  String get bookingRequestSubmitting => 'भेज रहे हैं...';
 
   @override
   String get bookingRequestSuccess =>
-      'Anuroop bhej diya gaya! Kalaakar jaldi jawab denge.';
+      'अनुरोध भेज दिया गया! कलाकार जल्द ही जवाब देंगे।';
 
   @override
   String get bookingRequestWhatsAppOffer =>
-      'Kya kalaakar ko WhatsApp message bhi bhejna chahte hain?';
+      'क्या कलाकार को व्हाट्सएप मैसेज भी भेजना चाहते हैं?';
 
   @override
-  String get bookingRequestWhatsAppButton => 'WhatsApp Kholein';
+  String get bookingRequestWhatsAppButton => 'व्हाट्सएप खोलें';
 
   @override
   String get bookingRequestDateUnavailable =>
-      'Yeh tareekh kalaakar ke liye uplabdh nahi hai';
+      'यह तारीख कलाकार के लिए उपलब्ध नहीं है';
 
   @override
-  String get myBookingsTitle => 'Mere Bookings';
+  String get bookingRequestDateAvailable => 'उपलब्ध';
+
+  @override
+  String get bookingRequestToastMessage =>
+      'अनुरोध सेव हो गया। वापस ऑनलाइन होने पर भेजा जाएगा।';
+
+  @override
+  String get myBookingsTitle => 'मेरी बुकिंग्स';
 
   @override
   String get myBookingsEmpty =>
-      'Koi booking nahi. Ek kalaakar dhoondhein aur anuroop bhejein!';
+      'कोई बुकिंग नहीं। एक कलाकार ढूंढें और अनुरोध भेजें!';
 
   @override
-  String get myBookingsStatusPending => 'Pratiksharat';
+  String get myBookingsStatusPending => 'प्रतिक्षारत';
 
   @override
-  String get myBookingsStatusAccepted => 'Sweekrit';
+  String get myBookingsStatusAccepted => 'स्वीकृत';
 
   @override
-  String get myBookingsStatusDeclined => 'Asweekrit';
+  String get myBookingsStatusDeclined => 'अस्वीकृत';
 
   @override
-  String get myBookingsStatusCounterOffered => 'Counter Offer';
+  String get myBookingsStatusCounterOffered => 'काउंटर ऑफर';
 
   @override
-  String get myBookingsStatusCompleted => 'Purna';
+  String get myBookingsStatusCompleted => 'पूर्ण';
 
   @override
-  String get myBookingsStatusCancelled => 'Raddh';
+  String get myBookingsStatusCancelled => 'रद्द';
 
   @override
-  String get myBookingsDateLabel => 'Ivrent Ki Tareekh';
+  String get myBookingsDateLabel => 'कार्यक्रम की तारीख';
 
   @override
-  String get myBookingsArtistLabel => 'Kalaakar';
+  String get myBookingsArtistLabel => 'कलाकार';
 
   @override
-  String get myBookingsActionCancel => 'Raddh Karein';
+  String get myBookingsActionCancel => 'रद्द करें';
 
   @override
-  String get myBookingsActionComplete => 'Purna Chinhit Karein';
+  String get myBookingsActionComplete => 'पूर्ण चिह्नित करें';
 
   @override
   String get myBookingsCancelConfirm =>
-      'Kya aap is booking ko raddh karna chahte hain?';
+      'क्या आप इस बुकिंग को रद्द करना चाहते हैं?';
 
   @override
   String get myBookingsCompleteConfirm =>
-      'Kya aap is booking ko purna chinhit karna chahte hain?';
+      'क्या आप इस बुकिंग को पूर्ण चिह्नित करना चाहते हैं?';
 
   @override
-  String get artistRequestsTitle => 'Anuroop';
+  String get artistRequestsTitle => 'अनुरोध';
 
   @override
-  String get artistRequestsEmpty => 'Koi booking anuroop nahi.';
+  String get artistRequestsEmpty => 'कोई बुकिंग अनुरोध नहीं।';
 
   @override
-  String get artistRequestsAccept => 'Sweekar Karein';
+  String get artistRequestsAccept => 'स्वीकार करें';
 
   @override
-  String get artistRequestsDecline => 'Asweekar Karein';
+  String get artistRequestsDecline => 'अस्वीकार करें';
 
   @override
-  String get artistRequestsCounter => 'Alag Keemat Prastavit Karein';
+  String get artistRequestsCounter => 'अलग कीमत प्रस्तावित करें';
 
   @override
-  String get artistRequestsCounterLabel => 'Aapki Keemat (Rs.)';
+  String get artistRequestsCounterLabel => 'आपकी कीमत (₹)';
 
   @override
-  String get artistRequestsCounterHint => 'Keemat darj karein';
+  String get artistRequestsCounterHint => 'कीमत दर्ज करें';
 
   @override
-  String get artistRequestsCounterSubmit => 'Counter Offer Bhejein';
+  String get artistRequestsCounterSubmit => 'काउंटर ऑफर भेजें';
 
   @override
   String get artistRequestsAcceptSuccess =>
-      'Booking sweekrit! Tareekh ab aapke calendar par block hai.';
+      'बुकिंग स्वीकृत! तारीख अब आपके कैलेंडर पर ब्लॉक है।';
 
   @override
-  String get artistRequestsDeclineSuccess => 'Booking asweekrit.';
+  String get artistRequestsDeclineSuccess => 'बुकिंग अस्वीकृत।';
 
   @override
-  String get artistRequestsCounterSuccess => 'Counter offer bhej diya gaya.';
+  String get artistRequestsCounterSuccess => 'काउंटर ऑफर भेज दिया गया।';
 
   @override
-  String get artistRequestsCustomerName => 'Graahak';
+  String get artistRequestsCustomerName => 'ग्राहक';
 
   @override
-  String get artistRequestsDateLabel => 'Tareekh';
+  String get artistRequestsDateLabel => 'तारीख';
 
   @override
-  String get artistRequestsEventTypeLabel => 'Ivrent';
+  String get artistRequestsEventTypeLabel => 'कार्यक्रम';
 
   @override
-  String get artistRequestsLocationLabel => 'Sthaan';
+  String get artistRequestsLocationLabel => 'स्थान';
 
   @override
-  String get artistRequestsAudienceLabel => 'Darshak';
+  String get artistRequestsAudienceLabel => 'दर्शक';
 
   @override
-  String get artistRequestsNoteLabel => 'Note';
+  String get artistRequestsNoteLabel => 'नोट';
 
   @override
   String get bookingErrorInvalidTransition =>
-      'Ye karyavahi bartaman status ke liye anumati nahi hai.';
+      'यह कार्रवाई वर्तमान स्थिति के लिए अनुमत नहीं है।';
 
   @override
   String get bookingErrorDateTaken =>
-      'Ye tareekh anya booking dwara le li gayi hai.';
+      'यह तारीख अन्य बुकिंग द्वारा ले ली गई है।';
 
   @override
   String get bookingErrorCancelledByCustomer =>
-      'Ye anuroop graahak dwara raddh kiya gaya tha.';
+      'यह अनुरोध ग्राहक द्वारा रद्द किया गया था।';
 
   @override
   String get bookingErrorAlreadyResponded =>
-      'Aap is anuroop ka jawab pehle hi de chuke hain.';
+      'आप इस अनुरोध का जवाब पहले ही दे चुके हैं।';
 
   @override
   String get bookingActionFailed =>
-      'Karyavahi viphal. Punah prayas karne ke liye tap karein.';
+      'कार्रवाई विफल। पुनः प्रयास करने के लिए टैप करें।';
 
   @override
-  String get bookingActionRetry => 'Punah Prayas Karein';
+  String get bookingActionRetry => 'पुनः प्रयास करें';
 
   @override
-  String get signInTitle => 'Sign in karein';
+  String get signInTitle => 'साइन इन करें';
 
   @override
-  String get signInWithGoogle => 'Google se sign in karein';
+  String get signInWithGoogle => 'गूगल से साइन इन करें';
 
   @override
-  String get signInSubtitle => 'Google ke saath jari rakhein';
+  String get signInSubtitle => 'गूगल के साथ जारी रखें';
 
   @override
-  String get signInError =>
-      'Sign in mein vifalta hui. Kripya punah prayas karein.';
+  String get signInError => 'साइन इन में विफलता हुई। कृपया पुनः प्रयास करें।';
 
   @override
-  String get roleSelectionTitle => 'Apni bhumika chunein';
+  String get roleSelectionTitle => 'अपनी भूमिका चुनें';
 
   @override
-  String get roleSelectionSubtitle => 'Aap grahak hain ya kalakar?';
+  String get roleSelectionSubtitle => 'आप ग्राहक हैं या कलाकार?';
 
   @override
-  String get roleCustomer => 'Grahak';
+  String get roleCustomer => 'ग्राहक';
 
   @override
-  String get roleArtist => 'Kalakar';
+  String get roleArtist => 'कलाकार';
 
   @override
-  String get nameLabel => 'Nam';
+  String get nameLabel => 'नाम';
 
   @override
-  String get nameHint => 'Apna nam darj karein';
+  String get nameHint => 'अपना नाम दर्ज करें';
 
   @override
-  String get phoneEntryTitle => 'Phone number';
+  String get phoneEntryTitle => 'फोन नंबर';
 
   @override
-  String get phoneEntrySubtitle => 'Apna phone/WhatsApp number darj karein';
+  String get phoneEntrySubtitle => 'अपना फोन/व्हाट्सएप नंबर दर्ज करें';
 
   @override
-  String get phoneLabel => 'Phone number';
+  String get phoneLabel => 'फोन नंबर';
 
   @override
-  String get phoneHint => 'udaharan: 9876543210';
+  String get phoneHint => 'उदाहरण: 9876543210';
 
   @override
-  String get phoneError => 'Ek manya 10 ank ka phone number darj karein';
+  String get phoneError => 'एक मान्य 10 अंक का फोन नंबर दर्ज करें';
 
   @override
-  String get phoneSave => 'Save karein';
+  String get phoneSave => 'सेव करें';
 
   @override
-  String get settingsTitle => 'Setein';
+  String get settingsTitle => 'सेटिंग्स';
 
   @override
-  String get settingsLanguage => 'Bhasha';
+  String get settingsLanguage => 'भाषा';
 
   @override
-  String get settingsSignOut => 'Sign out karein';
+  String get settingsSignOut => 'साइन आउट करें';
 
   @override
-  String get settingsSignOutConfirm => 'Kya aap sign out karna chahte hain?';
+  String get settingsSignOutConfirm => 'क्या आप साइन आउट करना चाहते हैं?';
 }

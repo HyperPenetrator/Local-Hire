@@ -54,9 +54,16 @@ class FakePhotoRepository implements PhotoRepository {
     });
 
     if (order == 0) {
-      batch.update(_artistRef(artistId), {
-        'coverThumb': compressed.thumb,
-      });
+      final doc = await _artistRef(artistId).get();
+      if (doc.exists) {
+        batch.update(_artistRef(artistId), {
+          'coverThumb': compressed.thumb,
+        });
+      } else {
+        batch.set(_artistRef(artistId), {
+          'coverThumb': compressed.thumb,
+        }, SetOptions(merge: true));
+      }
     }
 
     await batch.commit();

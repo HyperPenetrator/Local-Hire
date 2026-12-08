@@ -15,15 +15,21 @@ class LanguagePickerScreen extends ConsumerStatefulWidget {
 }
 
 class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
-  String _selected = 'as';
+  late String _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = ref.read(localeControllerProvider).locale?.languageCode ?? 'en';
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final options = <_LangOption>[
-      _LangOption('as', l10n.languageAssamese),
-      _LangOption('hi', l10n.languageHindi),
-      _LangOption('en', l10n.languageEnglish),
+      const _LangOption('as', 'অসমীয়া'),
+      const _LangOption('hi', 'हिंदी'),
+      const _LangOption('en', 'English'),
     ];
 
     return Scaffold(
@@ -42,34 +48,32 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
               ),
               const SizedBox(height: 24),
               Expanded(
-                child: RadioGroup<String>(
-                  groupValue: _selected,
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _selected = value);
-                    }
-                  },
-                  child: ListView(
-                    children: options
-                        .map(
-                          (o) => Card(
-                            margin: const EdgeInsets.symmetric(vertical: 6),
-                            child: RadioListTile<String>(
-                              key: Key('language_${o.code}'),
-                              value: o.code,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
-                              ),
-                              title: Text(
-                                o.label,
-                                style: const TextStyle(fontSize: 18),
-                              ),
+                child: ListView(
+                  children: options
+                      .map(
+                        (o) => Card(
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          child: RadioListTile<String>(
+                            key: Key('language_${o.code}'),
+                            value: o.code,
+                            groupValue: _selected,
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _selected = value);
+                              }
+                            },
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            title: Text(
+                              o.label,
+                              style: const TextStyle(fontSize: 18),
                             ),
                           ),
-                        )
-                        .toList(),
-                  ),
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
               const SizedBox(height: 16),

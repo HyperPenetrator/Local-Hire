@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:dhulia/core/routing/locale_controller.dart';
+import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/auth/data/auth_repository_impl.dart';
 import 'package:dhulia/features/auth/data/user_repository_impl.dart';
 import 'package:dhulia/features/auth/domain/auth_repository.dart';
 import 'package:dhulia/features/auth/domain/user_model.dart';
 import 'package:dhulia/features/auth/domain/user_repository.dart';
+import 'package:dhulia/main.dart' as main;
 
 class AuthState {
   const AuthState({this.user, this.isLoading = true});
@@ -75,13 +77,28 @@ class AuthController extends Notifier<AuthState> {
           createdAt: DateTime.now(),
           fcmToken: null,
         );
-        await _userRepo.createUser(user: created);
+        try {
+          await _userRepo.createUser(user: created);
+        } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
         state = AuthState(user: created, isLoading: false);
       } else {
+        if (existing.role == UserRole.artist) {
+          unawaited(_ensureArtistDocExists(existing.uid, existing.name));
+        }
         state = AuthState(user: existing, isLoading: false);
       }
     } catch (e) {
-      state = const AuthState(user: null, isLoading: false);
+      final language = ref.read(localeControllerProvider).locale?.languageCode ?? 'en';
+      final fallback = AppUser(
+        uid: firebaseUser.uid,
+        name: firebaseUser.displayName ?? '',
+        phone: '',
+        role: null,
+        language: language,
+        createdAt: DateTime.now(),
+        fcmToken: null,
+      );
+      state = AuthState(user: fallback, isLoading: false);
     }
   }
 
@@ -94,19 +111,71 @@ class AuthController extends Notifier<AuthState> {
     state = const AuthState(user: null, isLoading: false);
   }
 
+  Future<void> _ensureArtistDocExists(String uid, String rawName) async {
+    try {
+      final artistRepo = ref.read(main.artistRepositoryProvider);
+      final existing = await artistRepo.getArtist(uid);
+      if (existing == null) {
+        final name = rawName.trim().isNotEmpty ? rawName.trim() : 'Artist';
+        final defaultArtist = Artist(
+          id: uid,
+          name: name,
+          nameLower: name.toLowerCase(),
+          categories: const ['categoriesBihuTroupe'],
+          groupSize: 'groupSizeSolo',
+          districts: const ['districtsKamrupMetropolitan'],
+          priceFrom: 1000,
+          priceNote: '',
+          languages: const ['languagesAssamese'],
+          bio: '',
+          coverThumb: null,
+          videoLinks: const [],
+          phone: '',
+          whatsapp: '',
+          unavailableDates: const [],
+          verified: false,
+          ratingSum: 0,
+          ratingCount: 0,
+          hidden: false,
+        );
+        await artistRepo.createArtist(artistId: uid, artist: defaultArtist);
+      }
+    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
+  }
+
   Future<void> updateRole(UserRole role) async {
     final user = state.user;
-    if (user == null) {
-      return;
-    }
-    await _userRepo.updateUser(uid: user.uid, data: {'role': role.value});
+    if (user == null) return;
+    try {
+      await _userRepo.updateUser(uid: user.uid, data: {'role': role.value});
+      if (role == UserRole.artist) {
+        await _ensureArtistDocExists(user.uid, user.name);
+      }
+    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
     state = state.copyWith(user: user.copyWith(role: role));
+  }
+
+  Future<void> updateNameAndRole(String name, UserRole role) async {
+    final user = state.user;
+    if (user == null) return;
+    try {
+      await _userRepo.updateUser(
+        uid: user.uid,
+        data: {'name': name, 'role': role.value},
+      );
+      if (role == UserRole.artist) {
+        await _ensureArtistDocExists(user.uid, name);
+      }
+    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
+    state = state.copyWith(user: user.copyWith(name: name, role: role));
   }
 
   Future<void> updatePhone(String phone) async {
     final user = state.user;
     if (user == null) return;
-    await _userRepo.updateUser(uid: user.uid, data: {'phone': phone});
+    try {
+      await _userRepo.updateUser(uid: user.uid, data: {'phone': phone});
+    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
     state = state.copyWith(user: user.copyWith(phone: phone));
   }
 }

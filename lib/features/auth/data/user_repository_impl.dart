@@ -39,6 +39,6 @@ class FirestoreUserRepository implements UserRepository {
     required String uid,
     required Map<String, dynamic> data,
   }) async {
-    await _userRef(uid).update(data);
+    await _userRef(uid).set(data, SetOptions(merge: true));
   }
 }

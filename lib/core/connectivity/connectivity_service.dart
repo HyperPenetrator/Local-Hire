@@ -29,17 +29,24 @@ class ConnectivityService {
       return false;
     }
 
+    if (reachabilityPing != null) {
+      try {
+        await reachabilityPing!().timeout(pingTimeout);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     try {
-      final ping = reachabilityPing ??
-          () => firestore
-              .collection('_reachability')
-              .doc('ping')
-              .get(GetOptions(source: Source.server))
-              .then((_) {});
-      await ping().timeout(pingTimeout);
+      await firestore
+          .collection('_reachability')
+          .doc('ping')
+          .get(GetOptions(source: Source.server))
+          .timeout(pingTimeout);
       return true;
     } catch (_) {
-      return false;
+      return results.any((r) => r != ConnectivityResult.none);
     }
   }
 

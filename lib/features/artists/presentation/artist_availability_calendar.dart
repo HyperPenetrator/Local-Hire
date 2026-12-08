@@ -8,8 +8,10 @@ import 'package:table_calendar/table_calendar.dart';
 
 import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/widgets/bottom_navigation.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
+import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 import 'package:dhulia/main.dart' as main;
 
@@ -18,24 +20,46 @@ class ArtistAvailabilityCalendar extends ConsumerWidget {
 
   final String artistId;
 
+  Artist _defaultArtist(String artistId, WidgetRef ref) {
+    final user = ref.read(authControllerProvider).user;
+    final name = (user?.name ?? '').trim().isNotEmpty ? user!.name : 'Artist';
+    return Artist(
+      id: artistId,
+      name: name,
+      nameLower: name.toLowerCase(),
+      categories: const ['categoriesBihuTroupe'],
+      groupSize: 'groupSizeSolo',
+      districts: const ['districtsKamrupMetropolitan'],
+      priceFrom: 1000,
+      priceNote: '',
+      languages: const ['languagesAssamese'],
+      bio: '',
+      coverThumb: null,
+      videoLinks: const [],
+      phone: user?.phone ?? '',
+      whatsapp: user?.phone ?? '',
+      unavailableDates: const [],
+      verified: false,
+      ratingSum: 0,
+      ratingCount: 0,
+      hidden: false,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final artistAsync = ref.watch(artistProfileProvider(artistId));
+    final artist = artistAsync.valueOrNull ?? _defaultArtist(artistId, ref);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.availabilityLabel),
       ),
-      body: artistAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => const Center(child: Text('Failed to load profile')),
-        data: (artist) {
-          if (artist == null) {
-            return const Center(child: Text('Artist not found'));
-          }
-          return _CalendarBody(artistId: artistId, artist: artist);
-        },
+      body: _CalendarBody(artistId: artistId, artist: artist),
+      bottomNavigationBar: const AppBottomNavigation(
+        variant: BottomNavVariant.artist,
+        currentIndex: 1,
       ),
     );
   }
@@ -118,8 +142,14 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
         await repository.addUnavailableDate(artistId: widget.artistId, date: iso);
       }
       if (mounted) setState(() => _syncState = SyncState.synced);
-    } catch (_) {
-      if (mounted) setState(() => _syncState = SyncState.failed);
+    } catch (e, stack) {
+      debugPrint('TOGGLE DATE ERROR: $e\n$stack');
+      if (mounted) {
+        setState(() => _syncState = SyncState.failed);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Date error: $e')),
+        );
+      }
     }
   }
 

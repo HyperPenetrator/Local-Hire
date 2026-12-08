@@ -51,9 +51,9 @@ class FirestorePhotoRepository implements PhotoRepository {
     });
 
     if (order == 0) {
-      batch.update(_artistRef(artistId), {
+      batch.set(_artistRef(artistId), {
         'coverThumb': compressed.thumb,
-      });
+      }, SetOptions(merge: true));
     }
 
     await batch.commit();
