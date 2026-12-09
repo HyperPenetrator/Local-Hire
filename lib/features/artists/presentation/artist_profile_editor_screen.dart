@@ -293,6 +293,11 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
     state = state.copyWith(whatsapp: whatsapp);
   }
 
+  void updateUnavailableDates(List<String> unavailableDates) {
+    if (listEquals(state.unavailableDates, unavailableDates)) return;
+    state = state.copyWith(unavailableDates: unavailableDates);
+  }
+
   void addPhoto(PhotoGridItem photo) {
     final newPhotos = [...state.photos, photo];
     final missingFields = getMissingProfileFields(
@@ -567,6 +572,7 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
       ratingSum: 0,
       ratingCount: 0,
       hidden: false,
+      photosCount: 0,
     );
   }
 

@@ -64,6 +64,7 @@ final _testArtist = Artist(
   ratingSum: 0,
   ratingCount: 0,
   hidden: false,
+  photosCount: 0,
 );
 
 Widget _calendarWidget() {
@@ -86,7 +87,7 @@ void main() {
 
   testWidgets('renders calendar and shows no unavailable dates', (tester) async {
     await tester.pumpWidget(_calendarWidget());
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(seconds: 2));
 
     expect(find.text('No unavailable dates'), findsOneWidget);
   });

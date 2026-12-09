@@ -56,6 +56,11 @@ class FirestorePhotoRepository implements PhotoRepository {
       }, SetOptions(merge: true));
     }
 
+    // Increment photosCount
+    batch.update(_artistRef(artistId), {
+      'photosCount': FieldValue.increment(1),
+    });
+
     await batch.commit();
   }
 
@@ -78,6 +83,11 @@ class FirestorePhotoRepository implements PhotoRepository {
         'coverThumb': thumbBytes,
       });
     }
+
+    // Decrement photosCount
+    batch.update(_artistRef(artistId), {
+      'photosCount': FieldValue.increment(-1),
+    });
 
     await batch.commit();
   }

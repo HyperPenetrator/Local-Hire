@@ -43,6 +43,7 @@ class ArtistAvailabilityCalendar extends ConsumerWidget {
       ratingSum: 0,
       ratingCount: 0,
       hidden: false,
+      photosCount: 0,
     );
   }
 
@@ -56,7 +57,7 @@ class ArtistAvailabilityCalendar extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.availabilityLabel),
       ),
-      body: _CalendarBody(artistId: artistId, artist: artist),
+      body: _CalendarBody(artistId: artistId),
       bottomNavigationBar: const AppBottomNavigation(
         variant: BottomNavVariant.artist,
         currentIndex: 1,
@@ -66,10 +67,9 @@ class ArtistAvailabilityCalendar extends ConsumerWidget {
 }
 
 class _CalendarBody extends ConsumerStatefulWidget {
-  const _CalendarBody({required this.artistId, required this.artist});
+  const _CalendarBody({required this.artistId});
 
   final String artistId;
-  final Artist artist;
 
   @override
   ConsumerState<_CalendarBody> createState() => _CalendarBodyState();
@@ -77,20 +77,36 @@ class _CalendarBody extends ConsumerStatefulWidget {
 
 class _CalendarBodyState extends ConsumerState<_CalendarBody> {
   late final ValueNotifier<List<DateTime>> _selectedDays;
-  late final LinkedHashSet<String> _unavailableDates;
+  late LinkedHashSet<String> _unavailableDates;
   DateTime _focusedDay = DateTime.now();
   SyncState _syncState = SyncState.synced;
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
     initializeDateFormatting();
-    _selectedDays = ValueNotifier(widget.artist.unavailableDates
-        .map((d) => _parseIso(d))
-        .where((d) => d != null)
-        .cast<DateTime>()
-        .toList());
-    _unavailableDates = LinkedHashSet<String>.from(widget.artist.unavailableDates);
+    _selectedDays = ValueNotifier([]);
+    _unavailableDates = LinkedHashSet<String>();
+    _loadDates();
+  }
+
+  Future<void> _loadDates() async {
+    final repo = ref.read(main.artistRepositoryProvider);
+    final artist = await repo.getArtist(widget.artistId);
+    if (mounted && artist != null) {
+      setState(() {
+        _loading = false;
+        _unavailableDates = LinkedHashSet<String>.from(artist.unavailableDates);
+        _selectedDays.value = artist.unavailableDates
+            .map((d) => _parseIso(d))
+            .where((d) => d != null)
+            .cast<DateTime>()
+            .toList();
+      });
+    } else if (mounted) {
+      setState(() => _loading = false);
+    }
   }
 
   @override
@@ -142,6 +158,12 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
         await repository.addUnavailableDate(artistId: widget.artistId, date: iso);
       }
       if (mounted) setState(() => _syncState = SyncState.synced);
+
+      // Sync with profile editor state
+      if (mounted) {
+        final editorNotifier = ref.read(artistProfileEditorProvider(widget.artistId).notifier);
+        editorNotifier.updateUnavailableDates(_unavailableDates.toList());
+      }
     } catch (e, stack) {
       debugPrint('TOGGLE DATE ERROR: $e\n$stack');
       if (mounted) {
@@ -155,6 +177,10 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     final l10n = AppLocalizations.of(context);
     final today = DateTime.now();
     final firstDay = today;

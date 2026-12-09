@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class Artist {
   const Artist({
     required this.id,
@@ -23,6 +21,7 @@ class Artist {
     required this.ratingSum,
     required this.ratingCount,
     required this.hidden,
+    this.photosCount = 0,
   });
 
   final String id;
@@ -44,6 +43,7 @@ class Artist {
   final int ratingSum;
   final int ratingCount;
   final bool hidden;
+  final int photosCount;
 
   double get averageRating => ratingCount > 0 ? ratingSum / ratingCount : 0.0;
 
@@ -71,6 +71,7 @@ class Artist {
       ratingSum: (map['ratingSum'] as num?)?.toInt() ?? 0,
       ratingCount: (map['ratingCount'] as num?)?.toInt() ?? 0,
       hidden: map['hidden'] as bool? ?? false,
+      photosCount: (map['photosCount'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -94,6 +95,7 @@ class Artist {
       'ratingSum': ratingSum,
       'ratingCount': ratingCount,
       'hidden': hidden,
+      'photosCount': photosCount,
     };
   }
 
@@ -116,6 +118,7 @@ class Artist {
     int? ratingSum,
     int? ratingCount,
     bool? hidden,
+    int? photosCount,
   }) {
     return Artist(
       id: id,
@@ -137,6 +140,7 @@ class Artist {
       ratingSum: ratingSum ?? this.ratingSum,
       ratingCount: ratingCount ?? this.ratingCount,
       hidden: hidden ?? this.hidden,
+      photosCount: photosCount ?? this.photosCount,
     );
   }
 }
