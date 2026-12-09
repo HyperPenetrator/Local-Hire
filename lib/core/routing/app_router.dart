@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,7 +15,6 @@ import 'package:dhulia/features/artists/presentation/artist_availability_calenda
 import 'package:dhulia/features/artists/presentation/artist_detail_screen.dart';
 import 'package:dhulia/features/artists/presentation/customer_home_screen.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
-import 'package:dhulia/features/artists/presentation/photo_grid_editor_demo.dart';
 import 'package:dhulia/features/artists/presentation/saved_artists_screen.dart';
 import 'package:dhulia/features/booking/presentation/artist_requests_screen.dart';
 import 'package:dhulia/features/booking/presentation/booking_request_screen.dart';
@@ -37,7 +35,6 @@ class AppRoutes {
   static const String bookingRequest = '/booking/request/:artistId';
   static const String myBookings = '/bookings/my';
   static const String artistRequests = '/bookings/requests';
-  static const String photoEditorDemo = '/demo/photo-editor';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -112,11 +109,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.artistRequests,
         builder: (context, state) => const ArtistRequestsScreen(),
       ),
-      if (kDebugMode)
-        GoRoute(
-          path: AppRoutes.photoEditorDemo,
-          builder: (context, state) => const PhotoGridEditorDemoScreen(),
-        ),
     ],
     redirect: (context, state) {
       final location = state.matchedLocation;

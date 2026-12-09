@@ -46,3 +46,14 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local-only / generated / unrelated (repo cleanup)
+**/node_modules/
+*.vsix
+my-skills/
+extension.ts
+android/app/local.properties
+/android/build/
+android/app/build/
+linux/
+.kilo/
