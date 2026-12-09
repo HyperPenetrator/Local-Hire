@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
-import 'package:dhulia/features/booking/domain/booking_repository.dart';
+import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 import 'package:dhulia/main.dart' as app_main;
 
@@ -13,7 +14,8 @@ class ArtistRequestsScreen extends ConsumerStatefulWidget {
   const ArtistRequestsScreen({super.key});
 
   @override
-  ConsumerState<ArtistRequestsScreen> createState() => _ArtistRequestsScreenState();
+  ConsumerState<ArtistRequestsScreen> createState() =>
+      _ArtistRequestsScreenState();
 }
 
 class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
@@ -39,8 +41,7 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     });
 
     try {
-      final prefs = ref.read(app_main.sharedPreferencesProvider);
-      final artistId = prefs.getString('userId') ?? '';
+      final artistId = ref.read(authControllerProvider).user?.uid ?? '';
 
       if (artistId.isEmpty) return;
 
@@ -74,23 +75,6 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     }
   }
 
-  String _statusLabel(BookingStatus status, AppLocalizations l10n) {
-    switch (status) {
-      case BookingStatus.pending:
-        return l10n.artistRequestsTitle;
-      case BookingStatus.accepted:
-        return l10n.myBookingsStatusAccepted;
-      case BookingStatus.declined:
-        return l10n.myBookingsStatusDeclined;
-      case BookingStatus.counterOffered:
-        return l10n.myBookingsStatusCounterOffered;
-      case BookingStatus.completed:
-        return l10n.myBookingsStatusCompleted;
-      case BookingStatus.cancelled:
-        return l10n.myBookingsStatusCancelled;
-    }
-  }
-
   Future<void> _acceptBooking(Booking booking) async {
     _setProcessing(booking.id, true);
     try {
@@ -103,14 +87,20 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).artistRequestsAcceptSuccess)),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).artistRequestsAcceptSuccess,
+            ),
+          ),
         );
         _loadBookings();
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).bookingActionFailed)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).bookingActionFailed),
+          ),
         );
       }
     } finally {
@@ -130,14 +120,20 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).artistRequestsDeclineSuccess)),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).artistRequestsDeclineSuccess,
+            ),
+          ),
         );
         _loadBookings();
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).bookingActionFailed)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).bookingActionFailed),
+          ),
         );
       }
     } finally {
@@ -190,14 +186,20 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).artistRequestsCounterSuccess)),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).artistRequestsCounterSuccess,
+            ),
+          ),
         );
         _loadBookings();
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).bookingActionFailed)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).bookingActionFailed),
+          ),
         );
       }
     } finally {
@@ -261,7 +263,11 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
   bool isDatePast(String dateStr) {
     try {
       final parts = dateStr.split('-');
-      final date = DateTime(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+      final date = DateTime(
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+        int.parse(parts[2]),
+      );
       final today = DateTime.now();
       final todayMidnight = DateTime(today.year, today.month, today.day);
       return date.isBefore(todayMidnight);
@@ -272,11 +278,22 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Listen for auth state changes and reload bookings when user becomes available
+    ref.listen(authControllerProvider, (_, next) {
+      if (next.user?.uid != null) {
+        _loadBookings();
+      }
+    });
+
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    final pendingBookings = _bookings.where((b) => b.status == BookingStatus.pending).toList();
-    final otherBookings = _bookings.where((b) => b.status != BookingStatus.pending).toList();
+    final pendingBookings = _bookings
+        .where((b) => b.status == BookingStatus.pending)
+        .toList();
+    final otherBookings = _bookings
+        .where((b) => b.status != BookingStatus.pending)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.bone,
@@ -288,7 +305,12 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.appBarHorizontal, 12, AppSpacing.appBarHorizontal, 8),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.appBarHorizontal,
+                      12,
+                      AppSpacing.appBarHorizontal,
+                      8,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
@@ -302,7 +324,12 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
                   ),
                   _buildTabBar(l10n),
                   Expanded(
-                    child: _buildContent(l10n, theme, pendingBookings, otherBookings),
+                    child: _buildContent(
+                      l10n,
+                      theme,
+                      pendingBookings,
+                      otherBookings,
+                    ),
                   ),
                 ],
               ),
@@ -316,7 +343,12 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
 
   Widget _buildTabBar(AppLocalizations l10n) {
     final tabs = [
-      {'label': 'New', 'count': _bookings.where((b) => b.status == BookingStatus.pending).length},
+      {
+        'label': 'New',
+        'count': _bookings
+            .where((b) => b.status == BookingStatus.pending)
+            .length,
+      },
       {'label': l10n.myBookingsStatusAccepted, 'count': 0},
       {'label': l10n.myBookingsStatusCompleted, 'count': 0},
     ];
@@ -355,7 +387,12 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     );
   }
 
-  Widget _buildContent(AppLocalizations l10n, ThemeData theme, List<Booking> pendingBookings, List<Booking> otherBookings) {
+  Widget _buildContent(
+    AppLocalizations l10n,
+    ThemeData theme,
+    List<Booking> pendingBookings,
+    List<Booking> otherBookings,
+  ) {
     if (_selectedTab == 0) {
       return _buildPendingTab(l10n, theme, pendingBookings);
     } else if (_selectedTab == 1) {
@@ -365,7 +402,11 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     }
   }
 
-  Widget _buildPendingTab(AppLocalizations l10n, ThemeData theme, List<Booking> pendingBookings) {
+  Widget _buildPendingTab(
+    AppLocalizations l10n,
+    ThemeData theme,
+    List<Booking> pendingBookings,
+  ) {
     if (pendingBookings.isEmpty && !_isLoadingMore) {
       return Center(
         child: Column(
@@ -373,26 +414,39 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
           children: [
             const Icon(Icons.inbox_outlined, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(l10n.artistRequestsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(
+              l10n.artistRequestsEmpty,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
           ],
         ),
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 16),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenSide,
+        12,
+        AppSpacing.screenSide,
+        16,
+      ),
       children: [
-        ...pendingBookings.map((booking) => _BookingRequestCard(
-              booking: booking,
-              isProcessing: _processingIds.contains(booking.id),
-              onAccept: () => _acceptBooking(booking),
-              onDecline: () => _declineBooking(booking),
-              onCounter: () => _counterOffer(booking),
-            )),
+        ...pendingBookings.map(
+          (booking) => _BookingRequestCard(
+            booking: booking,
+            isProcessing: _processingIds.contains(booking.id),
+            onAccept: () => _acceptBooking(booking),
+            onDecline: () => _declineBooking(booking),
+            onCounter: () => _counterOffer(booking),
+          ),
+        ),
         if (_hasMore)
           Center(
             child: TextButton(
-              onPressed: _isLoadingMore ? null : () => _loadBookings(loadMore: true),
+              onPressed: _isLoadingMore
+                  ? null
+                  : () => _loadBookings(loadMore: true),
               child: _isLoadingMore
                   ? const CircularProgressIndicator()
                   : Text(l10n.loadMore),
@@ -402,8 +456,14 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     );
   }
 
-  Widget _buildAcceptedTab(AppLocalizations l10n, ThemeData theme, List<Booking> otherBookings) {
-    final acceptedBookings = otherBookings.where((b) => b.status == BookingStatus.accepted).toList();
+  Widget _buildAcceptedTab(
+    AppLocalizations l10n,
+    ThemeData theme,
+    List<Booking> otherBookings,
+  ) {
+    final acceptedBookings = otherBookings
+        .where((b) => b.status == BookingStatus.accepted)
+        .toList();
 
     if (acceptedBookings.isEmpty) {
       return Center(
@@ -412,24 +472,39 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
           children: [
             const Icon(Icons.inbox_outlined, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(l10n.artistRequestsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(
+              l10n.artistRequestsEmpty,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
           ],
         ),
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 16),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenSide,
+        12,
+        AppSpacing.screenSide,
+        16,
+      ),
       children: [
-        ...acceptedBookings.map((booking) => _BookingHistoryCard(
-              booking: booking,
-              isProcessing: _processingIds.contains(booking.id),
-              onComplete: isDatePast(booking.date) ? () => _completeBooking(booking) : null,
-            )),
+        ...acceptedBookings.map(
+          (booking) => _BookingHistoryCard(
+            booking: booking,
+            isProcessing: _processingIds.contains(booking.id),
+            onComplete: isDatePast(booking.date)
+                ? () => _completeBooking(booking)
+                : null,
+          ),
+        ),
         if (_hasMore)
           Center(
             child: TextButton(
-              onPressed: _isLoadingMore ? null : () => _loadBookings(loadMore: true),
+              onPressed: _isLoadingMore
+                  ? null
+                  : () => _loadBookings(loadMore: true),
               child: _isLoadingMore
                   ? const CircularProgressIndicator()
                   : Text(l10n.loadMore),
@@ -439,8 +514,14 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
     );
   }
 
-  Widget _buildPastTab(AppLocalizations l10n, ThemeData theme, List<Booking> otherBookings) {
-    final pastBookings = otherBookings.where((b) => b.status != BookingStatus.accepted).toList();
+  Widget _buildPastTab(
+    AppLocalizations l10n,
+    ThemeData theme,
+    List<Booking> otherBookings,
+  ) {
+    final pastBookings = otherBookings
+        .where((b) => b.status != BookingStatus.accepted)
+        .toList();
 
     if (pastBookings.isEmpty) {
       return Center(
@@ -449,24 +530,37 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
           children: [
             const Icon(Icons.inbox_outlined, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(l10n.artistRequestsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(
+              l10n.artistRequestsEmpty,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
           ],
         ),
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 16),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenSide,
+        12,
+        AppSpacing.screenSide,
+        16,
+      ),
       children: [
-        ...pastBookings.map((booking) => _BookingHistoryCard(
-              booking: booking,
-              isProcessing: _processingIds.contains(booking.id),
-              onComplete: null,
-            )),
+        ...pastBookings.map(
+          (booking) => _BookingHistoryCard(
+            booking: booking,
+            isProcessing: _processingIds.contains(booking.id),
+            onComplete: null,
+          ),
+        ),
         if (_hasMore)
           Center(
             child: TextButton(
-              onPressed: _isLoadingMore ? null : () => _loadBookings(loadMore: true),
+              onPressed: _isLoadingMore
+                  ? null
+                  : () => _loadBookings(loadMore: true),
               child: _isLoadingMore
                   ? const CircularProgressIndicator()
                   : Text(l10n.loadMore),
@@ -592,12 +686,33 @@ class _BookingRequestCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          _InfoRow(icon: Icons.calendar_today, label: l10n.artistRequestsDateLabel, value: booking.date),
-          _InfoRow(icon: Icons.event, label: l10n.artistRequestsEventTypeLabel, value: booking.eventType),
-          _InfoRow(icon: Icons.location_on, label: l10n.artistRequestsLocationLabel, value: '${booking.locationText}, ${booking.district}'),
-          _InfoRow(icon: Icons.people, label: l10n.artistRequestsAudienceLabel, value: booking.audienceSize.toString()),
+          _InfoRow(
+            icon: Icons.calendar_today,
+            label: l10n.artistRequestsDateLabel,
+            value: booking.date,
+          ),
+          _InfoRow(
+            icon: Icons.event,
+            label: l10n.artistRequestsEventTypeLabel,
+            value: formatEventType(booking.eventType, l10n),
+          ),
+          _InfoRow(
+            icon: Icons.location_on,
+            label: l10n.artistRequestsLocationLabel,
+            value:
+                '${booking.locationText}, ${formatDistrict(booking.district)}',
+          ),
+          _InfoRow(
+            icon: Icons.people,
+            label: l10n.artistRequestsAudienceLabel,
+            value: booking.audienceSize.toString(),
+          ),
           if (booking.note.isNotEmpty)
-            _InfoRow(icon: Icons.note, label: l10n.artistRequestsNoteLabel, value: booking.note),
+            _InfoRow(
+              icon: Icons.note,
+              label: l10n.artistRequestsNoteLabel,
+              value: booking.note,
+            ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -694,18 +809,32 @@ class _BookingHistoryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              StatusPill(
-                label: statusLabel,
-                variant: statusVariant,
-              ),
+              StatusPill(label: statusLabel, variant: statusVariant),
             ],
           ),
           const SizedBox(height: 8),
-          _InfoRow(icon: Icons.calendar_today, label: l10n.myBookingsDateLabel, value: booking.date),
-          _InfoRow(icon: Icons.event, label: l10n.artistRequestsEventTypeLabel, value: booking.eventType),
-          _InfoRow(icon: Icons.location_on, label: l10n.artistRequestsLocationLabel, value: '${booking.locationText}, ${booking.district}'),
+          _InfoRow(
+            icon: Icons.calendar_today,
+            label: l10n.myBookingsDateLabel,
+            value: booking.date,
+          ),
+          _InfoRow(
+            icon: Icons.event,
+            label: l10n.artistRequestsEventTypeLabel,
+            value: formatEventType(booking.eventType, l10n),
+          ),
+          _InfoRow(
+            icon: Icons.location_on,
+            label: l10n.artistRequestsLocationLabel,
+            value:
+                '${booking.locationText}, ${formatDistrict(booking.district)}',
+          ),
           if (booking.offeredPrice != null)
-            _InfoRow(icon: Icons.currency_rupee, label: 'Offered Price', value: 'Rs. ${booking.offeredPrice}'),
+            _InfoRow(
+              icon: Icons.currency_rupee,
+              label: 'Offered Price',
+              value: 'Rs. ${booking.offeredPrice}',
+            ),
           if (booking.status == BookingStatus.counterOffered)
             StatusPill(
               label: 'Counter offered: ₹${booking.offeredPrice}',
@@ -726,7 +855,9 @@ class _BookingHistoryCard extends StatelessWidget {
                   child: Text(l10n.myBookingsActionComplete),
                 ),
               if (onComplete != null) const SizedBox(width: 8),
-              SyncChip(state: isProcessing ? SyncState.syncing : SyncState.synced),
+              SyncChip(
+                state: isProcessing ? SyncState.syncing : SyncState.synced,
+              ),
             ],
           ),
         ],
@@ -736,7 +867,11 @@ class _BookingHistoryCard extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   final IconData icon;
   final String label;

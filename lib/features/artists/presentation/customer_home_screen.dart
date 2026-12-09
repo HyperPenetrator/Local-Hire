@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
+import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/utils/stale_label.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
@@ -44,7 +45,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     if (position.pixels < position.maxScrollExtent - 200) return;
     final current = ref.read(homeArtistsProvider).valueOrNull;
     if (current == null || !current.hasMore || current.isLoadingMore) return;
-    ref.read(homeArtistsProvider.notifier).loadMore(filters: ref.read(discoveryFiltersProvider));
+    ref
+        .read(homeArtistsProvider.notifier)
+        .loadMore(filters: ref.read(discoveryFiltersProvider));
   }
 
   @override
@@ -88,16 +91,18 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
         l10n.appName,
         style: Theme.of(context).textTheme.displayLarge,
       ),
-      actions: const [
-        LanguagePills(),
-        SizedBox(width: 16),
-      ],
+      actions: const [LanguagePills(), SizedBox(width: 16)],
     );
   }
 
   Widget _buildTitle(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 12, AppSpacing.screenSide, 10),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenSide,
+        12,
+        AppSpacing.screenSide,
+        10,
+      ),
       child: Text(
         l10n.homeTitle,
         style: Theme.of(context).textTheme.displayMedium,
@@ -107,19 +112,24 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
   Widget _buildSearchField(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 10),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenSide,
+        0,
+        AppSpacing.screenSide,
+        10,
+      ),
       child: SearchField(
         controller: _searchController,
         hintText: l10n.searchHint,
         onChanged: (value) {
-          ref.read(discoveryFiltersProvider.notifier).setNamePrefix(
-                value.isEmpty ? null : value.trim(),
-              );
+          ref
+              .read(discoveryFiltersProvider.notifier)
+              .setNamePrefix(value.isEmpty ? null : value.trim());
         },
         onSubmitted: (value) {
-          ref.read(discoveryFiltersProvider.notifier).setNamePrefix(
-                value.isEmpty ? null : value.trim(),
-              );
+          ref
+              .read(discoveryFiltersProvider.notifier)
+              .setNamePrefix(value.isEmpty ? null : value.trim());
         },
         onClear: () {
           _searchController.clear();
@@ -131,7 +141,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
   Widget _buildCategoryChips(AppLocalizations l10n, DiscoveryFilters filters) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 10),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenSide,
+        0,
+        AppSpacing.screenSide,
+        10,
+      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -139,7 +154,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             CategoryChip(
               label: l10n.filterAll,
               isSelected: filters.categories.isEmpty,
-              onTap: () => ref.read(discoveryFiltersProvider.notifier).clearFilters(),
+              onTap: () =>
+                  ref.read(discoveryFiltersProvider.notifier).clearFilters(),
             ),
             const SizedBox(width: AppSpacing.chipGap),
             ...artistCategories.map((key) {
@@ -149,7 +165,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 child: CategoryChip(
                   label: categoryLabel(key, l10n),
                   isSelected: selected,
-                  onTap: () => ref.read(discoveryFiltersProvider.notifier).toggleCategory(key),
+                  onTap: () => ref
+                      .read(discoveryFiltersProvider.notifier)
+                      .toggleCategory(key),
                 ),
               );
             }),
@@ -159,47 +177,61 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     );
   }
 
-  Widget _buildFilterButtons(AppLocalizations l10n, DiscoveryFilters filters, AsyncValue<DistrictData> districtsAsync) {
+  Widget _buildFilterButtons(
+    AppLocalizations l10n,
+    DiscoveryFilters filters,
+    AsyncValue<DistrictData> districtsAsync,
+  ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 12),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenSide,
+        0,
+        AppSpacing.screenSide,
+        12,
+      ),
       child: districtsAsync.when(
         data: (districtData) {
           final filters = <Widget>[];
           if (_selectedDistrict != null && _selectedDistrict!.isNotEmpty) {
-            filters.add(FilterButton(
-              label: _selectedDistrict!,
-              onTap: () {
-                setState(() => _selectedDistrict = null);
-                ref.read(discoveryFiltersProvider.notifier).setDistrict(null);
-              },
-            ));
+            filters.add(
+              FilterButton(
+                label: _selectedDistrict!,
+                onTap: () {
+                  setState(() => _selectedDistrict = null);
+                  ref.read(discoveryFiltersProvider.notifier).setDistrict(null);
+                },
+              ),
+            );
           }
           if (_selectedEventDate != null) {
-            filters.add(FilterButton(
-              label: '${_selectedEventDate!.year}-${_selectedEventDate!.month.toString().padLeft(2, '0')}-${_selectedEventDate!.day.toString().padLeft(2, '0')}',
-              onTap: () {
-                setState(() => _selectedEventDate = null);
-                ref.read(discoveryFiltersProvider.notifier).setEventDate(null);
-              },
-            ));
+            filters.add(
+              FilterButton(
+                label:
+                    '${_selectedEventDate!.year}-${_selectedEventDate!.month.toString().padLeft(2, '0')}-${_selectedEventDate!.day.toString().padLeft(2, '0')}',
+                onTap: () {
+                  setState(() => _selectedEventDate = null);
+                  ref
+                      .read(discoveryFiltersProvider.notifier)
+                      .setEventDate(null);
+                },
+              ),
+            );
           }
           if (_selectedPriceMax != null) {
-            filters.add(FilterButton(
-              label: 'Up to ₹${_selectedPriceMax}',
-              onTap: () {
-                setState(() => _selectedPriceMax = null);
-                ref.read(discoveryFiltersProvider.notifier).setPriceMax(null);
-              },
-            ));
+            filters.add(
+              FilterButton(
+                label: 'Up to ₹${_selectedPriceMax}',
+                onTap: () {
+                  setState(() => _selectedPriceMax = null);
+                  ref.read(discoveryFiltersProvider.notifier).setPriceMax(null);
+                },
+              ),
+            );
           }
           if (filters.isEmpty) {
             return const SizedBox.shrink();
           }
-          return Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: filters,
-          );
+          return Wrap(spacing: 6, runSpacing: 6, children: filters);
         },
         loading: () => const SizedBox.shrink(),
         error: (_, __) => const SizedBox.shrink(),
@@ -211,7 +243,11 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   DateTime? _selectedEventDate;
   int? _selectedPriceMax;
 
-  Widget _buildArtistList(AppLocalizations l10n, AsyncValue<HomeArtistsState> asyncState, WidgetRef ref) {
+  Widget _buildArtistList(
+    AppLocalizations l10n,
+    AsyncValue<HomeArtistsState> asyncState,
+    WidgetRef ref,
+  ) {
     return asyncState.when(
       data: (state) => _buildListContent(l10n, state, ref),
       loading: () => const Center(
@@ -221,13 +257,19 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
         ),
       ),
       error: (error, _) {
-        final appError = error is AppError ? error : mapFirebaseException(error);
+        final appError = error is AppError
+            ? error
+            : mapFirebaseException(error);
         return _buildErrorState(l10n, appError.localizedMessage(l10n), ref);
       },
     );
   }
 
-  Widget _buildListContent(AppLocalizations l10n, HomeArtistsState state, WidgetRef ref) {
+  Widget _buildListContent(
+    AppLocalizations l10n,
+    HomeArtistsState state,
+    WidgetRef ref,
+  ) {
     if (state.isLoadingMore && state.artists.isEmpty) {
       return const Center(
         child: Padding(
@@ -238,7 +280,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     }
 
     if (state.offlineEmpty) {
-      return _buildErrorState(l10n, l10n.offlineEmpty, ref, icon: Icons.wifi_off);
+      return _buildErrorState(
+        l10n,
+        l10n.offlineEmpty,
+        ref,
+        icon: Icons.wifi_off,
+      );
     }
 
     if (state.error != null) {
@@ -246,7 +293,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     }
 
     if (state.artists.isEmpty) {
-      return _buildErrorState(l10n, l10n.noArtists, ref, icon: Icons.people_outline);
+      return _buildErrorState(
+        l10n,
+        l10n.noArtists,
+        ref,
+        icon: Icons.people_outline,
+      );
     }
 
     return Column(
@@ -273,8 +325,11 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 child: Center(
                   child: TextButton(
                     onPressed: state.hasMore
-                        ? () => ref.read(homeArtistsProvider.notifier)
-                            .loadMore(filters: ref.read(discoveryFiltersProvider))
+                        ? () => ref
+                              .read(homeArtistsProvider.notifier)
+                              .loadMore(
+                                filters: ref.read(discoveryFiltersProvider),
+                              )
                         : null,
                     child: Text(l10n.loadMore),
                   ),
@@ -291,7 +346,12 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     );
   }
 
-  Widget _buildErrorState(AppLocalizations l10n, String message, WidgetRef ref, {IconData? icon}) {
+  Widget _buildErrorState(
+    AppLocalizations l10n,
+    String message,
+    WidgetRef ref, {
+    IconData? icon,
+  }) {
     return SizedBox(
       height: 200,
       child: Center(
@@ -300,10 +360,16 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           children: [
             Icon(icon ?? Icons.error_outline, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
             const SizedBox(height: 12),
             PrimaryButton(
-              onPressed: () => ref.read(homeArtistsProvider.notifier).refresh(filters: ref.read(discoveryFiltersProvider)),
+              onPressed: () => ref
+                  .read(homeArtistsProvider.notifier)
+                  .refresh(filters: ref.read(discoveryFiltersProvider)),
               child: Text(l10n.retry),
             ),
           ],
@@ -321,10 +387,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 }
 
 class _ArtistCardItem extends StatelessWidget {
-  const _ArtistCardItem({
-    required this.artist,
-    this.onTap,
-  });
+  const _ArtistCardItem({required this.artist, this.onTap});
 
   final Artist artist;
   final VoidCallback? onTap;
@@ -335,7 +398,8 @@ class _ArtistCardItem extends StatelessWidget {
     final theme = Theme.of(context);
     final hasPhoto = artist.coverThumb != null && artist.coverThumb!.isNotEmpty;
     final gradientIndex = artist.categories.isNotEmpty
-        ? artistCategories.indexOf(artist.categories.first) % AppGradients.photoPlaceholders.length
+        ? artistCategories.indexOf(artist.categories.first) %
+              AppGradients.photoPlaceholders.length
         : 0;
 
     return AppCard(
@@ -352,7 +416,9 @@ class _ArtistCardItem extends StatelessWidget {
                     height: double.infinity,
                   )
                 : PhotoPlaceholder(
-                    category: artist.categories.isNotEmpty ? artist.categories.first : 'categoryOther',
+                    category: artist.categories.isNotEmpty
+                        ? artist.categories.first
+                        : 'categoryOther',
                     gradientIndex: gradientIndex,
                   ),
           ),
@@ -374,14 +440,13 @@ class _ArtistCardItem extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (artist.verified)
-                      const VerifiedBadge(),
+                    if (artist.verified) const VerifiedBadge(),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '${categoryLabel(artist.categories.isNotEmpty ? artist.categories.first : null, l10n)}'
-                  '${artist.districts.isNotEmpty ? ' • ${artist.districts.join(", ")}' : ''}',
+                  '${artist.districts.isNotEmpty ? ' \u2022 ${artist.districts.map((d) => formatDistrict(d)).join(", ")}' : ''}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall!.copyWith(

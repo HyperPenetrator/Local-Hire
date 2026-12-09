@@ -66,7 +66,7 @@ void main() {
 
     expect(find.text('Dhulia Troupe'), findsOneWidget);
     expect(find.textContaining('Dhol'), findsOneWidget);
-    expect(find.textContaining('kamrup'), findsOneWidget);
+    expect(find.textContaining('Kamrup'), findsOneWidget);
     expect(find.text('Rs. 5000'), findsOneWidget);
     expect(find.text('4.5 (2 reviews)'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);

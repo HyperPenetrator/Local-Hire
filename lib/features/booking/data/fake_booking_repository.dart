@@ -21,11 +21,20 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Stream<Booking?> watchBooking(String bookingId) {
-    return _bookingRef(bookingId).snapshots().map((snapshot) {
-      if (!snapshot.exists) return null;
-      return Booking.fromMap(snapshot.id, snapshot.data()!);
-    });
+  Stream<Booking?> watchBooking(String bookingId) async* {
+    Booking? lastBooking;
+    try {
+      await for (final snapshot in _bookingRef(bookingId).snapshots()) {
+        if (!snapshot.exists) {
+          yield lastBooking;
+        } else {
+          lastBooking = Booking.fromMap(snapshot.id, snapshot.data()!);
+          yield lastBooking;
+        }
+      }
+    } catch (_) {
+      yield lastBooking;
+    }
   }
 
   @override

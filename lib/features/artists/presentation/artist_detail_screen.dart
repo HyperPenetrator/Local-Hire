@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
 import 'package:dhulia/core/widgets.dart';
+import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/photo_model.dart';
@@ -26,11 +27,32 @@ class ArtistDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.bone,
+      appBar: artistAsync.when(
+        loading: () => AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+        error: (_, __) => AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+        data: (artist) => artist == null
+            ? AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+              )
+            : null,
+      ),
       body: artistAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) {
           final l10n = AppLocalizations.of(context);
-          final appError = error is AppError ? error : mapFirebaseException(error);
+          final appError = error is AppError
+              ? error
+              : mapFirebaseException(error);
           return _buildErrorState(l10n, appError.localizedMessage(l10n), ref);
         },
         data: (artist) {
@@ -42,13 +64,22 @@ class ArtistDetailScreen extends ConsumerWidget {
               icon: Icons.people_outline,
             );
           }
-          return DetailContent(artist: artist, photosAsync: photosAsync, artistId: artistId);
+          return DetailContent(
+            artist: artist,
+            photosAsync: photosAsync,
+            artistId: artistId,
+          );
         },
       ),
     );
   }
 
-  Widget _buildErrorState(AppLocalizations l10n, String message, WidgetRef ref, {IconData? icon}) {
+  Widget _buildErrorState(
+    AppLocalizations l10n,
+    String message,
+    WidgetRef ref, {
+    IconData? icon,
+  }) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -57,7 +88,11 @@ class ArtistDetailScreen extends ConsumerWidget {
           children: [
             Icon(icon ?? Icons.error_outline, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
             const SizedBox(height: 12),
             PrimaryButton(
               onPressed: () => ref.invalidate(artistProfileProvider(artistId)),
@@ -71,7 +106,12 @@ class ArtistDetailScreen extends ConsumerWidget {
 }
 
 class DetailContent extends StatelessWidget {
-  const DetailContent({super.key, required this.artist, required this.photosAsync, required this.artistId});
+  const DetailContent({
+    super.key,
+    required this.artist,
+    required this.photosAsync,
+    required this.artistId,
+  });
 
   final Artist artist;
   final AsyncValue<List<Photo>> photosAsync;
@@ -82,7 +122,8 @@ class DetailContent extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final gradientIndex = artist.categories.isNotEmpty
-        ? artistCategories.indexOf(artist.categories.first) % AppGradients.photoPlaceholders.length
+        ? artistCategories.indexOf(artist.categories.first) %
+              AppGradients.photoPlaceholders.length
         : 0;
 
     return CustomScrollView(
@@ -108,8 +149,7 @@ class DetailContent extends StatelessWidget {
                             style: theme.textTheme.displaySmall,
                           ),
                         ),
-                        if (artist.verified)
-                          const VerifiedBadge(),
+                        if (artist.verified) const VerifiedBadge(),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -119,42 +159,62 @@ class DetailContent extends StatelessWidget {
                       children: [
                         if (artist.categories.isNotEmpty)
                           Chip(
-                            label: Text(categoryLabel(artist.categories.first, l10n)),
+                            label: Text(
+                              categoryLabel(artist.categories.first, l10n),
+                            ),
                             backgroundColor: AppColors.sand,
                             side: BorderSide.none,
-                            shape: RoundedRectangleBorder(borderRadius: AppRadii.tag),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: AppRadii.tag,
+                            ),
                             labelStyle: theme.textTheme.labelMedium!.copyWith(
                               fontSize: 11.5,
                               color: AppColors.muted,
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                           ),
                         if (artist.districts.isNotEmpty)
                           Chip(
-                            label: Text(artist.districts.first),
+                            label: Text(formatDistrict(artist.districts.first)),
                             backgroundColor: AppColors.riverTint,
                             side: BorderSide.none,
-                            shape: RoundedRectangleBorder(borderRadius: AppRadii.tag),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: AppRadii.tag,
+                            ),
                             labelStyle: theme.textTheme.labelMedium!.copyWith(
                               fontSize: 11.5,
                               color: AppColors.river,
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                           ),
                         if (artist.languages.isNotEmpty)
                           Chip(
-                            label: Text(artist.languages.first),
+                            label: Text(formatLanguage(artist.languages.first)),
                             backgroundColor: AppColors.sand,
                             side: BorderSide.none,
-                            shape: RoundedRectangleBorder(borderRadius: AppRadii.tag),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: AppRadii.tag,
+                            ),
                             labelStyle: theme.textTheme.labelMedium!.copyWith(
                               fontSize: 11.5,
                               color: AppColors.muted,
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                           ),
                       ],
                     ),
@@ -165,34 +225,51 @@ class DetailContent extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           artist.priceNote,
-                          style: theme.textTheme.bodySmall!.copyWith(color: AppColors.muted),
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            color: AppColors.muted,
+                          ),
                         ),
                       ),
                     if (artist.languages.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text('${l10n.languagesLabel}: ${artist.languages.join(', ')}',
-                          style: theme.textTheme.bodyMedium!.copyWith(color: AppColors.ink)),
+                      Text(
+                        '${l10n.languagesLabel}: ${artist.languages.map((l) => formatLanguage(l)).join(', ')}',
+                        style: theme.textTheme.bodyMedium!.copyWith(
+                          color: AppColors.ink,
+                        ),
+                      ),
                     ],
                     const SizedBox(height: 16),
                     Text(l10n.aboutLabel, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 6),
                     Text(
                       artist.bio.isNotEmpty ? artist.bio : '—',
-                      style: theme.textTheme.bodyMedium!.copyWith(fontSize: 14, color: AppColors.ink),
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        fontSize: 14,
+                        color: AppColors.ink,
+                      ),
                     ),
                     if (artist.videoLinks.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Text(l10n.videosLabel, style: theme.textTheme.titleMedium),
+                      Text(
+                        l10n.videosLabel,
+                        style: theme.textTheme.titleMedium,
+                      ),
                       const SizedBox(height: 6),
-                      ...artist.videoLinks.map((link) => Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(link, style: const TextStyle(fontSize: 14)),
-                              trailing: const Icon(Icons.open_in_new, size: 18),
-                              onTap: () => _launchExternal(context, link),
+                      ...artist.videoLinks.map(
+                        (link) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              link,
+                              style: const TextStyle(fontSize: 14),
                             ),
-                          )),
+                            trailing: const Icon(Icons.open_in_new, size: 18),
+                            onTap: () => _launchExternal(context, link),
+                          ),
+                        ),
+                      ),
                     ],
                     const SizedBox(height: 16),
                     UnavailableDatesBox(artist: artist),
@@ -204,7 +281,10 @@ class DetailContent extends StatelessWidget {
                         Expanded(
                           child: SecondaryButton(
                             onPressed: artist.phone.isNotEmpty
-                                ? () => _launchExternal(context, 'tel:${artist.phone}')
+                                ? () => _launchExternal(
+                                    context,
+                                    'tel:${artist.phone}',
+                                  )
                                 : null,
                             child: Text(l10n.callButton),
                           ),
@@ -213,7 +293,10 @@ class DetailContent extends StatelessWidget {
                         Expanded(
                           child: SecondaryButton(
                             onPressed: artist.whatsapp.isNotEmpty
-                                ? () => _launchExternal(context, 'https://wa.me/${artist.whatsapp}')
+                                ? () => _launchExternal(
+                                    context,
+                                    'https://wa.me/${artist.whatsapp}',
+                                  )
                                 : null,
                             child: Text(l10n.whatsappButton),
                           ),
@@ -301,7 +384,11 @@ class _PhotoHeroState extends ConsumerState<PhotoHero> {
                   final photo = photos[index];
                   return InkWell(
                     onTap: () => _showFullScreen(context, photo.full),
-                    child: Image.memory(photo.full, fit: BoxFit.cover, width: double.infinity),
+                    child: Image.memory(
+                      photo.full,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                    ),
                   );
                 },
               );
@@ -353,13 +440,15 @@ class _PhotoHeroState extends ConsumerState<PhotoHero> {
         backgroundColor: Colors.transparent,
         child: Column(
           children: [
-            Row(children: [
-              const Expanded(child: SizedBox()),
-              IconButton(
-                icon: const Icon(Icons.close, color: AppColors.paper),
-                onPressed: () => Navigator.pop(dialogContext),
-              ),
-            ]),
+            Row(
+              children: [
+                const Expanded(child: SizedBox()),
+                IconButton(
+                  icon: const Icon(Icons.close, color: AppColors.paper),
+                  onPressed: () => Navigator.pop(dialogContext),
+                ),
+              ],
+            ),
             Expanded(
               child: Center(
                 child: InteractiveViewer(
@@ -405,7 +494,9 @@ class UnavailableDatesBox extends StatelessWidget {
           else
             Text(
               l10n.availabilityAvailableAllDates,
-              style: theme.textTheme.bodyMedium!.copyWith(color: AppColors.muted),
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: AppColors.muted,
+              ),
             ),
         ],
       ),
@@ -433,18 +524,20 @@ class _UnavailableCalendar extends StatelessWidget {
       children: [
         Row(
           children: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
-              .map((d) => Expanded(
-                    child: Center(
-                      child: Text(
-                        d,
-                        style: theme.textTheme.labelSmall!.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.muted,
-                        ),
+              .map(
+                (d) => Expanded(
+                  child: Center(
+                    child: Text(
+                      d,
+                      style: theme.textTheme.labelSmall!.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.muted,
                       ),
                     ),
-                  ))
+                  ),
+                ),
+              )
               .toList(),
         ),
         const SizedBox(height: 4),
@@ -463,7 +556,8 @@ class _UnavailableCalendar extends StatelessWidget {
               return const SizedBox.shrink();
             }
             final day = index - firstWeekday + 1;
-            final iso = '${today.year}-${today.month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+            final iso =
+                '${today.year}-${today.month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
             final isUnavailable = unavailableSet.contains(iso);
 
             return Container(
@@ -477,7 +571,9 @@ class _UnavailableCalendar extends StatelessWidget {
                 style: theme.textTheme.labelSmall!.copyWith(
                   fontSize: 11,
                   color: isUnavailable ? AppColors.struckText : AppColors.ink,
-                  decoration: isUnavailable ? TextDecoration.lineThrough : TextDecoration.none,
+                  decoration: isUnavailable
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none,
                   fontWeight: isUnavailable ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
@@ -514,7 +610,9 @@ class PriceBox extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               artist.priceNote,
-              style: theme.textTheme.bodySmall!.copyWith(color: AppColors.muted),
+              style: theme.textTheme.bodySmall!.copyWith(
+                color: AppColors.muted,
+              ),
             ),
           ],
         ],

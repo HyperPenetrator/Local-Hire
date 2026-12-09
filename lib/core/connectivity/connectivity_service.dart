@@ -11,8 +11,8 @@ class ConnectivityService {
     this.reachabilityPing,
     Duration? pingTimeout,
     Duration? checkInterval,
-  })  : pingTimeout = pingTimeout ?? const Duration(seconds: 3),
-        checkInterval = checkInterval ?? const Duration(seconds: 10);
+  }) : pingTimeout = pingTimeout ?? const Duration(seconds: 3),
+       checkInterval = checkInterval ?? const Duration(seconds: 10);
 
   final Connectivity connectivity;
   final FirebaseFirestore firestore;
@@ -21,8 +21,8 @@ class ConnectivityService {
   final Duration checkInterval;
 
   Stream<bool> get isOnline => connectivity.onConnectivityChanged.asyncMap(
-        (result) => _reachabilityCheck(result),
-      );
+    (result) => _reachabilityCheck(result),
+  );
 
   Future<bool> _reachabilityCheck(List<ConnectivityResult> results) async {
     if (results.isEmpty || results.every((r) => r == ConnectivityResult.none)) {
@@ -77,12 +77,21 @@ class OnlineStateNotifier extends Notifier<bool> {
 
   @override
   bool build() {
-    final service = ref.watch(connectivityServiceProvider);
-    _stream = service.isOnline;
-    _subscription = _stream.listen((value) {
-      state = value;
-    });
-    ref.onDispose(() => _subscription?.cancel());
+    try {
+      final service = ref.watch(connectivityServiceProvider);
+
+      service.checkOnce().then((isOnline) {
+        state = isOnline;
+      });
+
+      _stream = service.isOnline;
+      _subscription = _stream.listen((value) {
+        state = value;
+      });
+      ref.onDispose(() => _subscription?.cancel());
+    } catch (_) {
+      return true;
+    }
     return true;
   }
 }
@@ -91,4 +100,6 @@ final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
   throw UnimplementedError('connectivityServiceProvider must be overridden');
 });
 
-final isOnlineProvider = NotifierProvider<OnlineStateNotifier, bool>(OnlineStateNotifier.new);
+final isOnlineProvider = NotifierProvider<OnlineStateNotifier, bool>(
+  OnlineStateNotifier.new,
+);

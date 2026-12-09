@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
@@ -15,7 +16,10 @@ class ArtistCard extends StatelessWidget {
     final theme = Theme.of(context);
     final hasPhoto = artist.coverThumb != null && artist.coverThumb!.isNotEmpty;
     final rating = artist.ratingCount > 0
-        ? l10n.ratingFormat(artist.ratingCount.toString(), artist.averageRating.toStringAsFixed(1))
+        ? l10n.ratingFormat(
+            artist.ratingCount.toString(),
+            artist.averageRating.toStringAsFixed(1),
+          )
         : null;
 
     return Card(
@@ -35,8 +39,15 @@ class ArtistCard extends StatelessWidget {
                   : Container(
                       color: theme.colorScheme.surfaceContainerHighest,
                       alignment: Alignment.center,
-                      child: Icon(_categoryIcon(artist.categories.isNotEmpty ? artist.categories.first : null),
-                          size: 32, color: theme.colorScheme.onSurfaceVariant),
+                      child: Icon(
+                        _categoryIcon(
+                          artist.categories.isNotEmpty
+                              ? artist.categories.first
+                              : null,
+                        ),
+                        size: 32,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
             ),
             Padding(
@@ -53,7 +64,10 @@ class ArtistCard extends StatelessWidget {
                   ),
                   if (artist.verified)
                     Chip(
-                      label: Text(l10n.verifiedBadge, style: const TextStyle(fontSize: 11)),
+                      label: Text(
+                        l10n.verifiedBadge,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                       avatar: const Icon(Icons.verified, size: 16),
                       visualDensity: VisualDensity.compact,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -65,17 +79,23 @@ class ArtistCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
               child: Text(
                 '${categoryLabel(artist.categories.isNotEmpty ? artist.categories.first : null, l10n)}'
-                '${artist.districts.isNotEmpty ? ' \u2022 ${artist.districts.join(", ")}' : ''}',
+                '${artist.districts.isNotEmpty ? ' • ${artist.districts.map((d) => formatDistrict(d)).join(", ")}' : ''}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
               child: Text(
                 l10n.priceStarting(artist.priceFrom.toString()),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             if (rating != null)

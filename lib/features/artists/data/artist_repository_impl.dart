@@ -22,11 +22,20 @@ class FirestoreArtistRepository implements ArtistRepository {
   }
 
   @override
-  Stream<Artist?> watchArtist(String artistId) {
-    return _artistRef(artistId).snapshots().map((snapshot) {
-      if (!snapshot.exists) return null;
-      return Artist.fromMap(snapshot.id, snapshot.data()!);
-    }).handleError((_) => null);
+  Stream<Artist?> watchArtist(String artistId) async* {
+    Artist? lastArtist;
+    try {
+      await for (final snapshot in _artistRef(artistId).snapshots()) {
+        if (!snapshot.exists) {
+          yield lastArtist;
+        } else {
+          lastArtist = Artist.fromMap(snapshot.id, snapshot.data()!);
+          yield lastArtist;
+        }
+      }
+    } catch (_) {
+      yield lastArtist;
+    }
   }
 
   @override
@@ -56,8 +65,9 @@ class FirestoreArtistRepository implements ArtistRepository {
     // page below. Name search uses a prefix match on `nameLower` and replaces
     // the district query. Hidden artists are excluded on the server and again
     // in memory (defense in depth).
-    Query<Map<String, dynamic>> query =
-        _firestore.collection('artists').where('hidden', isEqualTo: false);
+    Query<Map<String, dynamic>> query = _firestore
+        .collection('artists')
+        .where('hidden', isEqualTo: false);
 
     final useNameSearch = namePrefix != null && namePrefix.isNotEmpty;
     if (useNameSearch) {
@@ -80,7 +90,9 @@ class FirestoreArtistRepository implements ArtistRepository {
 
     QuerySnapshot<Map<String, dynamic>> snapshot;
     try {
-      snapshot = await query.get(options ?? const GetOptions(source: Source.server));
+      snapshot = await query.get(
+        options ?? const GetOptions(source: Source.server),
+      );
     } catch (_) {
       try {
         snapshot = await query.get(const GetOptions(source: Source.cache));
@@ -108,8 +120,8 @@ class FirestoreArtistRepository implements ArtistRepository {
       artists: filtered,
       lastCursor: snapshot.docs.isNotEmpty
           ? (useNameSearch
-              ? snapshot.docs.last.data()['nameLower'] as String
-              : snapshot.docs.last.data()['name'] as String)
+                ? snapshot.docs.last.data()['nameLower'] as String
+                : snapshot.docs.last.data()['name'] as String)
           : null,
       hasMore: snapshot.docs.length == _kPageSize,
     );
@@ -138,10 +150,12 @@ class FirestoreArtistRepository implements ArtistRepository {
 
     // If name is being updated, also update nameLower
     if (filteredData.containsKey('name')) {
-      filteredData['nameLower'] = (filteredData['name'] as String).toLowerCase();
+      filteredData['nameLower'] = (filteredData['name'] as String)
+          .toLowerCase();
     }
 
-    print("UPDATING ARTIST: $filteredData"); await _artistRef(artistId).set(filteredData, SetOptions(merge: true));
+    print("UPDATING ARTIST: $filteredData");
+    await _artistRef(artistId).set(filteredData, SetOptions(merge: true));
   }
 
   @override
@@ -209,7 +223,8 @@ class FirestoreArtistRepository implements ArtistRepository {
 
     // If name is being updated, also update nameLower
     if (filteredData.containsKey('name')) {
-      filteredData['nameLower'] = (filteredData['name'] as String).toLowerCase();
+      filteredData['nameLower'] = (filteredData['name'] as String)
+          .toLowerCase();
     }
 
     return writeOptimisticUpdate<Artist>(

@@ -21,11 +21,20 @@ class FirestoreBookingRepository implements BookingRepository {
   }
 
   @override
-  Stream<Booking?> watchBooking(String bookingId) {
-    return _bookingRef(bookingId).snapshots().map((snapshot) {
-      if (!snapshot.exists) return null;
-      return Booking.fromMap(snapshot.id, snapshot.data()!);
-    });
+  Stream<Booking?> watchBooking(String bookingId) async* {
+    Booking? lastBooking;
+    try {
+      await for (final snapshot in _bookingRef(bookingId).snapshots()) {
+        if (!snapshot.exists) {
+          yield lastBooking;
+        } else {
+          lastBooking = Booking.fromMap(snapshot.id, snapshot.data()!);
+          yield lastBooking;
+        }
+      }
+    } catch (_) {
+      yield lastBooking;
+    }
   }
 
   @override
@@ -47,7 +56,10 @@ class FirestoreBookingRepository implements BookingRepository {
         .orderBy('updatedAt', descending: true);
 
     if (startAfterCursor != null && startAfterCursor.isNotEmpty) {
-      final cursorDoc = await _firestore.collection('bookings').doc(startAfterCursor).get();
+      final cursorDoc = await _firestore
+          .collection('bookings')
+          .doc(startAfterCursor)
+          .get();
       if (cursorDoc.exists) {
         query = query.startAfterDocument(cursorDoc);
       }
@@ -55,7 +67,9 @@ class FirestoreBookingRepository implements BookingRepository {
 
     query = query.limit(_kPageSize);
 
-    final snapshot = await query.get(options ?? const GetOptions(source: Source.server));
+    final snapshot = await query.get(
+      options ?? const GetOptions(source: Source.server),
+    );
     final bookings = snapshot.docs
         .map((doc) => Booking.fromMap(doc.id, doc.data()))
         .toList();
@@ -79,7 +93,10 @@ class FirestoreBookingRepository implements BookingRepository {
         .orderBy('updatedAt', descending: true);
 
     if (startAfterCursor != null && startAfterCursor.isNotEmpty) {
-      final cursorDoc = await _firestore.collection('bookings').doc(startAfterCursor).get();
+      final cursorDoc = await _firestore
+          .collection('bookings')
+          .doc(startAfterCursor)
+          .get();
       if (cursorDoc.exists) {
         query = query.startAfterDocument(cursorDoc);
       }
@@ -87,7 +104,9 @@ class FirestoreBookingRepository implements BookingRepository {
 
     query = query.limit(_kPageSize);
 
-    final snapshot = await query.get(options ?? const GetOptions(source: Source.server));
+    final snapshot = await query.get(
+      options ?? const GetOptions(source: Source.server),
+    );
     final bookings = snapshot.docs
         .map((doc) => Booking.fromMap(doc.id, doc.data()))
         .toList();
@@ -123,8 +142,11 @@ class FirestoreBookingRepository implements BookingRepository {
     }
 
     final currentBooking = Booking.fromMap(snapshot.id, snapshot.data()!);
-    
-    if (!BookingStatusValidator.isValidTransition(currentBooking.status, newStatus)) {
+
+    if (!BookingStatusValidator.isValidTransition(
+      currentBooking.status,
+      newStatus,
+    )) {
       throw BookingValidatorException(
         'Invalid status transition from ${currentBooking.status.value} to ${newStatus.value}',
       );
@@ -135,9 +157,15 @@ class FirestoreBookingRepository implements BookingRepository {
 
     bool canAct = false;
     if (isCustomer) {
-      canAct = BookingStatusValidator.canCustomerAct(currentBooking.status, newStatus);
+      canAct = BookingStatusValidator.canCustomerAct(
+        currentBooking.status,
+        newStatus,
+      );
     } else if (isArtist) {
-      canAct = BookingStatusValidator.canArtistAct(currentBooking.status, newStatus);
+      canAct = BookingStatusValidator.canArtistAct(
+        currentBooking.status,
+        newStatus,
+      );
     }
 
     if (!canAct) {

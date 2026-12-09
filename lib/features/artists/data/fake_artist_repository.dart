@@ -20,11 +20,20 @@ class FakeArtistRepository implements ArtistRepository {
   }
 
   @override
-  Stream<Artist?> watchArtist(String artistId) {
-    return _artistRef(artistId).snapshots().map((snapshot) {
-      if (!snapshot.exists) return null;
-      return Artist.fromMap(snapshot.id, snapshot.data()!);
-    });
+  Stream<Artist?> watchArtist(String artistId) async* {
+    Artist? lastArtist;
+    try {
+      await for (final snapshot in _artistRef(artistId).snapshots()) {
+        if (!snapshot.exists) {
+          yield lastArtist;
+        } else {
+          lastArtist = Artist.fromMap(snapshot.id, snapshot.data()!);
+          yield lastArtist;
+        }
+      }
+    } catch (_) {
+      yield lastArtist;
+    }
   }
 
   @override

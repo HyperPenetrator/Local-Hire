@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:dhulia/core/connectivity/connectivity_service.dart';
 import 'package:dhulia/core/widgets.dart';
@@ -18,9 +19,17 @@ import 'package:dhulia/features/booking/domain/booking_repository.dart';
 import 'package:dhulia/features/booking/presentation/artist_requests_screen.dart';
 import 'package:dhulia/features/booking/presentation/booking_request_screen.dart';
 import 'package:dhulia/features/booking/presentation/my_bookings_screen.dart';
+import 'package:dhulia/features/auth/data/fake_auth_repository.dart';
+import 'package:dhulia/features/auth/data/fake_user_repository.dart';
+import 'package:dhulia/features/auth/domain/user_model.dart';
+import 'package:dhulia/features/auth/presentation/auth_controller.dart';
+import 'package:dhulia/features/auth/presentation/auth_controller.dart'
+    show authRepositoryProvider, userRepositoryProvider;
 import 'package:dhulia/l10n/app_localizations.dart';
 import 'package:dhulia/main.dart' as app_main;
 import 'package:shared_preferences/shared_preferences.dart';
+
+class MockUser extends Mock implements User {}
 
 class MockSharedPreferences extends Mock implements SharedPreferences {}
 
@@ -231,19 +240,40 @@ void main() {
   group('ArtistRequestsScreen widget tests', () {
     late FakeFirebaseFirestore firestore;
     late FakeBookingRepository bookingRepository;
+    late FakeAuthRepository fakeAuth;
+    late FakeUserRepository fakeUser;
     late MockSharedPreferences mockSharedPreferences;
 
     setUp(() {
       firestore = FakeFirebaseFirestore();
       bookingRepository = FakeBookingRepository(firestore: firestore);
+      
+      // Create a mock user and pass it as initial user to FakeAuthRepository
+      final mockUser = MockUser();
+      when(() => mockUser.uid).thenReturn('artist456');
+      fakeAuth = FakeAuthRepository(mockUser);
+      
+      fakeUser = FakeUserRepository();
       mockSharedPreferences = MockSharedPreferences();
       when(() => mockSharedPreferences.getString('userId')).thenReturn('artist456');
+      
+      // Seed the user in the fake user repository
+      fakeUser.seedUser(AppUser(
+        uid: 'artist456',
+        name: 'Test Artist',
+        phone: '9876543210',
+        role: UserRole.artist,
+        language: 'en',
+        createdAt: DateTime.now(),
+      ));
     });
 
     Widget createTestWidget() {
       return ProviderScope(
         overrides: [
           app_main.bookingRepositoryProvider.overrideWithValue(bookingRepository),
+          authRepositoryProvider.overrideWithValue(fakeAuth),
+          userRepositoryProvider.overrideWithValue(fakeUser),
           app_main.sharedPreferencesProvider.overrideWithValue(mockSharedPreferences),
           connectivityServiceProvider.overrideWithValue(FakeConnectivityService()),
         ],
@@ -286,6 +316,7 @@ void main() {
 
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500)); // Wait for async load
 
       expect(find.text('Accept'), findsOneWidget);
       expect(find.text('Decline'), findsOneWidget);
@@ -325,6 +356,7 @@ void main() {
 
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500)); // Wait for async load
 
       // Tap the Accepted tab (second tab)
       await tester.tap(find.text('Accepted').first);

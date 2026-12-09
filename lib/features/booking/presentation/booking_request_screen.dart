@@ -7,19 +7,22 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:dhulia/core/connectivity/connectivity_service.dart';
 import 'package:dhulia/core/errors/app_error.dart';
 import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/core/utils/write_optimistic.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
+import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 import 'package:dhulia/main.dart' as app_main;
 
-final _artistProvider = FutureProvider.family<Artist?, String>((ref, artistId) async {
+final _artistProvider = StreamProvider.family<Artist?, String>((ref, artistId) {
   final repository = ref.watch(app_main.artistRepositoryProvider);
-  return repository.getArtist(artistId);
+  return repository.watchArtist(artistId);
 });
 
 class BookingRequestScreen extends ConsumerStatefulWidget {
@@ -28,7 +31,8 @@ class BookingRequestScreen extends ConsumerStatefulWidget {
   final String artistId;
 
   @override
-  ConsumerState<BookingRequestScreen> createState() => _BookingRequestScreenState();
+  ConsumerState<BookingRequestScreen> createState() =>
+      _BookingRequestScreenState();
 }
 
 class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
@@ -100,8 +104,7 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
 
   Future<void> _pickDate(Artist artist) async {
     final now = DateTime.now();
-    final initialDate = _selectedDate ??
-        now.add(const Duration(days: 1));
+    final initialDate = _selectedDate ?? now.add(const Duration(days: 1));
     final firstDate = now.add(const Duration(days: 1));
     final lastDate = now.add(const Duration(days: 365 * 2));
 
@@ -125,25 +128,39 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestDateHint)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).bookingRequestDateHint),
+        ),
       );
       return;
     }
     if (_selectedEventType == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestEventTypeHint)),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).bookingRequestEventTypeHint,
+          ),
+        ),
       );
       return;
     }
     if (_selectedDistrict == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestDistrictHint)),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).bookingRequestDistrictHint,
+          ),
+        ),
       );
       return;
     }
     if (_locationController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).bookingRequestLocationHint)),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).bookingRequestLocationHint,
+          ),
+        ),
       );
       return;
     }
@@ -153,12 +170,19 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
     });
 
     try {
-      final prefs = ref.read(app_main.sharedPreferencesProvider);
-      final customerId = prefs.getString('userId') ?? '';
-      final customerPhone = prefs.getString('userPhone') ?? '';
+      final authUser = ref.read(authControllerProvider).user;
+      final firebaseUser = FirebaseAuth.instance.currentUser;
+      final customerId = authUser?.uid ?? firebaseUser?.uid ?? '';
+      final customerPhone = authUser?.phone ?? firebaseUser?.phoneNumber ?? '';
 
       if (customerId.isEmpty) {
-        throw const UnknownError();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).signInError)),
+        );
+        setState(() {
+          _isSubmitting = false;
+        });
+        return;
       }
 
       final bookingId = const IdGenerator().generate();
@@ -194,20 +218,21 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
           }
         },
         onError: (error) {
+          print("BOOKING ERROR: $error");
           if (mounted) {
             final message = error is AppError
                 ? error.localizedMessage(AppLocalizations.of(context))
                 : AppLocalizations.of(context).errorUnknown;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message)),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(message)));
             setState(() {
               _isSubmitting = false;
             });
           }
         },
       );
-    } catch (e) {
+    } catch (e, stack) {
+      print("BOOKING EXCEPTION: $e\n$stack");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).errorUnknown)),
@@ -221,8 +246,10 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
 
   void _buildWhatsAppUrl(Booking booking, Artist artist) {
     final l10n = AppLocalizations.of(context);
+    final isOnline = ref.watch(isOnlineProvider);
     final eventTypeLabel = _eventTypeLabel(booking.eventType, l10n);
-    final message = 'Booking request for $eventTypeLabel on ${booking.date} at ${booking.locationText}, ${booking.district}. Please check the Dhulia app for details.';
+    final message =
+        'Booking request for $eventTypeLabel on ${booking.date} at ${booking.locationText}, ${booking.district}. Please check the Dhulia app for details.';
     final encodedMessage = Uri.encodeComponent(message);
     _whatsAppUrl = 'https://wa.me/${artist.whatsapp}?text=$encodedMessage';
   }
@@ -230,7 +257,10 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
   Future<void> _launchWhatsApp(BuildContext context) async {
     if (_whatsAppUrl == null) return;
     try {
-      await launchUrl(Uri.parse(_whatsAppUrl!), mode: LaunchMode.platformDefault);
+      await launchUrl(
+        Uri.parse(_whatsAppUrl!),
+        mode: LaunchMode.platformDefault,
+      );
       if (context.mounted) Navigator.pop(context);
     } catch (_) {
       if (context.mounted) {
@@ -250,22 +280,45 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isOnline = ref.watch(isOnlineProvider);
 
     final artistAsync = ref.watch(_artistProvider(widget.artistId));
 
     return Scaffold(
       backgroundColor: AppColors.bone,
+      appBar: AppBar(
+        backgroundColor: AppColors.bone,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(
+          artistAsync.valueOrNull != null
+              ? '${l10n.bookingRequestTitle} ${artistAsync.valueOrNull!.name}'
+              : l10n.bookingRequestTitle,
+          style: Theme.of(context).textTheme.displayMedium,
+        ),
+      ),
       body: Stack(
         children: [
           artistAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) {
-              final appError = error is AppError ? error : mapFirebaseException(error);
-              return _buildErrorState(l10n, appError.localizedMessage(l10n), ref);
+              final appError = error is AppError
+                  ? error
+                  : mapFirebaseException(error);
+              return _buildErrorState(
+                l10n,
+                appError.localizedMessage(l10n),
+                ref,
+              );
             },
             data: (artist) {
               if (artist == null) {
-                return _buildErrorState(l10n, l10n.errorNotFound, ref, icon: Icons.people_outline);
+                return _buildErrorState(
+                  l10n,
+                  l10n.errorNotFound,
+                  ref,
+                  icon: Icons.people_outline,
+                );
               }
               return _BookingForm(
                 artist: artist,
@@ -282,12 +335,17 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
                 eventTypeLabel: _eventTypeLabel,
                 isDateAvailable: (date) => _isDateAvailable(date, artist),
                 onPickDate: () => _pickDate(artist),
-                onEventTypeChanged: (value) => setState(() => _selectedEventType = value),
-                onDistrictChanged: (value) => setState(() => _selectedDistrict = value),
+                onEventTypeChanged: (value) =>
+                    setState(() => _selectedEventType = value),
+                onDistrictChanged: (value) =>
+                    setState(() => _selectedDistrict = value),
                 onSubmit: () => _submit(artist),
-                onWhatsAppLaunch: _whatsAppUrl != null ? () => _launchWhatsApp(context) : null,
+                onWhatsAppLaunch: _whatsAppUrl != null
+                    ? () => _launchWhatsApp(context)
+                    : null,
                 showToast: _showToast,
                 onDismissToast: _dismissToast,
+                isOnline: isOnline,
               );
             },
           ),
@@ -296,7 +354,12 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
     );
   }
 
-  Widget _buildErrorState(AppLocalizations l10n, String message, WidgetRef ref, {IconData? icon}) {
+  Widget _buildErrorState(
+    AppLocalizations l10n,
+    String message,
+    WidgetRef ref, {
+    IconData? icon,
+  }) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -305,7 +368,11 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
           children: [
             Icon(icon ?? Icons.error_outline, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
             const SizedBox(height: 12),
             PrimaryButton(
               onPressed: () => ref.invalidate(_artistProvider(widget.artistId)),
@@ -340,6 +407,7 @@ class _BookingForm extends StatelessWidget {
     this.onWhatsAppLaunch,
     required this.showToast,
     required this.onDismissToast,
+    required this.isOnline,
   });
 
   final Artist artist;
@@ -362,6 +430,7 @@ class _BookingForm extends StatelessWidget {
   final VoidCallback? onWhatsAppLaunch;
   final bool showToast;
   final VoidCallback onDismissToast;
+  final bool isOnline;
 
   @override
   Widget build(BuildContext context) {
@@ -373,25 +442,16 @@ class _BookingForm extends StatelessWidget {
         Column(
           children: [
             const GamosaBand(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.appBarHorizontal, 12, AppSpacing.appBarHorizontal, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${l10n.bookingRequestTitle} ${artist.name}',
-                      style: theme.textTheme.displayMedium,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
             Expanded(
               child: Form(
                 key: formKey,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.screenSide, 0, AppSpacing.screenSide, 16),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screenSide,
+                    0,
+                    AppSpacing.screenSide,
+                    16,
+                  ),
                   child: Column(
                     children: [
                       _buildDateField(context, l10n, theme),
@@ -412,7 +472,11 @@ class _BookingForm extends StatelessWidget {
                         isFullWidth: true,
                         onPressed: isSubmitting ? null : onSubmit,
                         isLoading: isSubmitting,
-                        child: Text(isSubmitting ? l10n.bookingRequestSubmitting : l10n.bookingRequestSubmit),
+                        child: Text(
+                          isSubmitting
+                              ? l10n.bookingRequestSubmitting
+                              : l10n.bookingRequestSubmit,
+                        ),
                       ),
                     ],
                   ),
@@ -427,7 +491,9 @@ class _BookingForm extends StatelessWidget {
             left: 16,
             right: 16,
             child: ToastMessage(
-              message: l10n.bookingRequestToastMessage,
+              message: isOnline
+                  ? l10n.bookingRequestSuccess
+                  : l10n.bookingRequestToastMessage,
               actionLabel: l10n.bookingRequestWhatsAppButton,
               onAction: onWhatsAppLaunch,
             ),
@@ -436,7 +502,11 @@ class _BookingForm extends StatelessWidget {
     );
   }
 
-  Widget _buildDateField(BuildContext context, AppLocalizations l10n, ThemeData theme) {
+  Widget _buildDateField(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -467,7 +537,9 @@ class _BookingForm extends StatelessWidget {
                         : l10n.bookingRequestDateHint,
                     style: TextStyle(
                       fontSize: AppTextSizes.body,
-                      color: selectedDate != null ? AppColors.ink : AppColors.muted,
+                      color: selectedDate != null
+                          ? AppColors.ink
+                          : AppColors.muted,
                     ),
                   ),
                 ),
@@ -502,10 +574,8 @@ class _BookingForm extends StatelessWidget {
       children: [
         Text(
           l10n.bookingRequestEventTypeLabel,
-          style: Theme.of(context).textTheme.labelMedium!.copyWith(
-            fontSize: AppTextSizes.chip,
-            color: AppColors.muted,
-          ),
+          style: Theme.of(context).textTheme.labelMedium!
+              .copyWith(fontSize: AppTextSizes.chip, color: AppColors.muted),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -530,10 +600,8 @@ class _BookingForm extends StatelessWidget {
       children: [
         Text(
           l10n.bookingRequestDistrictLabel,
-          style: Theme.of(context).textTheme.labelMedium!.copyWith(
-            fontSize: AppTextSizes.chip,
-            color: AppColors.muted,
-          ),
+          style: Theme.of(context).textTheme.labelMedium!
+              .copyWith(fontSize: AppTextSizes.chip, color: AppColors.muted),
         ),
         const SizedBox(height: 4),
         DropdownButtonFormField<String>(
@@ -541,7 +609,10 @@ class _BookingForm extends StatelessWidget {
           decoration: InputDecoration(
             filled: true,
             fillColor: AppColors.paper,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
             border: OutlineInputBorder(
               borderRadius: AppRadii.formField,
               borderSide: BorderSide.none,
@@ -559,7 +630,8 @@ class _BookingForm extends StatelessWidget {
             return DropdownMenuItem(value: district, child: Text(district));
           }).toList(),
           onChanged: onDistrictChanged,
-          validator: (value) => value == null ? l10n.bookingRequestDistrictHint : null,
+          validator: (value) =>
+              value == null ? l10n.bookingRequestDistrictHint : null,
         ),
       ],
     );
@@ -571,10 +643,8 @@ class _BookingForm extends StatelessWidget {
       children: [
         Text(
           l10n.bookingRequestLocationLabel,
-          style: Theme.of(context).textTheme.labelMedium!.copyWith(
-            fontSize: AppTextSizes.chip,
-            color: AppColors.muted,
-          ),
+          style: Theme.of(context).textTheme.labelMedium!
+              .copyWith(fontSize: AppTextSizes.chip, color: AppColors.muted),
         ),
         const SizedBox(height: 4),
         TextFormField(
@@ -583,7 +653,10 @@ class _BookingForm extends StatelessWidget {
             hintText: l10n.bookingRequestLocationHint,
             filled: true,
             fillColor: AppColors.paper,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
             border: OutlineInputBorder(
               borderRadius: AppRadii.formField,
               borderSide: BorderSide.none,
@@ -597,8 +670,9 @@ class _BookingForm extends StatelessWidget {
               borderSide: AppBorders.river,
             ),
           ),
-          validator: (value) =>
-              value?.trim().isEmpty ?? true ? l10n.bookingRequestLocationHint : null,
+          validator: (value) => value?.trim().isEmpty ?? true
+              ? l10n.bookingRequestLocationHint
+              : null,
         ),
       ],
     );
@@ -610,10 +684,8 @@ class _BookingForm extends StatelessWidget {
       children: [
         Text(
           l10n.bookingRequestAudienceLabel,
-          style: Theme.of(context).textTheme.labelMedium!.copyWith(
-            fontSize: AppTextSizes.chip,
-            color: AppColors.muted,
-          ),
+          style: Theme.of(context).textTheme.labelMedium!
+              .copyWith(fontSize: AppTextSizes.chip, color: AppColors.muted),
         ),
         const SizedBox(height: 4),
         TextFormField(
@@ -623,7 +695,10 @@ class _BookingForm extends StatelessWidget {
             hintText: l10n.bookingRequestAudienceHint,
             filled: true,
             fillColor: AppColors.paper,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
             border: OutlineInputBorder(
               borderRadius: AppRadii.formField,
               borderSide: BorderSide.none,
@@ -638,7 +713,8 @@ class _BookingForm extends StatelessWidget {
             ),
           ),
           validator: (value) {
-            if (value?.trim().isEmpty ?? true) return l10n.bookingRequestAudienceHint;
+            if (value?.trim().isEmpty ?? true)
+              return l10n.bookingRequestAudienceHint;
             if (int.tryParse(value!) == null) return 'Enter a valid number';
             return null;
           },
@@ -653,10 +729,8 @@ class _BookingForm extends StatelessWidget {
       children: [
         Text(
           l10n.bookingRequestNoteLabel,
-          style: Theme.of(context).textTheme.labelMedium!.copyWith(
-            fontSize: AppTextSizes.chip,
-            color: AppColors.muted,
-          ),
+          style: Theme.of(context).textTheme.labelMedium!
+              .copyWith(fontSize: AppTextSizes.chip, color: AppColors.muted),
         ),
         const SizedBox(height: 4),
         TextFormField(
@@ -666,7 +740,10 @@ class _BookingForm extends StatelessWidget {
             hintText: l10n.bookingRequestNoteHint,
             filled: true,
             fillColor: AppColors.paper,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
             border: OutlineInputBorder(
               borderRadius: AppRadii.formField,
               borderSide: BorderSide.none,
@@ -689,10 +766,8 @@ class _BookingForm extends StatelessWidget {
     return InfoBox(
       child: Text(
         l10n.bookingRequestPhoneLabel,
-        style: Theme.of(context).textTheme.bodySmall!.copyWith(
-          fontSize: 12,
-          color: AppColors.ink,
-        ),
+        style: Theme.of(context).textTheme.bodySmall!
+            .copyWith(fontSize: 12, color: AppColors.ink),
       ),
     );
   }
