@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/widgets/bottom_navigation.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/artists/data/photo_compressor.dart';
@@ -22,21 +23,21 @@ import 'package:dhulia/main.dart' as main;
 import 'package:uuid/uuid.dart';
 
 /// Provider for the current artist's profile (watches the document)
-final artistProfileProvider = StreamProvider.family<Artist?, String>((ref, artistId) {
+final artistProfileProvider = StreamProvider.family<Artist?, String>((
+  ref,
+  artistId,
+) {
   final repository = ref.watch(main.artistRepositoryProvider);
-  return repository.watchArtist(artistId).timeout(
-        const Duration(seconds: 2),
-        onTimeout: (sink) => sink.add(null),
-      );
+  return repository.watchArtist(artistId);
 });
 
 /// Provider for the artist's photos
-final artistPhotosProvider = StreamProvider.family<List<Photo>, String>((ref, artistId) {
+final artistPhotosProvider = StreamProvider.family<List<Photo>, String>((
+  ref,
+  artistId,
+) {
   final repository = ref.watch(main.photoRepositoryProvider);
-  return repository.watchPhotos(artistId).timeout(
-        const Duration(seconds: 2),
-        onTimeout: (sink) => sink.add([]),
-      );
+  return repository.watchPhotos(artistId);
 });
 
 /// State for the artist profile editor
@@ -133,7 +134,8 @@ class ArtistProfileEditorState {
 }
 
 /// Notifier for the artist profile editor
-class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState> {
+class ArtistProfileEditorNotifier
+    extends StateNotifier<ArtistProfileEditorState> {
   ArtistProfileEditorNotifier({
     required this.artistId,
     required this.artistRepository,
@@ -146,7 +148,10 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
   final ArtistRepository artistRepository;
   final PhotoRepository photoRepository;
 
-  static ArtistProfileEditorState _initialState(Artist artist, List<Photo> photos) {
+  static ArtistProfileEditorState _initialState(
+    Artist artist,
+    List<Photo> photos,
+  ) {
     final photoItems = photos.asMap().entries.map((entry) {
       final index = entry.key;
       final photo = entry.value;
@@ -238,10 +243,7 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
       priceFrom: state.priceFrom,
       photoCount: state.photos.length,
     );
-    state = state.copyWith(
-      districts: districts,
-      missingFields: missingFields,
-    );
+    state = state.copyWith(districts: districts, missingFields: missingFields);
     _clearError('districts');
   }
 
@@ -254,10 +256,7 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
       priceFrom: priceFrom,
       photoCount: state.photos.length,
     );
-    state = state.copyWith(
-      priceFrom: priceFrom,
-      missingFields: missingFields,
-    );
+    state = state.copyWith(priceFrom: priceFrom, missingFields: missingFields);
     _clearError('priceFrom');
   }
 
@@ -432,31 +431,20 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
         'photosCount': state.photos.length,
       };
 
-      await artistRepository.updateArtist(
-        artistId: artistId,
-        data: data,
-      );
+      await artistRepository.updateArtist(artistId: artistId, data: data);
 
-      state = state.copyWith(
-        isSaving: false,
-        syncState: SyncState.synced,
-      );
+      state = state.copyWith(isSaving: false, syncState: SyncState.synced);
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.profileSaveSuccess)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.profileSaveSuccess)));
       }
     } catch (e, stack) {
       debugPrint('SAVE PROFILE ERROR: $e\n$stack');
-      state = state.copyWith(
-        isSaving: false,
-        syncState: SyncState.failed,
-      );
+      state = state.copyWith(isSaving: false, syncState: SyncState.failed);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Profile error: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Profile error: $e')));
       }
     }
   }
@@ -464,53 +452,59 @@ class ArtistProfileEditorNotifier extends StateNotifier<ArtistProfileEditorState
 
 /// Provider for the artist profile editor notifier
 final artistProfileEditorProvider =
-    StateNotifierProvider.family<ArtistProfileEditorNotifier, ArtistProfileEditorState, String>(
-        (ref, artistId) {
-  final artistRepository = ref.watch(main.artistRepositoryProvider);
-  final photoRepository = ref.watch(main.photoRepositoryProvider);
+    StateNotifierProvider.family<
+      ArtistProfileEditorNotifier,
+      ArtistProfileEditorState,
+      String
+    >((ref, artistId) {
+      final artistRepository = ref.watch(main.artistRepositoryProvider);
+      final photoRepository = ref.watch(main.photoRepositoryProvider);
 
-  return ArtistProfileEditorNotifier(
-    artistId: artistId,
-    artistRepository: artistRepository,
-    photoRepository: photoRepository,
-    initialArtist: const Artist(
-      id: '',
-      name: '',
-      nameLower: '',
-      categories: [],
-      groupSize: '',
-      districts: [],
-      priceFrom: 0,
-      priceNote: '',
-      languages: [],
-      bio: '',
-      videoLinks: [],
-      phone: '',
-      whatsapp: '',
-      unavailableDates: [],
-      verified: false,
-      ratingSum: 0,
-      ratingCount: 0,
-      hidden: false,
-    ),
-    initialPhotos: [],
-  );
-});
+      return ArtistProfileEditorNotifier(
+        artistId: artistId,
+        artistRepository: artistRepository,
+        photoRepository: photoRepository,
+        initialArtist: const Artist(
+          id: '',
+          name: '',
+          nameLower: '',
+          categories: [],
+          groupSize: '',
+          districts: [],
+          priceFrom: 0,
+          priceNote: '',
+          languages: [],
+          bio: '',
+          videoLinks: [],
+          phone: '',
+          whatsapp: '',
+          unavailableDates: [],
+          verified: false,
+          ratingSum: 0,
+          ratingCount: 0,
+          hidden: false,
+        ),
+        initialPhotos: [],
+      );
+    });
 
 /// Provider to track if the editor has been initialized
-final artistProfileEditorInitializedProvider = StateProvider.family<bool, String>((ref, artistId) {
-  return false;
-});
+final artistProfileEditorInitializedProvider =
+    StateProvider.family<bool, String>((ref, artistId) {
+      return false;
+    });
 
 /// Screen for editing artist profile
 class ArtistProfileEditorScreen extends ConsumerStatefulWidget {
   const ArtistProfileEditorScreen({super.key});
 
   @override
-  ConsumerState<ArtistProfileEditorScreen> createState() => _ArtistProfileEditorScreenState();
+  ConsumerState<ArtistProfileEditorScreen> createState() =>
+      _ArtistProfileEditorScreenState();
 }
 
-class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorScreen> {
+class _ArtistProfileEditorScreenState
+    extends ConsumerState<ArtistProfileEditorScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _priceFromController;
   late final TextEditingController _priceNoteController;
@@ -627,7 +621,11 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     );
   }
 
-  Widget _buildError(BuildContext context, AppLocalizations l10n, String error) {
+  Widget _buildError(
+    BuildContext context,
+    AppLocalizations l10n,
+    String error,
+  ) {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.editProfileTitle)),
       body: Center(
@@ -674,9 +672,7 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: SyncChip(state: editorState.syncState),
-            ),
+            child: Center(child: SyncChip(state: editorState.syncState)),
           ),
         ],
       ),
@@ -710,7 +706,7 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     if (_priceNoteController.text != artist.priceNote) {
       _priceNoteController.text = artist.priceNote;
     }
-    final langs = artist.languages.join(', ');
+    final langs = artist.languages.map((l) => formatLanguage(l)).join(', ');
     if (_languagesController.text != langs) {
       _languagesController.text = langs;
     }
@@ -734,7 +730,9 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
       }
     }
 
-    ref.read(artistProfileEditorProvider(artistId).notifier).initialize(artist, photos);
+    ref
+        .read(artistProfileEditorProvider(artistId).notifier)
+        .initialize(artist, photos);
   }
 
   Widget _buildForm(
@@ -805,7 +803,8 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
                   hint: l10n.profilePriceFromHint,
                   keyboardType: TextInputType.number,
                   errorText: editorState.validationErrors['priceFrom'],
-                  onChanged: (value) => notifier.updatePriceFrom(int.tryParse(value) ?? 0),
+                  onChanged: (value) =>
+                      notifier.updatePriceFrom(int.tryParse(value) ?? 0),
                 ),
               ),
               const SizedBox(width: 16),
@@ -828,7 +827,12 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
             hint: l10n.profileLanguagesHint,
             errorText: null,
             onChanged: (value) => notifier.updateLanguages(
-              value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()),
+              value
+                  .split(',')
+                  .map((e) => e.trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList(),
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -848,22 +852,22 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
             hint: l10n.profileVideoLinkHint,
             errorText: editorState.validationErrors['videoLinks'],
             l10n: l10n,
-                onAdd: () {
-                  setState(() {
-                    _videoLinkControllers.add(TextEditingController());
-                  });
-                  _updateVideoLinksFromControllers(artistId);
-                },
-                onRemove: (index) {
-                  if (_videoLinkControllers.length > 1) {
-                    setState(() {
-                      _videoLinkControllers[index].dispose();
-                      _videoLinkControllers.removeAt(index);
-                    });
-                    _updateVideoLinksFromControllers(artistId);
-                  }
-                },
-                onChanged: () => _updateVideoLinksFromControllers(artistId),
+            onAdd: () {
+              setState(() {
+                _videoLinkControllers.add(TextEditingController());
+              });
+              _updateVideoLinksFromControllers(artistId);
+            },
+            onRemove: (index) {
+              if (_videoLinkControllers.length > 1) {
+                setState(() {
+                  _videoLinkControllers[index].dispose();
+                  _videoLinkControllers.removeAt(index);
+                });
+                _updateVideoLinksFromControllers(artistId);
+              }
+            },
+            onChanged: () => _updateVideoLinksFromControllers(artistId),
           ),
           const SizedBox(height: 16),
 
@@ -901,7 +905,9 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: editorState.isSaving ? null : () => notifier.saveProfile(context),
+              onPressed: editorState.isSaving
+                  ? null
+                  : () => notifier.saveProfile(context),
               child: editorState.isSaving
                   ? const SizedBox(
                       width: 20,
@@ -923,9 +929,8 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     final editorState = ref.read(artistProfileEditorProvider(artistId));
 
     if (editorState.photos.length >= 4) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.photoMaxLimit)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.photoMaxLimit)));
       return;
     }
 
@@ -940,7 +945,10 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
       final existingArtist = await artistRepo.getArtist(artistId);
       if (existingArtist == null) {
         final defaultArtist = _defaultArtist(artistId);
-        await artistRepo.createArtist(artistId: artistId, artist: defaultArtist);
+        await artistRepo.createArtist(
+          artistId: artistId,
+          artist: defaultArtist,
+        );
       }
 
       final order = editorState.photos.length;
@@ -961,9 +969,8 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
     } catch (e, stack) {
       debugPrint('ADD PHOTO ERROR: $e\n$stack');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Photo error: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Photo error: $e')));
       }
     }
   }
@@ -1028,9 +1035,8 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
                 const SizedBox(width: 8),
                 Text(
                   l10n.profileCompletenessTitle,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -1107,7 +1113,10 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               errorText,
-              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
             ),
           ),
       ],
@@ -1147,28 +1156,80 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
 
   String _getLocalizedString(AppLocalizations l10n, String key) {
     switch (key) {
-      case 'categoryBihuDancer': return l10n.categoryBihuDancer;
-      case 'categoryDhulia': return l10n.categoryDhulia;
-      case 'categoryDhol': return l10n.categoryDhol;
-      case 'categoryPepaPlayer': return l10n.categoryPepaPlayer;
-      case 'categoryGogona': return l10n.categoryGogona;
-      case 'categoryToka': return l10n.categoryToka;
-      case 'categoryBihuTroupe': return l10n.categoryBihuTroupe;
-      case 'categoryBand': return l10n.categoryBand;
-      case 'categoryOther': return l10n.categoryOther;
-      case 'groupSizeSolo': return l10n.groupSizeSolo;
-      case 'groupSize2to5': return l10n.groupSize2to5;
-      case 'groupSize6to15': return l10n.groupSize6to15;
-      case 'groupSize15Plus': return l10n.groupSize15Plus;
-      case 'stateAssam': return l10n.stateAssam;
-      case 'stateArunachalPradesh': return l10n.stateArunachalPradesh;
-      case 'stateManipur': return l10n.stateManipur;
-      case 'stateMeghalaya': return l10n.stateMeghalaya;
-      case 'stateMizoram': return l10n.stateMizoram;
-      case 'stateNagaland': return l10n.stateNagaland;
-      case 'stateSikkim': return l10n.stateSikkim;
-      case 'stateTripura': return l10n.stateTripura;
-      default: return key;
+      case 'categoryBihuDancer':
+      case 'categoriesBihuDancer':
+        return l10n.categoryBihuDancer;
+      case 'categoryDhulia':
+      case 'categoriesDhulia':
+        return l10n.categoryDhulia;
+      case 'categoryDhol':
+      case 'categoriesDhol':
+        return l10n.categoryDhol;
+      case 'categoryPepaPlayer':
+      case 'categoriesPepaPlayer':
+        return l10n.categoryPepaPlayer;
+      case 'categoryGogona':
+      case 'categoriesGogona':
+        return l10n.categoryGogona;
+      case 'categoryToka':
+      case 'categoriesToka':
+        return l10n.categoryToka;
+      case 'categoryBihuTroupe':
+      case 'categoriesBihuTroupe':
+        return l10n.categoryBihuTroupe;
+      case 'categoryBand':
+      case 'categoriesBand':
+        return l10n.categoryBand;
+      case 'categoryOther':
+      case 'categoriesOther':
+        return l10n.categoryOther;
+      case 'groupSizeSolo':
+        return l10n.groupSizeSolo;
+      case 'groupSize2to5':
+        return l10n.groupSize2to5;
+      case 'groupSize6to15':
+        return l10n.groupSize6to15;
+      case 'groupSize15Plus':
+        return l10n.groupSize15Plus;
+      case 'stateAssam':
+      case 'assam':
+        return l10n.stateAssam;
+      case 'stateArunachalPradesh':
+      case 'arunachal_pradesh':
+        return l10n.stateArunachalPradesh;
+      case 'stateManipur':
+      case 'manipur':
+        return l10n.stateManipur;
+      case 'stateMeghalaya':
+      case 'meghalaya':
+        return l10n.stateMeghalaya;
+      case 'stateMizoram':
+      case 'mizoram':
+        return l10n.stateMizoram;
+      case 'stateNagaland':
+      case 'nagaland':
+        return l10n.stateNagaland;
+      case 'stateSikkim':
+      case 'sikkim':
+        return l10n.stateSikkim;
+      case 'stateTripura':
+      case 'tripura':
+        return l10n.stateTripura;
+      default:
+        if (key.toLowerCase().startsWith('state')) {
+          final cleanKey = key.substring(5).replaceAll('_', '').toLowerCase();
+          switch (cleanKey) {
+            case 'assam': return l10n.stateAssam;
+            case 'arunachalpradesh': return l10n.stateArunachalPradesh;
+            case 'manipur': return l10n.stateManipur;
+            case 'meghalaya': return l10n.stateMeghalaya;
+            case 'mizoram': return l10n.stateMizoram;
+            case 'nagaland': return l10n.stateNagaland;
+            case 'sikkim': return l10n.stateSikkim;
+            case 'tripura': return l10n.stateTripura;
+          }
+        }
+        return formatEnumKey(key);
     }
   }
 
@@ -1201,14 +1262,17 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
                 subtitle: Text('${districts.length} districts'),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: districts.map((district) {
                         final isSelected = selected.contains(district);
                         return FilterChip(
-                          label: Text(district),
+                          label: Text(formatDistrict(district)),
                           selected: isSelected,
                           onSelected: (isSelectedNow) {
                             final newSelected = List<String>.from(selected);
@@ -1233,7 +1297,10 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               errorText,
-              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
             ),
           ),
       ],
@@ -1306,7 +1373,9 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
                     controller: controller,
                     decoration: InputDecoration(
                       hintText: hint,
-                      errorText: index == controllers.length - 1 ? errorText : null,
+                      errorText: index == controllers.length - 1
+                          ? errorText
+                          : null,
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.link),
                     ),
@@ -1328,7 +1397,10 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               errorText,
-              style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
             ),
           ),
       ],
@@ -1360,14 +1432,17 @@ class _ArtistProfileEditorScreenState extends ConsumerState<ArtistProfileEditorS
         const SizedBox(height: 4),
         Row(
           children: [
-            Icon(Icons.warning_amber_rounded, size: 14, color: Theme.of(context).colorScheme.secondary),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 14,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
                 warning,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.secondary),
               ),
             ),
           ],

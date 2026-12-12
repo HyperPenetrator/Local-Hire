@@ -125,28 +125,3 @@ class ArtistCard extends StatelessWidget {
     }
   }
 }
-
-String categoryLabel(String? key, AppLocalizations l10n) {
-  switch (key) {
-    case 'categoryBihuDancer':
-      return l10n.categoryBihuDancer;
-    case 'categoryDhulia':
-      return l10n.categoryDhulia;
-    case 'categoryDhol':
-      return l10n.categoryDhol;
-    case 'categoryPepaPlayer':
-      return l10n.categoryPepaPlayer;
-    case 'categoryGogona':
-      return l10n.categoryGogona;
-    case 'categoryToka':
-      return l10n.categoryToka;
-    case 'categoryBihuTroupe':
-      return l10n.categoryBihuTroupe;
-    case 'categoryBand':
-      return l10n.categoryBand;
-    case 'categoryOther':
-      return l10n.categoryOther;
-    default:
-      return key ?? '';
-  }
-}

@@ -86,13 +86,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           try {
             currentUid = FirebaseAuth.instance.currentUser?.uid;
           } catch (_) {}
-          final artistId = state.pathParameters['id'] ?? currentUid ?? user?.uid ?? 'current_user_id';
+          final artistId =
+              state.pathParameters['id'] ??
+              currentUid ??
+              user?.uid ??
+              'current_user_id';
           return ArtistAvailabilityCalendar(artistId: artistId);
         },
       ),
       GoRoute(
         path: AppRoutes.artistDetail,
-        builder: (context, state) => ArtistDetailScreen(artistId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            ArtistDetailScreen(artistId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.bookingRequest,
@@ -118,26 +123,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (auth.isLoading) {
         return null;
       }
-      if (location == AppRoutes.splash) {
-        if (localeState.hasChosenLanguage) {
-          return AppRoutes.home;
+
+      // 1. Language check
+      if (!localeState.hasChosenLanguage) {
+        if (location != AppRoutes.language) {
+          return AppRoutes.language;
         }
-        return AppRoutes.language;
+        return null;
       }
-      if (!localeState.hasChosenLanguage && location == AppRoutes.home) {
-        return AppRoutes.language;
-      }
-      if (localeState.hasChosenLanguage && location == AppRoutes.language) {
-        return AppRoutes.home;
-      }
+
+      // 2. Authentication check (Sign in before any artist or customer view)
       if (!auth.isSignedIn) {
         if (location != AppRoutes.signIn) {
           return AppRoutes.signIn;
         }
         return null;
       }
+
+      // 3. Role check
       if (!auth.hasRole) {
-        if (location != AppRoutes.roleSelection && location != AppRoutes.phoneEntry) {
+        if (location != AppRoutes.roleSelection &&
+            location != AppRoutes.phoneEntry) {
           return AppRoutes.roleSelection;
         }
         return null;
@@ -166,8 +172,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.artistRequests;
       }
 
-      // Signed in with a role: onboarding goes to Home or Requests.
+      // If signed in with role and sitting on onboarding/auth/language screens, route to appropriate home
       final onboarding = <String>{
+        AppRoutes.splash,
+        AppRoutes.language,
         AppRoutes.signIn,
         AppRoutes.roleSelection,
         AppRoutes.phoneEntry,

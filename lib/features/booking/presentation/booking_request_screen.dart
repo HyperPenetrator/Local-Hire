@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:dhulia/core/connectivity/connectivity_service.dart';
 import 'package:dhulia/core/errors/app_error.dart';
+import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/core/utils/write_optimistic.dart';
 import 'package:dhulia/core/widgets.dart';
@@ -627,7 +628,10 @@ class _BookingForm extends StatelessWidget {
             ),
           ),
           items: artist.districts.map((district) {
-            return DropdownMenuItem(value: district, child: Text(district));
+            return DropdownMenuItem(
+              value: district,
+              child: Text(formatDistrict(district)),
+            );
           }).toList(),
           onChanged: onDistrictChanged,
           validator: (value) =>

@@ -158,7 +158,7 @@ void main() {
       // Tap district dropdown
       await tester.tap(find.byType(DropdownButtonFormField<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('kamrup'));
+      await tester.tap(find.text('Kamrup'));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Guwahati');
@@ -325,9 +325,9 @@ void main() {
       expect(find.textContaining('Date'), findsOneWidget);
       expect(find.text('2026-12-25'), findsOneWidget);
       expect(find.textContaining('Event'), findsOneWidget);
-      expect(find.text('wedding'), findsOneWidget);
+      expect(find.text('Wedding'), findsOneWidget);
       expect(find.textContaining('Place'), findsOneWidget);
-      expect(find.text('Guwahati, kamrup'), findsOneWidget);
+      expect(find.text('Guwahati, Kamrup'), findsOneWidget);
       expect(find.textContaining('Audience'), findsOneWidget);
       expect(find.text('100'), findsOneWidget);
       expect(find.textContaining('Note'), findsOneWidget);

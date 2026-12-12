@@ -65,8 +65,26 @@ class AuthController extends Notifier<AuthState> {
       return;
     }
     try {
-      final existing = await _userRepo.getUser(firebaseUser.uid);
+      AppUser? existing;
+      try {
+        existing = await _userRepo.getUser(firebaseUser.uid);
+      } catch (_) {
+        try {
+          final snapshot = await FirebaseFirestore.instance
+              .collection('users')
+              .doc(firebaseUser.uid)
+              .get(const GetOptions(source: Source.cache));
+          if (snapshot.exists) {
+            existing = AppUser.fromMap(snapshot.id, snapshot.data()!);
+          }
+        } catch (_) {}
+      }
+
       if (existing == null) {
+        if (state.user != null && state.user!.uid == firebaseUser.uid && state.user!.hasRole) {
+          state = AuthState(user: state.user, isLoading: false);
+          return;
+        }
         final language = ref.read(localeControllerProvider).locale?.languageCode ?? 'en';
         final created = AppUser(
           uid: firebaseUser.uid,
@@ -88,12 +106,16 @@ class AuthController extends Notifier<AuthState> {
         state = AuthState(user: existing, isLoading: false);
       }
     } catch (e) {
+      if (state.user != null && state.user!.uid == firebaseUser.uid) {
+        state = AuthState(user: state.user, isLoading: false);
+        return;
+      }
       final language = ref.read(localeControllerProvider).locale?.languageCode ?? 'en';
       final fallback = AppUser(
         uid: firebaseUser.uid,
         name: firebaseUser.displayName ?? '',
         phone: '',
-        role: null,
+        role: UserRole.customer,
         language: language,
         createdAt: DateTime.now(),
         fcmToken: null,

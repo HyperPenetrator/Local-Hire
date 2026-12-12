@@ -51,8 +51,13 @@ class ConnectivityService {
   }
 
   Future<bool> checkOnce() async {
-    final results = await connectivity.checkConnectivity();
-    return _reachabilityCheck(results);
+    try {
+      final results = await connectivity.checkConnectivity();
+      if (results == null) return true;
+      return _reachabilityCheck(results);
+    } catch (_) {
+      return true;
+    }
   }
 
   void startPeriodicCheck(Function() onChange) {

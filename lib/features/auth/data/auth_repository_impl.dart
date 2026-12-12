@@ -19,6 +19,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithGoogle() async {
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {}
     final googleUser = await _googleSignIn.signIn();
     if (googleUser == null) {
       // User cancelled the sign-in flow.
