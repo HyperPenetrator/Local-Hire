@@ -217,5 +217,9 @@
   "settingsTitle": "सेटिंग्स",
   "settingsLanguage": "भाषा",
   "settingsSignOut": "साइन आउट करें",
-  "settingsSignOutConfirm": "क्या आप साइन आउट करना चाहते हैं?"
+  "settingsSignOutConfirm": "क्या आप साइन आउट करना चाहते हैं?",
+  "writeReview": "समीक्षा लिखें",
+  "reviewRatingLabel": "रेटिंग",
+  "reviewTextHint": "कलाकार के साथ अपना अनुभव साझा करें...",
+  "reviewSubmitted": "समीक्षा सफलतापूर्वक सबमिट की गई!"
 }

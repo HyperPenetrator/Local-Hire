@@ -692,4 +692,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSignOutConfirm => 'Are you sure you want to sign out?';
+
+  @override
+  String get writeReview => 'Write Review';
+
+  @override
+  String get reviewRatingLabel => 'Rating';
+
+  @override
+  String get reviewTextHint => 'Share your experience with the artist...';
+
+  @override
+  String get reviewSubmitted => 'Review submitted successfully!';
 }

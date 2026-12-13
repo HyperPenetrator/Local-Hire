@@ -22,8 +22,6 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final card = Container(
       padding: padding ?? const EdgeInsets.all(AppSpacing.cardInnerMax),
       decoration: BoxDecoration(

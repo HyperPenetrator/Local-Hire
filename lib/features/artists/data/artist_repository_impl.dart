@@ -11,11 +11,9 @@ class FirestoreArtistRepository implements ArtistRepository {
   FirestoreArtistRepository({
     required FirebaseFirestore firestore,
     IdGenerator? idGenerator,
-  }) : _firestore = firestore,
-       _idGenerator = idGenerator ?? const IdGenerator();
+  }) : _firestore = firestore;
 
   final FirebaseFirestore _firestore;
-  final IdGenerator _idGenerator;
 
   DocumentReference<Map<String, dynamic>> _artistRef(String artistId) {
     return _firestore.collection('artists').doc(artistId);

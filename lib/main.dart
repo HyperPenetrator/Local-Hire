@@ -29,6 +29,8 @@ import 'package:dhulia/features/artists/domain/artist_repository.dart';
 import 'package:dhulia/features/artists/domain/photo_repository.dart';
 import 'package:dhulia/features/booking/data/booking_repository_impl.dart';
 import 'package:dhulia/features/booking/domain/booking_repository.dart';
+import 'package:dhulia/features/reviews/data/review_repository_impl.dart';
+import 'package:dhulia/features/reviews/domain/review_repository.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
@@ -45,6 +47,10 @@ final photoRepositoryProvider = Provider<PhotoRepository>((ref) {
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
   return FirestoreBookingRepository(firestore: FirebaseFirestore.instance);
+});
+
+final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
+  return FirestoreReviewRepository(firestore: FirebaseFirestore.instance);
 });
 
 Future<void> main() async {

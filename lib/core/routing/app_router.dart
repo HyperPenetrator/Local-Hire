@@ -197,5 +197,5 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     router?.refresh();
   });
 
-  return router!;
+  return router;
 });

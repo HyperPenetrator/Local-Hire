@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'package:dhulia/features/auth/domain/user_model.dart';
 
 /// Abstract repository for the `users/{uid}` document.

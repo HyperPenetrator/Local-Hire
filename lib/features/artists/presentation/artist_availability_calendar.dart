@@ -50,8 +50,6 @@ class ArtistAvailabilityCalendar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final artistAsync = ref.watch(artistProfileProvider(artistId));
-    final artist = artistAsync.valueOrNull ?? _defaultArtist(artistId, ref);
 
     return Scaffold(
       appBar: AppBar(

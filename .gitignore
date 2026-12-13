@@ -57,3 +57,5 @@ android/app/local.properties
 android/app/build/
 linux/
 .kilo/
+worker/.dev.vars
+.vscode/

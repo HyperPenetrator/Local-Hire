@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
-import 'package:dhulia/core/routing/locale_controller.dart';
 import 'package:dhulia/features/artists/domain/artist_filter.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';

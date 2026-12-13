@@ -1,5 +1,6 @@
 import 'package:dhulia/features/auth/data/fake_auth_repository.dart';
 import 'package:dhulia/features/auth/data/fake_user_repository.dart';
+import 'package:dhulia/features/artists/data/fake_artist_repository.dart';
 import 'package:dhulia/features/auth/domain/user_model.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/auth/presentation/phone_entry_screen.dart';
@@ -39,6 +40,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           authRepositoryProvider.overrideWithValue(fakeAuth),
           userRepositoryProvider.overrideWithValue(fakeUser),
+          artistRepositoryProvider.overrideWithValue(FakeArtistRepository()),
         ],
         child: MaterialApp.router(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

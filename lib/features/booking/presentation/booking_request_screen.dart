@@ -14,7 +14,6 @@ import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/core/utils/write_optimistic.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
-import 'package:dhulia/features/artists/domain/artist_repository.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -75,7 +74,6 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
   }
 
   Future<void> _loadUserProfile() async {
-    final prefs = ref.read(app_main.sharedPreferencesProvider);
     _audienceController.text = '50';
   }
 
@@ -247,7 +245,6 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
 
   void _buildWhatsAppUrl(Booking booking, Artist artist) {
     final l10n = AppLocalizations.of(context);
-    final isOnline = ref.watch(isOnlineProvider);
     final eventTypeLabel = _eventTypeLabel(booking.eventType, l10n);
     final message =
         'Booking request for $eventTypeLabel on ${booking.date} at ${booking.locationText}, ${booking.district}. Please check the Dhulia app for details.';

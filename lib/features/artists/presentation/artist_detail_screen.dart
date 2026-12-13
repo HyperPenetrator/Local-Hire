@@ -11,7 +11,6 @@ import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/photo_model.dart';
-import 'package:dhulia/features/artists/presentation/artist_card.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
@@ -592,7 +591,6 @@ class PriceBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Container(

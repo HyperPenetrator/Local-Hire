@@ -10,7 +10,6 @@ import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_filter.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
-import 'package:dhulia/features/artists/presentation/artist_card.dart';
 import 'package:dhulia/features/artists/presentation/home_artists_provider.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
@@ -220,7 +219,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           if (_selectedPriceMax != null) {
             filters.add(
               FilterButton(
-                label: 'Up to ₹${_selectedPriceMax}',
+                label: 'Up to ₹$_selectedPriceMax',
                 onTap: () {
                   setState(() => _selectedPriceMax = null);
                   ref.read(discoveryFiltersProvider.notifier).setPriceMax(null);

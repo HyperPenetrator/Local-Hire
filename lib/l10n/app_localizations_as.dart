@@ -699,4 +699,16 @@ class AppLocalizationsAs extends AppLocalizations {
   @override
   String get settingsSignOutConfirm =>
       'আপুনি সঁচাকৈয়ে চাইন আউট কৰিব বিচাৰে নেকি?';
+
+  @override
+  String get writeReview => 'পৰ্যালোচনা লিখক';
+
+  @override
+  String get reviewRatingLabel => 'মূল্যায়ন';
+
+  @override
+  String get reviewTextHint => 'শিল্পীজনৰ সৈতে আপোনাৰ অভিজ্ঞতা শ্বেয়াৰ কৰক...';
+
+  @override
+  String get reviewSubmitted => 'পৰ্যালোচনা সফলভাৱে দাখিল কৰা হ\'ল!';
 }

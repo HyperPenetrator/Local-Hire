@@ -67,9 +67,14 @@ class FirestoreBookingRepository implements BookingRepository {
 
     query = query.limit(_kPageSize);
 
-    final snapshot = await query.get(
-      options ?? const GetOptions(source: Source.server),
-    );
+    QuerySnapshot<Map<String, dynamic>> snapshot;
+    try {
+      snapshot = await query.get(
+        options ?? const GetOptions(source: Source.server),
+      );
+    } catch (_) {
+      snapshot = await query.get(const GetOptions(source: Source.cache));
+    }
     final bookings = snapshot.docs
         .map((doc) => Booking.fromMap(doc.id, doc.data()))
         .toList();
@@ -104,9 +109,14 @@ class FirestoreBookingRepository implements BookingRepository {
 
     query = query.limit(_kPageSize);
 
-    final snapshot = await query.get(
-      options ?? const GetOptions(source: Source.server),
-    );
+    QuerySnapshot<Map<String, dynamic>> snapshot;
+    try {
+      snapshot = await query.get(
+        options ?? const GetOptions(source: Source.server),
+      );
+    } catch (_) {
+      snapshot = await query.get(const GetOptions(source: Source.cache));
+    }
     final bookings = snapshot.docs
         .map((doc) => Booking.fromMap(doc.id, doc.data()))
         .toList();

@@ -1,3 +1,5 @@
+library;
+
 /// Validation utilities for artist profile fields
 
 /// Validates a video link URL

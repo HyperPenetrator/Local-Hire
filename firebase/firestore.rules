@@ -9,32 +9,40 @@ service cloud.firestore {
       allow read: if request.auth != null
         && (request.auth.uid == uid || resource == null || resource.data.get('hidden', false) != true);
 
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && (!('verified' in request.resource.data) || request.resource.data.verified == (resource == null ? false : resource.data.get('verified', false)))
-        && (!('hidden' in request.resource.data) || request.resource.data.hidden == (resource == null ? false : resource.data.get('hidden', false)))
-        && (!('ratingSum' in request.resource.data) || request.resource.data.ratingSum == (resource == null ? 0 : resource.data.get('ratingSum', 0)))
-        && (!('ratingCount' in request.resource.data) || request.resource.data.ratingCount == (resource == null ? 0 : resource.data.get('ratingCount', 0)))
-        && (request.resource.data.keys().hasAll(['name', 'nameLower', 'categories', 'groupSize', 'districts', 'priceFrom', 'priceNote', 'languages', 'bio', 'videoLinks', 'phone', 'whatsapp', 'unavailableDates']))
-        && request.resource.data.name is string
-        && request.resource.data.nameLower is string
-        && request.resource.data.categories is list
-        && request.resource.data.groupSize is string
-        && request.resource.data.districts is list
-        && request.resource.data.priceFrom is int
-        && request.resource.data.priceNote is string
-        && request.resource.data.languages is list
-        && request.resource.data.bio is string
-        && request.resource.data.videoLinks is list
-        && request.resource.data.phone is string
-        && request.resource.data.whatsapp is string
-        && request.resource.data.unavailableDates is list
-        && request.resource.data.bio.size() <= 300
-        && request.resource.data.videoLinks.size() <= 3
-        && request.resource.data.categories.size() > 0
-        && request.resource.data.districts.size() > 0
-        && request.resource.data.name.size() > 0
-        && request.resource.data.nameLower == request.resource.data.name.lower()
-        && request.resource.data.priceFrom > 0;
+      allow create, update: if request.auth != null && (
+        (request.auth.uid == uid
+          && (!('verified' in request.resource.data) || request.resource.data.verified == (resource == null ? false : resource.data.get('verified', false)))
+          && (!('hidden' in request.resource.data) || request.resource.data.hidden == (resource == null ? false : resource.data.get('hidden', false)))
+          && (!('ratingSum' in request.resource.data) || request.resource.data.ratingSum == (resource == null ? 0 : resource.data.get('ratingSum', 0)))
+          && (!('ratingCount' in request.resource.data) || request.resource.data.ratingCount == (resource == null ? 0 : resource.data.get('ratingCount', 0)))
+          && request.resource.data.keys().hasAll(['name', 'nameLower', 'categories', 'groupSize', 'districts', 'priceFrom', 'priceNote', 'languages', 'bio', 'videoLinks', 'phone', 'whatsapp', 'unavailableDates'])
+          && request.resource.data.name is string
+          && request.resource.data.nameLower is string
+          && request.resource.data.categories is list
+          && request.resource.data.groupSize is string
+          && request.resource.data.districts is list
+          && request.resource.data.priceFrom is int
+          && request.resource.data.priceNote is string
+          && request.resource.data.languages is list
+          && request.resource.data.bio is string
+          && request.resource.data.videoLinks is list
+          && request.resource.data.phone is string
+          && request.resource.data.whatsapp is string
+          && request.resource.data.unavailableDates is list
+          && request.resource.data.bio.size() <= 300
+          && request.resource.data.videoLinks.size() <= 3
+          && request.resource.data.categories.size() > 0
+          && request.resource.data.districts.size() > 0
+          && request.resource.data.name.size() > 0
+          && request.resource.data.nameLower == request.resource.data.name.lower()
+          && request.resource.data.priceFrom > 0
+        )
+        || (request.auth.uid != uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ratingSum', 'ratingCount'])
+          && request.resource.data.ratingSum is int
+          && request.resource.data.ratingCount is int
+        )
+      );
     }
 
     match /artists/{artistId}/photos/{photoId} {
@@ -60,10 +68,20 @@ service cloud.firestore {
     match /reviews/{reviewId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
+        && reviewId == request.resource.data.bookingId
         && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && (request.resource.data.text is string)
+        && request.resource.data.text.size() <= 300
         && exists(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId))
         && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.status == 'completed'
-        && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.customerId == request.auth.uid;
+        && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.customerId == request.auth.uid
+        && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.artistId == request.resource.data.artistId
+        && getAfter(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.ratingSum == get(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.get('ratingSum', 0) + request.resource.data.rating
+        && getAfter(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.ratingCount == get(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.get('ratingCount', 0) + 1;
+      allow update, delete: if false;
     }
 
     match /bookings/{bookingId} {

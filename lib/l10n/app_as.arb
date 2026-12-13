@@ -217,5 +217,9 @@
   "settingsTitle": "ছেটিংছ",
   "settingsLanguage": "ভাষা",
   "settingsSignOut": "চাইন আউট কৰক",
-  "settingsSignOutConfirm": "আপুনি সঁচাকৈয়ে চাইন আউট কৰিব বিচাৰে নেকি?"
+  "settingsSignOutConfirm": "আপুনি সঁচাকৈয়ে চাইন আউট কৰিব বিচাৰে নেকি?",
+  "writeReview": "পৰ্যালোচনা লিখক",
+  "reviewRatingLabel": "মূল্যায়ন",
+  "reviewTextHint": "শিল্পীজনৰ সৈতে আপোনাৰ অভিজ্ঞতা শ্বেয়াৰ কৰক...",
+  "reviewSubmitted": "পৰ্যালোচনা সফলভাৱে দাখিল কৰা হ'ল!"
 }

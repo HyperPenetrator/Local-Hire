@@ -176,12 +176,28 @@ void main() {
 
   group('MyBookingsScreen widget tests', () {
     late FakeFirebaseFirestore firestore;
+    late FakeArtistRepository artistRepository;
     late FakeBookingRepository bookingRepository;
+    late FakeAuthRepository fakeAuth;
+    late FakeUserRepository fakeUser;
     late MockSharedPreferences mockSharedPreferences;
 
     setUp(() {
       firestore = FakeFirebaseFirestore();
+      artistRepository = FakeArtistRepository(firestore: firestore);
       bookingRepository = FakeBookingRepository(firestore: firestore);
+      final mockUser = MockUser();
+      when(() => mockUser.uid).thenReturn('customer123');
+      fakeAuth = FakeAuthRepository(mockUser);
+      fakeUser = FakeUserRepository();
+      fakeUser.seedUser(AppUser(
+        uid: 'customer123',
+        name: 'Test Customer',
+        phone: '9876543210',
+        role: UserRole.customer,
+        language: 'en',
+        createdAt: DateTime.now(),
+      ));
       mockSharedPreferences = MockSharedPreferences();
       when(() => mockSharedPreferences.getString('userId')).thenReturn('customer123');
     });
@@ -189,7 +205,10 @@ void main() {
     Widget createTestWidget() {
       return ProviderScope(
         overrides: [
+          app_main.artistRepositoryProvider.overrideWithValue(artistRepository),
           app_main.bookingRepositoryProvider.overrideWithValue(bookingRepository),
+          authRepositoryProvider.overrideWithValue(fakeAuth),
+          userRepositoryProvider.overrideWithValue(fakeUser),
           app_main.sharedPreferencesProvider.overrideWithValue(mockSharedPreferences),
         ],
         child: MaterialApp(
@@ -230,6 +249,7 @@ void main() {
 
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Event Date: 2026-12-25'), findsOneWidget);
@@ -239,6 +259,7 @@ void main() {
 
   group('ArtistRequestsScreen widget tests', () {
     late FakeFirebaseFirestore firestore;
+    late FakeArtistRepository artistRepository;
     late FakeBookingRepository bookingRepository;
     late FakeAuthRepository fakeAuth;
     late FakeUserRepository fakeUser;
@@ -246,6 +267,7 @@ void main() {
 
     setUp(() {
       firestore = FakeFirebaseFirestore();
+      artistRepository = FakeArtistRepository(firestore: firestore);
       bookingRepository = FakeBookingRepository(firestore: firestore);
       
       // Create a mock user and pass it as initial user to FakeAuthRepository
@@ -271,6 +293,7 @@ void main() {
     Widget createTestWidget() {
       return ProviderScope(
         overrides: [
+          app_main.artistRepositoryProvider.overrideWithValue(artistRepository),
           app_main.bookingRepositoryProvider.overrideWithValue(bookingRepository),
           authRepositoryProvider.overrideWithValue(fakeAuth),
           userRepositoryProvider.overrideWithValue(fakeUser),

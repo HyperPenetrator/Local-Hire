@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/app_tokens.dart';
 import '../../core/routing/locale_controller.dart';
-import '../../l10n/app_localizations.dart';
 
 class LanguagePills extends ConsumerWidget {
   const LanguagePills({super.key});

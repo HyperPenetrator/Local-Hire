@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dhulia/core/widgets.dart';
-import 'package:dhulia/core/widgets/bottom_navigation.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
 class SavedArtistsScreen extends ConsumerWidget {
@@ -10,7 +9,6 @@ class SavedArtistsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Scaffold(

@@ -698,4 +698,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSignOutConfirm => 'क्या आप साइन आउट करना चाहते हैं?';
+
+  @override
+  String get writeReview => 'समीक्षा लिखें';
+
+  @override
+  String get reviewRatingLabel => 'रेटिंग';
+
+  @override
+  String get reviewTextHint => 'कलाकार के साथ अपना अनुभव साझा करें...';
+
+  @override
+  String get reviewSubmitted => 'समीक्षा सफलतापूर्वक सबमिट की गई!';
 }
