@@ -59,3 +59,12 @@ linux/
 .kilo/
 worker/.dev.vars
 .vscode/
+.idea/
+.github/
+.dart_tool/
+prompts/
+rules_test/
+test/
+
+
+
