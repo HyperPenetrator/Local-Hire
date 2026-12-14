@@ -31,7 +31,7 @@ Photo placeholder gradients (used only when an artist has no photo yet): `#F4C95
 ## 7.3 Typography
 - **Headings** (wordmark, screen titles, artist name on detail) use a serif: Noto Serif Bold, with Noto Serif Bengali Bold (covers Assamese) and Noto Serif Devanagari Bold (Hindi) as fallbacks. Bundle only these three Bold files as assets in `assets/fonts/` (they are free, SIL Open Font License). Do NOT use the `google_fonts` package (it downloads fonts at runtime and breaks offline use).
 - **Everything else** uses the system font (Android's Roboto/Noto handles Assamese and Hindi).
-- Sizes (logical px): wordmark 24, screen title 20 (line height 1.2), artist name on detail 21, card title 15 bold, body 13 to 14, meta and chips 12, bottom-tab label 10.5, buttons 14 semibold (small buttons 12.5).
+- Sizes (logical px): wordmark 30, screen title 20 (line height 1.2), artist name on detail 21, card title 15 bold, body 14, meta and chips 12, bottom-tab label 10.5, buttons 14 semibold (small buttons 12.5).
 - Sentence case everywhere. No all-caps labels. No arrows added to button text.
 
 ## 7.4 Signature element: the gamosa band
@@ -39,27 +39,27 @@ A 9 px tall red band (`red`) with a lattice of small white diamonds on a 9 px ti
 
 ## 7.5 Shapes (deliberately not all the same)
 Radii are given as top-left, top-right, bottom-right, bottom-left.
-- Artist card and request card: 14, 14, 14, **4**. Border 1 px `line`, fill `paper`, **no shadow**.
-- Card photo (76 x 84): 10, 10, **4**, 10.
-- Primary button: 12, 12, 12, **3**. Other buttons: 12 all round.
-- Chips and language pills: fully round (15). Search field: 22. Form fields: 10. Info/boxes: 12. Tags: 5. Filter buttons: 6 with a 1 px dashed `dashed` border.
-- Info box: 4 radius with a 3 px `river` left border on `infoTint`.
+- Artist card and request card: **14, 14, 14, 4**. Border 1 px `line`, fill `paper`, **no shadow**.
+- Card photo (76 x 84): **10, 10, 4, 10**.
+- Primary button: **12, 12, 12, 3**. Other buttons: **12** all round.
+- Chips and language pills: **fully round (15)**. Search field: **22**. Form fields: **10**. Info/boxes: **12**. Tags: **5**. Filter buttons: **6** with a 1 px `dashed` `dashed` border.
+- Info box: **4** radius with a 3 px `river` left border on `infoTint`.
 - No elevation or drop shadows anywhere. Structure comes from borders and spacing.
 
 ## 7.6 Spacing
-Screen side padding 14. Card inner padding 10 to 12. Gap between cards 10. Gap between chips 6. App bar padding 10 / 14 / 4. Minimum tap target 48 x 48 dp even where the mock-up looks smaller.
+Screen side padding **14**. Card inner padding **10 to 12**. Gap between cards **10**. Gap between chips **6**. App bar padding **10 / 14 / 4**. Minimum tap target **48 x 48 dp** even where the mock-up looks smaller.
 
 ## 7.7 Components
-- **Language pills** (app bar, right side): "অসমীয়া", "हिन्दी", "English". 12 px, 1 px `line` border. Selected: `red` fill, white text.
-- **Category chip:** 12 px, `paper` fill, 1 px `line`. Selected: `river` fill, white text.
-- **Verified badge:** 15 px `river` circle with a white check, next to the artist name.
+- **Language pills** (app bar, right side): "অসমীয়া", "হिन्दি", "English". **12 px**, 1 px `line` border. Selected: `red` fill, white text.
+- **Category chip:** **12 px**, `paper` fill, 1 px `line`. Selected: `river` fill, white text.
+- **Verified badge:** **15 px** `river` circle with a white check, next to the artist name.
 - **Rating:** gold star, then "4.8 (32)" in the price line.
-- **Price:** 13 px semibold `redDark`, written "From ₹8,000".
+- **Price:** **13 px semibold** `redDark`, written "From ₹8,000".
 - **Buttons:** primary (`red` fill, white text), secondary (1.5 px `river` outline, `river` text, `paper` fill), quiet (1 px `line` outline, `muted` text), on-dark (white outline, used inside the dark toast).
-- **Pills** (status): amber pill "Pending sync", river-tint pill for positive (for example "5 from Dipankar"), sand pill for neutral. 11 px, radius 10. The existing SyncChip must use these pills.
-- **Offline banner:** full width under the band, `amber` fill, `amberText` text, 12 px, 1 px `amberLine` bottom border.
-- **Toast:** `ink` fill, white text, radius 12, 12.5 px.
-- **Bottom tabs:** `paper`, 1 px top `line`. Icon 17 plus label 10.5. Active tab `red` and semibold; inactive `muted`. Customer tabs: Browse, Saved, Bookings, Profile. Artist tabs: Requests, Calendar, My profile. Use Material icons, not emoji.
+- **Pills** (status): amber pill "Pending sync", river-tint pill for positive (for example "5 from Dipankar"), sand pill for neutral. **11 px**, radius **10**. The existing SyncChip must use these pills.
+- **Offline banner:** full width under the band, `amber` fill, `amberText` text, **12 px**, 1 px `amberLine` bottom border.
+- **Toast:** `ink` fill, white text, radius **12**, **12.5 px**.
+- **Bottom tabs:** `paper`, 1 px top `line`. Icon 17 plus label **10.5**. Active tab `red` and semibold; inactive `muted`. Customer tabs: Browse, Saved, Bookings, Profile. Artist tabs: Requests, Calendar, My profile. Use Material icons, not emoji.
 - **Calendar day states:** normal; unavailable (`struck` fill, `struckText`, line-through); selected (`red` fill, white).
 - **Empty photo:** a category icon (dhol, dancer, band; simple Material icons are fine) on a placeholder gradient. Real photos replace it. Emoji in the reference page are stand-ins only.
 
@@ -86,3 +86,4 @@ Language picker, Sign-in, Role selection, Phone entry, Artist profile editor, Av
 - Do not give every element the same corner radius.
 - Do not hardcode colours, radii or font sizes in widgets; use the theme.
 - Do not make text smaller than the sizes above. The layout must still fit at 1.3x text scale.
+- Do not use a wordmark smaller than 30 px.

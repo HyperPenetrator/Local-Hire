@@ -65,6 +65,7 @@ worker/.dev.vars
 prompts/
 rules_test/
 test/
+docs/
 
 
 

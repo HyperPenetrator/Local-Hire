@@ -23,6 +23,12 @@ This section expands principle 2 in docs/00-overview.md. It is the contract Kilo
 | Photo save | n/a | Yes (queued) | Photos are Firestore documents, so Firestore queues them automatically (see 3.2). |
 | Reviews | Yes | Yes (queued) | One review per booking, enforced by ID. |
 | Verification, reports | n/a | Report only (queued) | Admin actions need network. |
+| Video links in artist profile | n/a | Yes (queued) | Offline playback not supported; links stored in Firestore, queued on save; UI shows "Saved. Syncing when online." |
+| Filter persistence (category/budget/district/date) | Yes | n/a | Filter selections retained in local storage; cached artist list shown with "Last updated" label; filters applied on reconnect. |
+| Availability calendar month navigation | Yes | n/a | If previously viewed month, cached unavailable dates display; if never loaded offline, empty state with "Connect to load <month>". |
+| Support link/email in Settings | n/a | n/a | Support link may be disabled when offline; shows "Offline. Tap again when reconnected." banner; intent re-attempts on reconnect. |
+| Featured artist highlight | Yes | n/a | Offline shows last featured artist from prior session; if none cached, empty state "No featured artist available." |
+| In-app admin screen (admins collection restricted) | Yes | n/a | Admin status checked via Firestore read; if offline, last cached auth token state used; admin actions queued per offline write queue. |
 
 ### 3.1.2 Data caching rules
 - Keep Firestore persistence on with a **100 MB** cache. Firestore evicts the least recently used documents when the cache is full. Photos live in Firestore (section 3.2), so this one cache covers data and photos.

@@ -157,6 +157,75 @@ class StatusPill extends StatelessWidget {
   }
 }
 
+class StatusPillAmber extends StatelessWidget {
+  const StatusPillAmber({
+    super.key,
+    required this.label,
+    this.icon,
+  });
+
+  final String label;
+  final IconData? icon;
+
+  Color get _backgroundColor => AppColors.amber;
+  Color get _textColor => AppColors.amberText;
+
+  @override
+  Widget build(BuildContext context) {
+    return StatusPill(
+      label: label,
+      variant: StatusPillVariant.amber,
+      icon: icon,
+    );
+  }
+}
+
+class StatusPillRiverTint extends StatelessWidget {
+  const StatusPillRiverTint({
+    super.key,
+    required this.label,
+    this.icon,
+  });
+
+  final String label;
+  final IconData? icon;
+
+  Color get _backgroundColor => AppColors.riverTint;
+  Color get _textColor => AppColors.river;
+
+  @override
+  Widget build(BuildContext context) {
+    return StatusPill(
+      label: label,
+      variant: StatusPillVariant.riverTint,
+      icon: icon,
+    );
+  }
+}
+
+class StatusPillSand extends StatelessWidget {
+  const StatusPillSand({
+    super.key,
+    required this.label,
+    this.icon,
+  });
+
+  final String label;
+  final IconData? icon;
+
+  Color get _backgroundColor => AppColors.sand;
+  Color get _textColor => AppColors.muted;
+
+  @override
+  Widget build(BuildContext context) {
+    return StatusPill(
+      label: label,
+      variant: StatusPillVariant.sand,
+      icon: icon,
+    );
+  }
+}
+
 class SearchField extends StatelessWidget {
   const SearchField({
     super.key,

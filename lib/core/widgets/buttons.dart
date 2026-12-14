@@ -39,7 +39,78 @@ class PrimaryButton extends StatelessWidget {
         minimumSize: Size(minWidth ?? (isFullWidth ? double.infinity : AppSpacing.minTapTarget), AppSpacing.minTapTarget),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         textStyle: theme.textTheme.labelLarge,
-        shape: RoundedRectangleBorder(borderRadius: AppRadii.primaryButton),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadii.primaryButton,
+          side: BorderSide(color: AppColors.red, width: 1),
+        ),
+        foregroundColor: AppColors.paper,
+        backgroundColor: AppColors.red,
+        disabledBackgroundColor: AppColors.red.withValues(alpha: 0.4),
+        disabledForegroundColor: AppColors.paper.withValues(alpha: 0.6),
+      ),
+      child: buttonChild,
+    );
+
+    if (isFullWidth) {
+      return SizedBox(width: double.infinity, child: button);
+    }
+    return button;
+  }
+}
+
+class PrimaryButtonRoundedBL extends StatelessWidget {
+  const PrimaryButtonRoundedBL({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    this.isLoading = false,
+    this.isFullWidth = false,
+    this.minWidth,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget child;
+  final bool isLoading;
+  final bool isFullWidth;
+  final double? minWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    final buttonChild = isLoading
+        ? SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.onPrimary),
+            ),
+          )
+        : child;
+
+    final button = FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: Size(minWidth ?? (isFullWidth ? double.infinity : AppSpacing.minTapTarget), AppSpacing.minTapTarget),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        textStyle: theme.textTheme.labelLarge,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(12),
+            topRight: Radius.circular(12),
+            bottomRight: Radius.circular(12),
+            bottomLeft: Radius.circular(3),
+          ),
+          side: BorderSide(color: AppColors.red, width: 1),
+        ),
+        foregroundColor: AppColors.paper,
+        backgroundColor: AppColors.red,
+        disabledBackgroundColor: AppColors.red.withValues(alpha: 0.4),
+        disabledForegroundColor: AppColors.paper.withValues(alpha: 0.6),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
+        side: BorderSide.none,
       ),
       child: buttonChild,
     );
@@ -93,6 +164,63 @@ class SecondaryButton extends StatelessWidget {
         ),
         side: AppBorders.river,
         shape: RoundedRectangleBorder(borderRadius: AppRadii.secondaryButton),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
+      ),
+      child: buttonChild,
+    );
+
+    if (isFullWidth) {
+      return SizedBox(width: double.infinity, child: button);
+    }
+    return button;
+  }
+}
+
+class SecondaryButtonRounded extends StatelessWidget {
+  const SecondaryButtonRounded({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    this.isLoading = false,
+    this.isFullWidth = false,
+    this.minWidth,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget child;
+  final bool isLoading;
+  final bool isFullWidth;
+  final double? minWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    final buttonChild = isLoading
+        ? SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.secondary),
+            ),
+          )
+        : child;
+
+    final button = OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: Size(minWidth ?? (isFullWidth ? double.infinity : AppSpacing.minTapTarget), AppSpacing.minTapTarget),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        textStyle: theme.textTheme.labelLarge!.copyWith(
+          color: theme.colorScheme.secondary,
+          fontWeight: FontWeight.w600,
+        ),
+        side: AppBorders.river,
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.secondaryButton),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
       ),
       child: buttonChild,
     );
@@ -133,6 +261,8 @@ class QuietButton extends StatelessWidget {
         ),
         side: BorderSide(color: AppColors.line, width: 1),
         shape: RoundedRectangleBorder(borderRadius: AppRadii.secondaryButton),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
       ),
       child: child,
     );
@@ -174,6 +304,8 @@ class OnDarkButton extends StatelessWidget {
         ),
         side: BorderSide(color: AppColors.paper, width: 1),
         shape: RoundedRectangleBorder(borderRadius: AppRadii.secondaryButton),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
       ),
       child: child,
     );
@@ -221,6 +353,9 @@ class SmallPrimaryButton extends StatelessWidget {
           fontSize: AppTextSizes.buttonSmall,
         ),
         shape: RoundedRectangleBorder(borderRadius: AppRadii.primaryButton),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
+        side: BorderSide.none,
       ),
       child: buttonChild,
     );
@@ -253,6 +388,8 @@ class SmallSecondaryButton extends StatelessWidget {
         ),
         side: AppBorders.river,
         shape: RoundedRectangleBorder(borderRadius: AppRadii.secondaryButton),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
       ),
       child: child,
     );
@@ -285,6 +422,8 @@ class SmallQuietButton extends StatelessWidget {
         ),
         side: BorderSide(color: AppColors.line, width: 1),
         shape: RoundedRectangleBorder(borderRadius: AppRadii.secondaryButton),
+        elevation: AppElevations.none,
+        shadowColor: Colors.transparent,
       ),
       child: child,
     );

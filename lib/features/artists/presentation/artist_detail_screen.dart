@@ -122,7 +122,7 @@ class DetailContent extends StatelessWidget {
     final theme = Theme.of(context);
     final gradientIndex = artist.categories.isNotEmpty
         ? artistCategories.indexOf(artist.categories.first) %
-              AppGradients.photoPlaceholders.length
+            AppGradients.photoPlaceholders.length
         : 0;
 
     return CustomScrollView(
@@ -141,16 +141,22 @@ class DetailContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            artist.name,
-                            style: theme.textTheme.displaySmall,
-                          ),
-                        ),
-                        if (artist.verified) const VerifiedBadge(),
-                      ],
-                    ),
+      children: [
+        Expanded(
+          child: Text(
+            artist.name,
+            style: TextStyle(
+              fontFamily: AppFonts.heading,
+              fontSize: AppTextSizes.artistNameDetail,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+              height: AppLineHeights.headline_mg,
+            ),
+          ),
+        ),
+        if (artist.verified) const VerifiedBadge(),
+      ],
+    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
@@ -167,7 +173,7 @@ class DetailContent extends StatelessWidget {
                               borderRadius: AppRadii.tag,
                             ),
                             labelStyle: theme.textTheme.labelMedium!.copyWith(
-                              fontSize: 11.5,
+                              fontSize: AppTextSizes.chip,
                               color: AppColors.muted,
                             ),
                             padding: const EdgeInsets.symmetric(
@@ -186,7 +192,7 @@ class DetailContent extends StatelessWidget {
                               borderRadius: AppRadii.tag,
                             ),
                             labelStyle: theme.textTheme.labelMedium!.copyWith(
-                              fontSize: 11.5,
+                              fontSize: AppTextSizes.chip,
                               color: AppColors.river,
                             ),
                             padding: const EdgeInsets.symmetric(
@@ -205,7 +211,7 @@ class DetailContent extends StatelessWidget {
                               borderRadius: AppRadii.tag,
                             ),
                             labelStyle: theme.textTheme.labelMedium!.copyWith(
-                              fontSize: 11.5,
+                              fontSize: AppTextSizes.chip,
                               color: AppColors.muted,
                             ),
                             padding: const EdgeInsets.symmetric(
@@ -346,7 +352,7 @@ class PhotoHero extends ConsumerStatefulWidget {
   final int gradientIndex;
 
   @override
-  ConsumerState<PhotoHero> createState() => _PhotoHeroState();
+  _PhotoHeroState createState() => _PhotoHeroState();
 }
 
 class _PhotoHeroState extends ConsumerState<PhotoHero> {

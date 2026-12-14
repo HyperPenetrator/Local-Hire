@@ -22,7 +22,7 @@ Fields:
 - Up to 4 photos
 - Up to 3 video links (YouTube/Instagram/Facebook)
 - Phone and WhatsApp number (entered by the artist, format-checked; the screen warns that customers will see them on the profile)
-- Availability calendar: artist marks **unavailable dates**
+- Availability calendar: artist marks **unavailable dates** and navigates between months with prev/next buttons
 
 ### 5.3 Discovery (customer role)
 - Home screen with category chips and a search bar
@@ -65,4 +65,4 @@ A minimal in-app admin screen (restricted to users with a document in the `admin
 10. Requests inbox (artist)
 11. Availability calendar (artist)
 12. Favourites
-13. Settings (language, logout, support)
+13. Settings (language, logout, support, admin)

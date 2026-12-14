@@ -41,3 +41,8 @@ Read lib/l10n/app_en.arb. For app_as.arb and app_hi.arb, list every key whose tr
 ```text
 We decided: <decision>. Update every file in docs/ that this affects, keeping section numbers unchanged, and list the files you edited. Do not change code.
 ```
+
+## Fix a visual mismatch
+```text
+Read AGENTS.md and docs/07-design-system.md. The <screen name> screen does not match docs/design/index.html (and docs/design/screens/<file>.png if you can view it). Differences I see: <list what differs: colours, corner shapes, spacing, fonts, missing gamosa band, and so on>. Compare the widget tree with the reference markup, fix only styling by using the tokens and shared widgets (no hardcoded values), and tell me what you changed. Do not change behaviour.
+```

@@ -29,6 +29,7 @@ Dhulia is an Android-first Flutter app where people in Assam and the Northeast f
 - No secrets in the repo or the app. Service-account keys exist only as Worker secrets.
 - Firestore rules are default deny. Any new collection needs explicit rules and rules tests.
 - Do not add features, screens or packages that are not in the docs.
+- All UI follows docs/07-design-system.md and the reference page docs/design/index.html. Use the theme tokens and shared widgets; never hardcode colours, radii or font sizes in screens. No shadows, no default Material purple.
 - Never edit generated files.
 
 ## Commands
@@ -48,3 +49,4 @@ Dhulia is an Android-first Flutter app where people in Assam and the Northeast f
 | 3.1 (offline, tests A to E) | docs/04-offline.md |
 | 3.2 (photos, tests P1 to P8) | docs/05-photos.md |
 | 4.5 (push Worker, tests F1 to F7) | docs/06-push-worker.md |
+| 7 (visual design: colours, type, shapes, components, screens) | docs/07-design-system.md and docs/design/index.html |
