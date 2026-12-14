@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:dhulia/core/routing/app_router.dart';
 import 'package:dhulia/core/routing/locale_controller.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
+import 'package:dhulia/core/widgets/gamosa_band.dart';
+import 'package:dhulia/core/theme/app_tokens.dart';
 
 class LanguagePickerScreen extends ConsumerStatefulWidget {
   const LanguagePickerScreen({super.key});
@@ -16,6 +18,7 @@ class LanguagePickerScreen extends ConsumerStatefulWidget {
 
 class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
   late String _selected;
+  late AppLocalizations l10n;
 
   @override
   void initState() {
@@ -24,8 +27,13 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    l10n = AppLocalizations.of(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final options = <_LangOption>[
       const _LangOption('as', 'অসমীয়া'),
       const _LangOption('hi', 'हिंदी'),
@@ -33,18 +41,32 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName)),
+      appBar: AppBar(
+        title: Text(
+          l10n.appName,
+          style: TextStyle(
+            fontFamily: AppFonts.heading,
+            fontSize: AppTextSizes.wordmark,
+            color: AppColors.red,
+          ),
+        ),
+        actions: _buildLanguagePills(),
+      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(AppSpacing.screenSide),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              GamosaBand(),
+              const SizedBox(height: AppSpacing.appBarBottom),
               Text(
                 l10n.chooseLanguage,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: TextStyle(
+                  fontFamily: AppFonts.heading,
+                  fontSize: AppTextSizes.headline_sm,
+                  color: AppColors.ink,
+                ),
               ),
               const SizedBox(height: 24),
               Expanded(
@@ -52,7 +74,9 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
                   children: options
                       .map(
                         (o) => Card(
-                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          margin: const EdgeInsets.symmetric(
+                            vertical: 6,
+                          ),
                           child: RadioListTile<String>(
                             key: Key('language_${o.code}'),
                             value: o.code,
@@ -68,7 +92,10 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
                             ),
                             title: Text(
                               o.label,
-                              style: const TextStyle(fontSize: 18),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontFamily: AppFonts.body,
+                              ),
                             ),
                           ),
                         ),
@@ -92,6 +119,73 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  List<Widget> _buildLanguagePills() {
+    final isSelected = {
+      'as': _selected == 'as',
+      'hi': _selected == 'hi',
+      'en': _selected == 'en',
+    };
+
+    return [
+      _LanguagePill(
+        label: l10n.languageAssamese,
+        isSelected: isSelected['as'] ?? false,
+        onTap: () => setState(() => _selected = 'as'),
+      ),
+      _LanguagePill(
+        label: l10n.languageHindi,
+        isSelected: isSelected['hi'] ?? false,
+        onTap: () => setState(() => _selected = 'hi'),
+      ),
+      _LanguagePill(
+        label: l10n.languageEnglish,
+        isSelected: isSelected['en'] ?? false,
+        onTap: () => setState(() => _selected = 'en'),
+      ),
+    ];
+  }
+}
+
+class _LanguagePill extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _LanguagePill({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: ChoiceChip(
+        label: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            color: isSelected ? AppColors.paper : AppColors.muted,
+            fontFamily: AppFonts.body,
+          ),
+        ),
+        selected: isSelected,
+        selectedColor: AppColors.red,
+        disabledColor: AppColors.paper,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+          side: BorderSide(
+            color: isSelected ? Colors.transparent : AppColors.line,
+            width: 1,
+          ),
+        ),
+        onSelected: (_) => onTap(),
       ),
     );
   }

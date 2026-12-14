@@ -10,6 +10,7 @@ import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/widgets/bottom_navigation.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/artists/data/photo_compressor.dart';
+import "package:dhulia/core/theme/app_tokens.dart";
 import 'package:dhulia/features/artists/data/photo_picker.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
@@ -616,7 +617,7 @@ class _ArtistProfileEditorScreenState
 
   Widget _buildLoading(BuildContext context, AppLocalizations l10n) {
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.editProfileTitle)),
+      appBar: AppBar(title: Text(l10n.editProfileTitle, style: TextStyle(fontFamily: AppFonts.heading, color: AppColors.red))),
       body: const Center(child: CircularProgressIndicator()),
     );
   }
@@ -627,7 +628,7 @@ class _ArtistProfileEditorScreenState
     String error,
   ) {
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.editProfileTitle)),
+      appBar: AppBar(title: Text(l10n.editProfileTitle, style: TextStyle(fontFamily: AppFonts.heading, color: AppColors.red))),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -668,7 +669,7 @@ class _ArtistProfileEditorScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.editProfileTitle),
+        title: Text(l10n.editProfileTitle, style: TextStyle(fontFamily: AppFonts.heading, color: AppColors.red)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
