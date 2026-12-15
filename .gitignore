@@ -66,6 +66,7 @@ prompts/
 rules_test/
 test/
 docs/
+.mcp.json
 
 
 
