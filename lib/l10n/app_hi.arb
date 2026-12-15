@@ -206,6 +206,7 @@
   "roleSelectionSubtitle": "आप ग्राहक हैं या कलाकार?",
   "roleCustomer": "ग्राहक",
   "roleArtist": "कलाकार",
+  "roleRequired": "कृपया एक भूमिका चुनें",
   "nameLabel": "नाम",
   "nameHint": "अपना नाम दर्ज करें",
   "phoneEntryTitle": "फोन नंबर",

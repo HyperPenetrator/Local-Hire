@@ -39,7 +39,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     }
     if (_selectedRole == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a role')),
+        SnackBar(content: Text(AppLocalizations.of(context).roleRequired)),
       );
       return;
     }
@@ -73,8 +73,8 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Dhulia',
+        title: Text(
+          l10n.appName,
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: AppTextSizes.wordmark,
@@ -98,16 +98,17 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                 l10n.roleSelectionTitle,
                 style: TextStyle(
                   fontFamily: AppFonts.heading,
-                  fontSize: AppTextSizes.wordmark,
-                  color: AppColors.red,
+                  fontSize: AppTextSizes.screenTitle,
                   fontWeight: FontWeight.bold,
+                  height: AppLineHeights.screenTitle,
+                  color: AppColors.redDark,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 l10n.roleSelectionSubtitle,
                 style: const TextStyle(
-                  fontFamily: 'Lato',
+                  fontFamily: AppFonts.body,
                   fontSize: AppTextSizes.body,
                   color: AppColors.ink,
                 ),
@@ -149,7 +150,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                       o.label,
                       style: const TextStyle(
                         fontSize: AppTextSizes.body,
-                        fontFamily: 'Lato',
+                        fontFamily: AppFonts.body,
                       ),
                     ),
                     onChanged: (value) {

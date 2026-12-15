@@ -1333,6 +1333,12 @@ abstract class AppLocalizations {
   /// **'Artist'**
   String get roleArtist;
 
+  /// No description provided for @roleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a role'**
+  String get roleRequired;
+
   /// No description provided for @nameLabel.
   ///
   /// In en, this message translates to:

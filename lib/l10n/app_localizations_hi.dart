@@ -664,6 +664,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get roleArtist => 'कलाकार';
 
   @override
+  String get roleRequired => 'कृपया एक भूमिका चुनें';
+
+  @override
   String get nameLabel => 'नाम';
 
   @override

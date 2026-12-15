@@ -35,9 +35,9 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
   @override
   Widget build(BuildContext context) {
     final options = <_LangOption>[
-      const _LangOption('as', 'অসমীয়া'),
-      const _LangOption('hi', 'हिंदी'),
-      const _LangOption('en', 'English'),
+      _LangOption('as', l10n.languageAssamese),
+      _LangOption('hi', l10n.languageHindi),
+      _LangOption('en', l10n.languageEnglish),
     ];
 
     return Scaffold(
@@ -93,7 +93,7 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
                             title: Text(
                               o.label,
                               style: const TextStyle(
-                                fontSize: 18,
+                                fontSize: AppTextSizes.body,
                                 fontFamily: AppFonts.body,
                               ),
                             ),
@@ -169,7 +169,7 @@ class _LanguagePill extends StatelessWidget {
         label: Text(
           label,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: AppTextSizes.chip,
             color: isSelected ? AppColors.paper : AppColors.muted,
             fontFamily: AppFonts.body,
           ),
@@ -179,7 +179,7 @@ class _LanguagePill extends StatelessWidget {
         disabledColor: AppColors.paper,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: AppRadii.chip,
           side: BorderSide(
             color: isSelected ? Colors.transparent : AppColors.line,
             width: 1,

@@ -658,6 +658,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleArtist => 'Artist';
 
   @override
+  String get roleRequired => 'Please select a role';
+
+  @override
   String get nameLabel => 'Name';
 
   @override

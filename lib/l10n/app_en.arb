@@ -206,6 +206,7 @@
   "roleSelectionSubtitle": "Are you a customer or an artist?",
   "roleCustomer": "Customer",
   "roleArtist": "Artist",
+  "roleRequired": "Please select a role",
   "nameLabel": "Name",
   "nameHint": "Enter your name",
   "phoneEntryTitle": "Phone number",
