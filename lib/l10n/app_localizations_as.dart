@@ -334,6 +334,13 @@ class AppLocalizationsAs extends AppLocalizations {
   String get savedTitle => 'সংৰক্ষিত';
 
   @override
+  String get savedEmpty => 'কোনো সংরক্ষিত শিল্পী নাই';
+
+  @override
+  String get savedEmptySubtitle =>
+      'শিল্পী বিচাৰক আপোনাৰ পছন্দের শিল্পী ত সংরক্ষণ কৰক';
+
+  @override
   String get searchHint => 'নাম দি শিল্পী বিচাৰক';
 
   @override
@@ -556,6 +563,15 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get myBookingsActionComplete => 'সম্পূৰ্ণ বুলি চিনাক্ত কৰক';
+
+  @override
+  String get myBookingsActionAccept => 'প্রস্তাব গ্ৰহণ কৰক';
+
+  @override
+  String get myBookingsActionDeclineCounter => 'প্ৰত্যাখ্যান কৰক';
+
+  @override
+  String get myBookingsOfferedPrice => 'পাল্টা দাম';
 
   @override
   String get myBookingsCancelConfirm => 'এই বুকিংটো বাতিল কৰিব বিচাৰে নেকি?';
