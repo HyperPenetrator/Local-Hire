@@ -5,6 +5,7 @@ import 'package:vector_math/vector_math_64.dart';
 
 import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
+import 'package:dhulia/core/theme/app_tokens.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
 class PhotoGridEditor extends ConsumerStatefulWidget {
@@ -164,7 +165,7 @@ class _PhotoGridEditorState extends ConsumerState<PhotoGridEditor> {
             child: Text(
               l10n.photoMaxLimit,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: AppColors.muted,
               ),
             ),
           ),
@@ -244,30 +245,30 @@ class _PhotoSlotState extends State<_PhotoSlot> {
             errorBuilder: (_, __, ___) => Container(
               width: 96,
               height: 96,
-              color: theme.colorScheme.surfaceContainerHighest,
+              color: AppColors.sand,
               child: const Icon(Icons.image),
             ),
           )
         : Container(
             width: 96,
             height: 96,
-            color: theme.colorScheme.surfaceContainerHighest,
+            color: AppColors.sand,
             child: const Icon(Icons.image),
           );
 
     return Material(
-      elevation: isDragging ? 8 : 2,
-      borderRadius: BorderRadius.circular(12),
-      color: theme.colorScheme.surfaceContainerHighest,
+      elevation: 0,
+      borderRadius: AppRadii.md,
+      color: AppColors.sand,
       child: Container(
         width: 96,
         height: 120,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadii.md,
           border: Border.all(
             color: widget.photo.isCover
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outlineVariant,
+                ? AppColors.red
+                : AppColors.line,
             width: widget.photo.isCover ? 2 : 1,
           ),
         ),
@@ -275,7 +276,7 @@ class _PhotoSlotState extends State<_PhotoSlot> {
           fit: StackFit.expand,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: AppRadii.DEFAULT,
               child: image,
             ),
             Positioned(
@@ -293,13 +294,13 @@ class _PhotoSlotState extends State<_PhotoSlot> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(8),
+                    color: AppColors.red,
+                    borderRadius: AppRadii.xs,
                   ),
                   child: Text(
                     l10n.photoCover,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onPrimaryContainer,
+                      color: AppColors.paper,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -316,17 +317,17 @@ class _PhotoSlotState extends State<_PhotoSlot> {
               right: 4,
               child: InkWell(
                 onTap: widget.onDelete,
-                borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.errorContainer.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                borderRadius: AppRadii.md,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppColors.red,
+                    borderRadius: AppRadii.md,
+                  ),
                   child: Icon(
                     Icons.delete_outline,
                     size: 16,
-                    color: theme.colorScheme.onErrorContainer,
+                    color: AppColors.paper,
                   ),
                 ),
               ),
@@ -350,20 +351,18 @@ class DragHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return GestureDetector(
       onTap: () {},
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(8),
+          color: AppColors.sand.withValues(alpha: 0.9),
+          borderRadius: AppRadii.xs,
         ),
         child: Icon(
           Icons.drag_indicator,
           size: 18,
-          color: theme.colorScheme.onSurfaceVariant,
+          color: AppColors.muted,
         ),
       ),
     );
@@ -386,18 +385,18 @@ class _AddPhotoSlot extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.md,
       child: Container(
         width: 96,
         height: 120,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadii.md,
           border: Border.all(
-            color: theme.colorScheme.outlineVariant,
+            color: AppColors.line,
             width: 2,
             strokeAlign: BorderSide.strokeAlignInside,
           ),
-          color: theme.colorScheme.surfaceContainerHighest,
+          color: AppColors.sand,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -405,13 +404,13 @@ class _AddPhotoSlot extends StatelessWidget {
             Icon(
               Icons.add_photo_alternate_outlined,
               size: 32,
-              color: theme.colorScheme.primary,
+              color: AppColors.red,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.primary,
+                color: AppColors.red,
                 fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,

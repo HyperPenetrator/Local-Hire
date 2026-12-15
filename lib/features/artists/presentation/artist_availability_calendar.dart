@@ -9,10 +9,12 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
 import 'package:dhulia/core/widgets/bottom_navigation.dart';
+import 'package:dhulia/core/widgets/gamosa_band.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
+import 'package:dhulia/core/theme/app_tokens.dart';
 import 'package:dhulia/main.dart' as main;
 
 class ArtistAvailabilityCalendar extends ConsumerWidget {
@@ -53,9 +55,23 @@ class ArtistAvailabilityCalendar extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.availabilityLabel),
+        title: Text(
+          l10n.availabilityLabel,
+          style: TextStyle(
+            fontFamily: AppFonts.heading,
+            fontSize: AppTextSizes.wordmark,
+            color: AppColors.red,
+          ),
+        ),
       ),
-      body: _CalendarBody(artistId: artistId),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const GamosaBand(),
+          const SizedBox(height: AppSpacing.appBarBottom),
+          Expanded(child: _CalendarBody(artistId: artistId)),
+        ],
+      ),
       bottomNavigationBar: const AppBottomNavigation(
         variant: BottomNavVariant.artist,
         currentIndex: 1,
@@ -207,7 +223,7 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
                   bottom: 1,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.error,
+                      color: AppColors.red,
                       shape: BoxShape.circle,
                     ),
                     width: 7,
@@ -220,7 +236,13 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
             dowBuilder: (context, day) {
               final label = DateFormat.E('en').format(day);
               return Center(
-                child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: AppTextSizes.chip,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               );
             },
           ),
@@ -242,7 +264,7 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.event_busy, size: 16, color: Colors.red),
+              const Icon(Icons.event_busy, size: 16, color: AppColors.red),
               const Spacer(),
               SyncChip(state: _syncState),
             ],
@@ -255,7 +277,7 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.event_available, size: 48, color: Colors.grey),
+                      const Icon(Icons.event_available, size: 48, color: AppColors.muted),
                       const SizedBox(height: 12),
                       Text(l10n.availabilityNoUnavailableDates),
                     ],
