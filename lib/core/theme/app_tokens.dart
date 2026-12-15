@@ -139,6 +139,7 @@ class AppLineHeights {
   static const double headline_sm = 1.2;
   static const double title_md = 1.2;
   static const double title_mg = 1.3;
+  static const double screenTitle = 1.2;
   static const double body = 1.4;
   static const double bodySmall = 1.2;
 }

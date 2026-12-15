@@ -223,6 +223,11 @@ class DetailContent extends StatelessWidget {
                           ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    RatingText(
+                      rating: artist.averageRating,
+                      count: artist.ratingCount,
+                    ),
                     const SizedBox(height: 12),
                     PriceText(price: artist.priceFrom),
                     if (artist.priceNote.isNotEmpty)

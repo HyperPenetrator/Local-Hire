@@ -111,9 +111,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
         l10n.homeTitle,
         style: TextStyle(
           fontFamily: AppFonts.heading,
-          fontSize: AppTextSizes.display_lg,
+          fontSize: AppTextSizes.screenTitle,
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
+          height: AppLineHeights.screenTitle,
         ),
       ),
     );
