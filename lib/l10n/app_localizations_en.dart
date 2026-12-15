@@ -331,6 +331,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedTitle => 'Saved';
 
   @override
+  String get savedEmpty => 'No saved artists yet';
+
+  @override
+  String get savedEmptySubtitle =>
+      'Explore artists and save your favorites to view them here.';
+
+  @override
   String get searchHint => 'Search artists by name';
 
   @override
@@ -555,6 +562,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myBookingsActionComplete => 'Mark Completed';
 
   @override
+  String get myBookingsActionAccept => 'Accept Offer';
+
+  @override
+  String get myBookingsActionDeclineCounter => 'Decline';
+
+  @override
+  String get myBookingsOfferedPrice => 'Offered price';
+
+  @override
   String get myBookingsCancelConfirm => 'Cancel this booking?';
 
   @override
@@ -656,6 +672,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleArtist => 'Artist';
+
+  @override
+  String get roleRequired => 'Please select a role';
 
   @override
   String get nameLabel => 'Name';

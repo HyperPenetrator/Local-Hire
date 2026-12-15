@@ -9,6 +9,7 @@ class SavedArtistsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -18,46 +19,58 @@ class SavedArtistsScreen extends ConsumerWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
-          'Saved Artists',
-          style: theme.textTheme.displayLarge,
+          l10n.savedTitle,
+          style: TextStyle(
+            fontFamily: AppFonts.heading,
+            fontSize: AppTextSizes.wordmark,
+            color: AppColors.red,
+          ),
         ),
       ),
-      body: Column(
-        children: [
-          const GamosaBand(),
-          Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.favorite_border,
-                      size: 64,
-                      color: AppColors.muted,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'No saved artists yet',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Explore artists and save your favorites to view them here.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
+      body: OfflineBanner(
+        child: Column(
+          children: [
+            const GamosaBand(),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.screenSide),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.favorite_border,
+                        size: 64,
                         color: AppColors.muted,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.savedEmpty,
+                        style: TextStyle(
+                          fontFamily: AppFonts.heading,
+                          fontSize: AppTextSizes.headline_sm,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.ink,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.savedEmptySubtitle,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: AppFonts.body,
+                          fontSize: AppTextSizes.body,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: const AppBottomNavigation(
         variant: BottomNavVariant.customer,

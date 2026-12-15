@@ -81,14 +81,19 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar(AppLocalizations l10n) {
+  AppBar _buildAppBar(AppLocalizations l10n) {
     return AppBar(
       backgroundColor: AppColors.paper,
       elevation: 0,
       scrolledUnderElevation: 0,
       title: Text(
         l10n.appName,
-        style: Theme.of(context).textTheme.displayLarge,
+        style: TextStyle(
+          fontFamily: AppFonts.heading,
+          fontSize: AppTextSizes.wordmark,
+          color: AppColors.red,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       actions: const [LanguagePills(), SizedBox(width: 16)],
     );
@@ -96,22 +101,28 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
   Widget _buildTitle(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.screenSide,
-        12,
+        AppSpacing.appBarBottom,
         AppSpacing.screenSide,
-        10,
+        AppSpacing.appBarBottom,
       ),
       child: Text(
         l10n.homeTitle,
-        style: Theme.of(context).textTheme.displayMedium,
+        style: TextStyle(
+          fontFamily: AppFonts.heading,
+          fontSize: AppTextSizes.screenTitle,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+          height: AppLineHeights.screenTitle,
+        ),
       ),
     );
   }
 
   Widget _buildSearchField(AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.screenSide,
         0,
         AppSpacing.screenSide,
@@ -140,7 +151,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
   Widget _buildCategoryChips(AppLocalizations l10n, DiscoveryFilters filters) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.screenSide,
         0,
         AppSpacing.screenSide,
@@ -182,7 +193,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     AsyncValue<DistrictData> districtsAsync,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.screenSide,
         0,
         AppSpacing.screenSide,
@@ -251,7 +262,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       data: (state) => _buildListContent(l10n, state, ref),
       loading: () => const Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: EdgeInsets.all(AppSpacing.cardInnerMax),
           child: CircularProgressIndicator(),
         ),
       ),
@@ -272,7 +283,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     if (state.isLoadingMore && state.artists.isEmpty) {
       return const Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: EdgeInsets.all(AppSpacing.cardInnerMax),
           child: CircularProgressIndicator(),
         ),
       );
@@ -315,20 +326,20 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             if (index == state.artists.length) {
               if (state.isLoadingMore) {
                 return const Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(AppSpacing.cardInnerMax),
                   child: Center(child: CircularProgressIndicator()),
                 );
               }
               return Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.cardInnerMax),
                 child: Center(
                   child: TextButton(
                     onPressed: state.hasMore
                         ? () => ref
-                              .read(homeArtistsProvider.notifier)
-                              .loadMore(
-                                filters: ref.read(discoveryFiltersProvider),
-                              )
+                            .read(homeArtistsProvider.notifier)
+                            .loadMore(
+                              filters: ref.read(discoveryFiltersProvider),
+                            )
                         : null,
                     child: Text(l10n.loadMore),
                   ),
@@ -398,7 +409,7 @@ class _ArtistCardItem extends StatelessWidget {
     final hasPhoto = artist.coverThumb != null && artist.coverThumb!.isNotEmpty;
     final gradientIndex = artist.categories.isNotEmpty
         ? artistCategories.indexOf(artist.categories.first) %
-              AppGradients.photoPlaceholders.length
+            AppGradients.photoPlaceholders.length
         : 0;
 
     return AppCard(

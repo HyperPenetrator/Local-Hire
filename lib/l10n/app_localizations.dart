@@ -709,6 +709,18 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get savedTitle;
 
+  /// No description provided for @savedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved artists yet'**
+  String get savedEmpty;
+
+  /// No description provided for @savedEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore artists and save your favorites to view them here.'**
+  String get savedEmptySubtitle;
+
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
@@ -1135,6 +1147,24 @@ abstract class AppLocalizations {
   /// **'Mark Completed'**
   String get myBookingsActionComplete;
 
+  /// No description provided for @myBookingsActionAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Offer'**
+  String get myBookingsActionAccept;
+
+  /// No description provided for @myBookingsActionDeclineCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get myBookingsActionDeclineCounter;
+
+  /// No description provided for @myBookingsOfferedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered price'**
+  String get myBookingsOfferedPrice;
+
   /// No description provided for @myBookingsCancelConfirm.
   ///
   /// In en, this message translates to:
@@ -1332,6 +1362,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Artist'**
   String get roleArtist;
+
+  /// No description provided for @roleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a role'**
+  String get roleRequired;
 
   /// No description provided for @nameLabel.
   ///

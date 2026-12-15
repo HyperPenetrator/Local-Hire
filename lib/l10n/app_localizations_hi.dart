@@ -332,6 +332,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get savedTitle => 'सहेजे गए';
 
   @override
+  String get savedEmpty => 'कोई सहेजे गए कलाकार नहीं';
+
+  @override
+  String get savedEmptySubtitle =>
+      'कलाकार देखें और अपने पसंदीदा को यहां सहेजें।';
+
+  @override
   String get searchHint => 'नाम द्वारा कलाकार खोजें';
 
   @override
@@ -557,6 +564,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get myBookingsActionComplete => 'पूर्ण चिह्नित करें';
 
   @override
+  String get myBookingsActionAccept => 'प्रस्ताव स्वीकार करें';
+
+  @override
+  String get myBookingsActionDeclineCounter => 'अस्वीकार करें';
+
+  @override
+  String get myBookingsOfferedPrice => 'प्रस्तावित मूल्य';
+
+  @override
   String get myBookingsCancelConfirm =>
       'क्या आप इस बुकिंग को रद्द करना चाहते हैं?';
 
@@ -662,6 +678,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get roleArtist => 'कलाकार';
+
+  @override
+  String get roleRequired => 'कृपया एक भूमिका चुनें';
 
   @override
   String get nameLabel => 'नाम';

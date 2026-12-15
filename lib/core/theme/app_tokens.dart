@@ -40,6 +40,14 @@ class AppColors {
 }
 
 class AppRadii {
+  static const BorderRadius xs = BorderRadius.all(Radius.circular(4));
+  static const BorderRadius sm = BorderRadius.all(Radius.circular(6));
+  static const BorderRadius DEFAULT = BorderRadius.all(Radius.circular(10));
+  static const BorderRadius md = BorderRadius.all(Radius.circular(12));
+  static const BorderRadius lg = BorderRadius.all(Radius.circular(14));
+  static const BorderRadius xl = BorderRadius.all(Radius.circular(22));
+  static const BorderRadius full = BorderRadius.all(Radius.circular(9999));
+
   static const BorderRadius card = BorderRadius.only(
     topLeft: Radius.circular(14),
     topRight: Radius.circular(14),
@@ -64,6 +72,7 @@ class AppRadii {
   static const BorderRadius secondaryButton = BorderRadius.all(Radius.circular(12));
 
   static const BorderRadius chip = BorderRadius.all(Radius.circular(15));
+
   static const BorderRadius searchField = BorderRadius.all(Radius.circular(22));
   static const BorderRadius formField = BorderRadius.all(Radius.circular(10));
   static const BorderRadius infoBox = BorderRadius.all(Radius.circular(12));
@@ -87,7 +96,27 @@ class AppSpacing {
 }
 
 class AppTextSizes {
-  static const double wordmark = 24;
+  static const double display_lg = 30;
+  static const double display_lg_lineHeight = 36;
+  static const double headline_lg = 24;
+  static const double headline_lg_lineHeight = 28;
+  static const double headline_md = 21;
+  static const double headline_mg_lineHeight = 26;
+  static const double headline_sm = 20;
+  static const double headline_sm_lineHeight = 24;
+  static const double title_md = 16;
+  static const double title_md_lineHeight = 20;
+  static const double body_md = 16;
+  static const double body_md_lineHeight = 24;
+  static const double body_sm = 15;
+  static const double body_sm_lineHeight = 21;
+  static const double label_lg = 15;
+  static const double label_lg_lineHeight = 20;
+  static const double label_md = 14;
+  static const double label_md_lineHeight = 18;
+  static const double label_sm = 13;
+  static const double label_sm_lineHeight = 16;
+  static const double wordmark = 30;
   static const double screenTitle = 20;
   static const double artistNameDetail = 21;
   static const double cardTitle = 15;
@@ -104,20 +133,33 @@ class AppTextSizes {
 }
 
 class AppLineHeights {
+  static const double display_lg = 1.2;
+  static const double headline_lg = 1.4;
+  static const double headline_mg = 1.3;
+  static const double headline_sm = 1.2;
+  static const double title_md = 1.2;
+  static const double title_mg = 1.3;
   static const double screenTitle = 1.2;
   static const double body = 1.4;
+  static const double bodySmall = 1.2;
 }
 
 class AppFonts {
+  static const String display = 'Crimson Pro';
+  static const String headline = 'Crimson Pro';
+  static const String title = 'Lato';
+  static const String body = 'Lato';
+  static const String label = 'Lato';
+  static const String bengali = 'Noto Sans Bengali';
+  static const String devanagari = 'Noto Sans Devanagari';
   static const String heading = 'NotoSerif';
   static const String headingBengali = 'NotoSerifBengali';
   static const String headingDevanagari = 'NotoSerifDevanagari';
-  static const String body = 'Roboto';
 }
 
 class AppGradients {
   static const LinearGradient gamosaBand = LinearGradient(
-    colors: [Colors.transparent, Colors.white, Colors.transparent],
+    colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
     stops: [0.38, 0.5, 0.62],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

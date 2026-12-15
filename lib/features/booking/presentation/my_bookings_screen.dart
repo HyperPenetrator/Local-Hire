@@ -2,9 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:dhulia/core/sync/sync_chip.dart';
+import 'package:dhulia/core/theme/app_tokens.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
-import 'package:dhulia/core/widgets/bottom_navigation.dart';
+import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
@@ -107,20 +107,20 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
     }
   }
 
-  Color _statusColor(BookingStatus status, ColorScheme colorScheme) {
+  Color _statusColor(BookingStatus status) {
     switch (status) {
       case BookingStatus.pending:
-        return colorScheme.secondary;
+        return AppColors.muted;
       case BookingStatus.accepted:
-        return colorScheme.primary;
+        return AppColors.river;
       case BookingStatus.declined:
-        return colorScheme.error;
+        return AppColors.red;
       case BookingStatus.counterOffered:
-        return colorScheme.tertiary;
+        return AppColors.muted;
       case BookingStatus.completed:
-        return Colors.green;
+        return AppColors.riverTint;
       case BookingStatus.cancelled:
-        return colorScheme.outline;
+        return AppColors.line;
     }
   }
 
@@ -275,12 +275,12 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                           selectedRating = starIndex;
                         });
                       },
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: AppRadii.full,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                         child: Icon(
                           starIndex <= selectedRating ? Icons.star : Icons.star_border,
-                          color: Colors.amber,
+                          color: AppColors.gold,
                           size: 32,
                         ),
                       ),
@@ -294,7 +294,10 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                   maxLength: 300,
                   decoration: InputDecoration(
                     hintText: l10n.reviewTextHint,
-                    border: const OutlineInputBorder(),
+                    border: const OutlineInputBorder(
+                      borderSide: AppBorders.line,
+                      borderRadius: AppRadii.formField,
+                    ),
                   ),
                 ),
               ],
@@ -371,26 +374,41 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myBookingsTitle)),
-      body: RefreshIndicator(
-        onRefresh: () => _loadBookings(force: true),
-        child: _bookings.isEmpty && !_isLoadingMore
-            ? SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Container(
-                  height: MediaQuery.of(context).size.height * 0.7,
-                  alignment: Alignment.center,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.calendar_month_outlined, size: 48, color: Colors.grey),
-                      const SizedBox(height: 12),
-                      Text(l10n.myBookingsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
-                    ],
-                  ),
-                ),
-              )
-            : ListView.builder(
+      appBar: AppBar(
+        title: Text(
+          l10n.myBookingsTitle,
+          style: TextStyle(
+            fontFamily: AppFonts.heading,
+            fontSize: AppTextSizes.wordmark,
+            color: AppColors.red,
+          ),
+        ),
+      ),
+      body: OfflineBanner(
+        child: RefreshIndicator(
+          onRefresh: () => _loadBookings(force: true),
+          child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const GamosaBand(),
+            Expanded(
+              child: _bookings.isEmpty && !_isLoadingMore
+                  ? SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Container(
+                        height: MediaQuery.of(context).size.height * 0.7,
+                        alignment: Alignment.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.calendar_month_outlined, size: 48, color: AppColors.muted),
+                            const SizedBox(height: 12),
+                            Text(l10n.myBookingsEmpty, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppTextSizes.body)),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount: _bookings.length + (_hasMore ? 1 : 0),
                 itemBuilder: (context, index) {
@@ -413,7 +431,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
 
                   final booking = _bookings[index];
                   final statusLabel = _statusLabel(booking.status, l10n);
-                  final statusColor = _statusColor(booking.status, theme.colorScheme);
+                  final statusColor = _statusColor(booking.status);
 
                   return Card(
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -435,7 +453,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: statusColor.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: AppRadii.md,
                                   border: Border.all(color: statusColor),
                                 ),
                                 child: Text(
@@ -452,33 +470,33 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              Icon(Icons.calendar_today, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                              Icon(Icons.calendar_today, size: 16, color: AppColors.muted),
                               const SizedBox(width: 6),
                               Text(
                                 '${l10n.myBookingsDateLabel}: ${booking.date}',
-                                style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
+                                style: TextStyle(fontSize: AppTextSizes.body, color: AppColors.muted),
                               ),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Icon(Icons.location_on, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                              Icon(Icons.location_on, size: 16, color: AppColors.muted),
                               const SizedBox(width: 6),
                               Text(
                                 '${booking.locationText}, ${booking.district}',
-                                style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
+                                style: TextStyle(fontSize: AppTextSizes.body, color: AppColors.muted),
                               ),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Icon(Icons.event, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                              Icon(Icons.event, size: 16, color: AppColors.muted),
                               const SizedBox(width: 6),
                               Text(
                                 '$statusLabel • ${booking.eventType}',
-                                style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
+                                style: TextStyle(fontSize: AppTextSizes.body, color: AppColors.muted),
                               ),
                             ],
                           ),
@@ -486,11 +504,11 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                Icon(Icons.currency_rupee, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                                Icon(Icons.currency_rupee, size: 16, color: AppColors.muted),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Offered Price: Rs. ${booking.offeredPrice}',
-                                  style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
+                                  '${l10n.myBookingsOfferedPrice}: Rs. ${booking.offeredPrice}',
+                                  style: TextStyle(fontSize: AppTextSizes.body, color: AppColors.muted),
                                 ),
                               ],
                             ),
@@ -507,12 +525,12 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                               if (booking.status == BookingStatus.counterOffered) ...[
                                 FilledButton(
                                   onPressed: () => _acceptCounterOffer(booking),
-                                  child: const Text('Accept Offer'),
+                                  child: Text(l10n.myBookingsActionAccept),
                                 ),
                                 const SizedBox(width: 6),
                                 TextButton(
                                   onPressed: () => _declineCounterOffer(booking),
-                                  child: const Text('Decline'),
+                                  child: Text(l10n.myBookingsActionDeclineCounter),
                                 ),
                               ],
                               if (booking.status == BookingStatus.accepted)
@@ -538,7 +556,11 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                   );
                 },
               ),
+            ),
+          ],
+        )
       ),
+    ),
       bottomNavigationBar: const AppBottomNavigation(
         variant: BottomNavVariant.customer,
         currentIndex: 2,

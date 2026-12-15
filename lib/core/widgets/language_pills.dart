@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/app_tokens.dart';
 import '../../core/routing/locale_controller.dart';
+import '../../l10n/app_localizations.dart';
 
 class LanguagePills extends ConsumerWidget {
   const LanguagePills({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final localeState = ref.watch(localeControllerProvider);
     final currentLocale = localeState.locale?.languageCode ?? 'en';
 
@@ -17,21 +19,21 @@ class LanguagePills extends ConsumerWidget {
       children: [
         _LanguagePill(
           code: 'as',
-          label: 'অসমীয়া',
+          label: l10n.languageAssamese,
           isSelected: currentLocale == 'as',
           onTap: () => ref.read(localeControllerProvider.notifier).setLocale(const Locale('as')),
         ),
         const SizedBox(width: 4),
         _LanguagePill(
           code: 'hi',
-          label: 'हिंदी',
+          label: l10n.languageHindi,
           isSelected: currentLocale == 'hi',
           onTap: () => ref.read(localeControllerProvider.notifier).setLocale(const Locale('hi')),
         ),
         const SizedBox(width: 4),
         _LanguagePill(
           code: 'en',
-          label: 'English',
+          label: l10n.languageEnglish,
           isSelected: currentLocale == 'en',
           onTap: () => ref.read(localeControllerProvider.notifier).setLocale(const Locale('en')),
         ),

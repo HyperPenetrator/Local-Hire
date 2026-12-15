@@ -8,8 +8,10 @@ import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
 import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/widgets/bottom_navigation.dart';
+import 'package:dhulia/core/widgets/gamosa_band.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/artists/data/photo_compressor.dart';
+import "package:dhulia/core/theme/app_tokens.dart";
 import 'package:dhulia/features/artists/data/photo_picker.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
@@ -616,7 +618,7 @@ class _ArtistProfileEditorScreenState
 
   Widget _buildLoading(BuildContext context, AppLocalizations l10n) {
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.editProfileTitle)),
+      appBar: AppBar(title: Text(l10n.editProfileTitle, style: TextStyle(fontFamily: AppFonts.heading, fontSize: AppTextSizes.wordmark, color: AppColors.red))),
       body: const Center(child: CircularProgressIndicator()),
     );
   }
@@ -627,7 +629,7 @@ class _ArtistProfileEditorScreenState
     String error,
   ) {
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.editProfileTitle)),
+      appBar: AppBar(title: Text(l10n.editProfileTitle, style: TextStyle(fontFamily: AppFonts.heading, fontSize: AppTextSizes.wordmark, color: AppColors.red))),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -668,7 +670,7 @@ class _ArtistProfileEditorScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.editProfileTitle),
+        title: Text(l10n.editProfileTitle, style: TextStyle(fontFamily: AppFonts.heading, fontSize: AppTextSizes.wordmark, color: AppColors.red)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -676,17 +678,26 @@ class _ArtistProfileEditorScreenState
           ),
         ],
       ),
-      body: _buildForm(
-        context,
-        l10n,
-        theme,
-        artist,
-        photos,
-        districtData,
-        categories,
-        groupSizes,
-        editorState,
-        artistId,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const GamosaBand(),
+          const SizedBox(height: AppSpacing.appBarBottom),
+          Expanded(
+            child: _buildForm(
+              context,
+              l10n,
+              theme,
+              artist,
+              photos,
+              districtData,
+              categories,
+              groupSizes,
+              editorState,
+              artistId,
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: const AppBottomNavigation(
         variant: BottomNavVariant.artist,
@@ -1030,7 +1041,7 @@ class _ArtistProfileEditorScreenState
               children: [
                 Icon(
                   isComplete ? Icons.check_circle : Icons.info_outline,
-                  color: isComplete ? Colors.green : Colors.orange,
+                  color: isComplete ? AppColors.river : AppColors.muted,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -1068,7 +1079,10 @@ class _ArtistProfileEditorScreenState
         labelText: label,
         hintText: hint,
         errorText: errorText,
-        border: const OutlineInputBorder(),
+        border: const OutlineInputBorder(
+          borderSide: AppBorders.line,
+          borderRadius: AppRadii.formField,
+        ),
       ),
       onChanged: onChanged,
     );
@@ -1114,8 +1128,8 @@ class _ArtistProfileEditorScreenState
             child: Text(
               errorText,
               style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 12,
+                color: AppColors.red,
+                fontSize: AppTextSizes.chip,
               ),
             ),
           ),
@@ -1298,8 +1312,8 @@ class _ArtistProfileEditorScreenState
             child: Text(
               errorText,
               style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 12,
+                color: AppColors.red,
+                fontSize: AppTextSizes.chip,
               ),
             ),
           ),
@@ -1326,7 +1340,10 @@ class _ArtistProfileEditorScreenState
             labelText: label,
             hintText: hint,
             errorText: errorText,
-            border: const OutlineInputBorder(),
+            border: const OutlineInputBorder(
+              borderSide: AppBorders.line,
+              borderRadius: AppRadii.formField,
+            ),
             counterText: '${controller.text.length}/300',
           ),
           onChanged: onChanged,
@@ -1376,7 +1393,10 @@ class _ArtistProfileEditorScreenState
                       errorText: index == controllers.length - 1
                           ? errorText
                           : null,
-                      border: const OutlineInputBorder(),
+                      border: const OutlineInputBorder(
+              borderSide: AppBorders.line,
+              borderRadius: AppRadii.formField,
+            ),
                       prefixIcon: const Icon(Icons.link),
                     ),
                     onChanged: (_) => onChanged(),
@@ -1398,8 +1418,8 @@ class _ArtistProfileEditorScreenState
             child: Text(
               errorText,
               style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 12,
+                color: AppColors.red,
+                fontSize: AppTextSizes.chip,
               ),
             ),
           ),
@@ -1425,7 +1445,10 @@ class _ArtistProfileEditorScreenState
             labelText: label,
             hintText: hint,
             errorText: errorText,
-            border: const OutlineInputBorder(),
+            border: const OutlineInputBorder(
+              borderSide: AppBorders.line,
+              borderRadius: AppRadii.formField,
+            ),
           ),
           onChanged: onChanged,
         ),
@@ -1434,15 +1457,15 @@ class _ArtistProfileEditorScreenState
           children: [
             Icon(
               Icons.warning_amber_rounded,
-              size: 14,
-              color: Theme.of(context).colorScheme.secondary,
+              size: AppTextSizes.body,
+              color: AppColors.muted,
             ),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
                 warning,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: Theme.of(context).colorScheme.secondary),
+                    ?.copyWith(color: AppColors.muted),
               ),
             ),
           ],

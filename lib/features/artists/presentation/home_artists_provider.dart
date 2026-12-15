@@ -138,7 +138,7 @@ class HomeArtistsNotifier extends AsyncNotifier<HomeArtistsState> {
     DiscoveryFilters filters,
     String? startAfter,
   ) async {
-    final previous = state.value;
+    final previous = state.valueOrNull;
     try {
       final result = await _fetchPages(filters, startAfter);
       final mergedArtists = previous != null && startAfter != null

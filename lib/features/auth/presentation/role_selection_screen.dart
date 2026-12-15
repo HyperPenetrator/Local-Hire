@@ -6,6 +6,9 @@ import 'package:dhulia/core/routing/app_router.dart';
 import 'package:dhulia/features/auth/domain/user_model.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
+import 'package:dhulia/core/widgets/gamosa_band.dart';
+import 'package:dhulia/core/widgets/language_pills.dart';
+import 'package:dhulia/core/theme/app_tokens.dart';
 
 class RoleSelectionScreen extends ConsumerStatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -36,7 +39,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     }
     if (_selectedRole == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a role')),
+        SnackBar(content: Text(AppLocalizations.of(context).roleRequired)),
       );
       return;
     }
@@ -69,22 +72,47 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.roleSelectionTitle)),
+      appBar: AppBar(
+        title: Text(
+          l10n.appName,
+          style: TextStyle(
+            fontFamily: AppFonts.heading,
+            fontSize: AppTextSizes.wordmark,
+            color: AppColors.red,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: const [LanguagePills()],
+        flexibleSpace: Container(),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.screenSide),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              GamosaBand(),
+              const SizedBox(height: AppSpacing.appBarBottom),
               Text(
                 l10n.roleSelectionTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: TextStyle(
+                  fontFamily: AppFonts.heading,
+                  fontSize: AppTextSizes.screenTitle,
+                  fontWeight: FontWeight.bold,
+                  height: AppLineHeights.screenTitle,
+                  color: AppColors.redDark,
+                ),
               ),
               const SizedBox(height: 8),
-              Text(l10n.roleSelectionSubtitle),
+              Text(
+                l10n.roleSelectionSubtitle,
+                style: const TextStyle(
+                  fontFamily: AppFonts.body,
+                  fontSize: AppTextSizes.body,
+                  color: AppColors.ink,
+                ),
+              ),
               const SizedBox(height: 24),
               TextFormField(
                 key: const Key('name_field'),
@@ -92,7 +120,18 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                 decoration: InputDecoration(
                   labelText: l10n.nameLabel,
                   hintText: l10n.nameHint,
-                  border: const OutlineInputBorder(),
+                  border: OutlineInputBorder(
+                    borderSide: AppBorders.line,
+                    borderRadius: AppRadii.formField,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: AppBorders.line,
+                    borderRadius: AppRadii.formField,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: AppBorders.river,
+                    borderRadius: AppRadii.formField,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -107,7 +146,13 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                       horizontal: 12,
                       vertical: 4,
                     ),
-                    title: Text(o.label, style: const TextStyle(fontSize: 18)),
+                    title: Text(
+                      o.label,
+                      style: const TextStyle(
+                        fontSize: AppTextSizes.body,
+                        fontFamily: AppFonts.body,
+                      ),
+                    ),
                     onChanged: (value) {
                       if (value != null) {
                         setState(() => _selectedRole = value);
