@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:dhulia/core/theme/app_tokens.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
 const Duration kStaleThreshold = Duration(days: 30);
@@ -20,7 +21,6 @@ class StaleLabel extends StatelessWidget {
     if (lastUpdated == null) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final formatted = DateFormat.yMd().add_jm().format(lastUpdated!);
 
     return Padding(
@@ -28,8 +28,8 @@ class StaleLabel extends StatelessWidget {
       child: Text(
         '${l10n.lastUpdatedLabel} $formatted',
         style: TextStyle(
-          fontSize: 12,
-          color: theme.colorScheme.onSurfaceVariant,
+          fontSize: AppTextSizes.chip,
+          color: AppColors.muted,
         ),
       ),
     );
