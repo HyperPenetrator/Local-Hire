@@ -723,4 +723,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewSubmitted => 'Review submitted successfully!';
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get reportTitle => 'Report profile';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reportReasonHint => 'Choose a reason';
+
+  @override
+  String get reportReasonSpam => 'Spam or misleading content';
+
+  @override
+  String get reportReasonInappropriate => 'Inappropriate content';
+
+  @override
+  String get reportReasonFakeProfile => 'Fake or duplicate profile';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or abuse';
+
+  @override
+  String get reportReasonWrongArtist => 'Wrong artist';
+
+  @override
+  String get reportReasonOther => 'Other';
+
+  @override
+  String get reportNoteLabel => 'Note (optional)';
+
+  @override
+  String get reportNoteHint => 'Add more detail (up to 200 characters)';
+
+  @override
+  String get reportSubmit => 'Submit report';
+
+  @override
+  String get reportSubmitted => 'Report submitted. Thank you.';
+
+  @override
+  String get reportError => 'Could not submit your report. Please try again.';
+
+  @override
+  String get reportReasonRequired => 'Please choose a reason';
+
+  @override
+  String get adminTitle => 'Admin';
+
+  @override
+  String get adminTabPending => 'Pending verification';
+
+  @override
+  String get adminTabReports => 'Reports';
+
+  @override
+  String get adminTabHidden => 'Hidden artists';
+
+  @override
+  String get adminVerify => 'Verify';
+
+  @override
+  String get adminUnverify => 'Unverify';
+
+  @override
+  String get adminHide => 'Hide';
+
+  @override
+  String get adminUnhide => 'Unhide';
+
+  @override
+  String get adminNoPending => 'No artists are waiting for verification.';
+
+  @override
+  String get adminNoReports => 'No reports yet.';
+
+  @override
+  String get adminNoHidden => 'No hidden artists.';
+
+  @override
+  String get adminLoadMore => 'Load more';
+
+  @override
+  String get adminLoading => 'Loading...';
+
+  @override
+  String get adminError => 'Could not load admin data. Please try again.';
+
+  @override
+  String get adminNotAuthorized =>
+      'You do not have access to the admin screen.';
+
+  @override
+  String get adminActionFailed => 'Action failed. Please try again.';
+
+  @override
+  String get adminVerified => 'Verified';
+
+  @override
+  String get adminHidden => 'Hidden';
+
+  @override
+  String get adminPending => 'Pending verification';
+
+  @override
+  String get adminViewArtist => 'View profile';
+
+  @override
+  String get adminNote => 'Note';
+
+  @override
+  String get adminActionSuccess => 'Action completed.';
+
+  @override
+  String get settingsAdmin => 'Admin';
 }

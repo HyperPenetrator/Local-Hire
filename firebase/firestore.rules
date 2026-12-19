@@ -1,13 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
     match /artists/{uid} {
       allow read: if request.auth != null
-        && (request.auth.uid == uid || resource == null || resource.data.get('hidden', false) != true);
+        && (request.auth.uid == uid
+          || resource == null
+          || isAdmin()
+          || resource.data.get('hidden', false) != true);
 
       allow create: if request.auth != null
         && request.auth.uid == uid
@@ -77,8 +85,13 @@ service cloud.firestore {
           && request.resource.data.ratingSum is int
           && request.resource.data.ratingCount is int
         )
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'hidden'])
+        )
       );
     }
+
+    allow delete: if false;
 
     function isValidVideoLink(url) {
       return url.matches('^https://(www\\.)?(youtube\\.com|youtu\\.be|instagram\\.com|facebook\\.com)/.*');
@@ -179,7 +192,27 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow read: if request.auth != null;
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if request.auth != null
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.keys().hasAll(['artistId', 'reporterId', 'reason', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['artistId', 'reporterId', 'reason', 'note', 'createdAt'])
+        && request.resource.data.artistId is string
+        && request.resource.data.artistId.size() > 0
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 100
+        && (!('note' in request.resource.data) || request.resource.data.note is string)
+        && (!('note' in request.resource.data) || request.resource.data.note.size() <= 200)
+        && request.resource.data.createdAt is timestamp;
+
+      allow read: if isAdmin();
+
+      allow update, delete: if false;
     }
   }
 }

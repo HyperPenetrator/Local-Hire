@@ -8,6 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:dhulia/core/errors/app_error.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/core/utils/formatters.dart';
+import 'package:dhulia/features/admin/presentation/admin_providers.dart';
+import 'package:dhulia/features/admin/presentation/report_artist_dialog.dart';
+import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/photo_model.dart';
@@ -67,6 +70,26 @@ class ArtistDetailScreen extends ConsumerWidget {
             artist: artist,
             photosAsync: photosAsync,
             artistId: artistId,
+            onReport: () {
+              final uid = ref.read(authControllerProvider).user?.uid;
+              if (uid == null) return;
+              showReportArtistDialog(
+                context,
+                artistId: artistId,
+                reporterId: uid,
+                reportRepository: ref.read(reportRepositoryProvider),
+              ).then((submitted) {
+                if (submitted == true && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context).reportSubmitted,
+                      ),
+                    ),
+                  );
+                }
+              });
+            },
           );
         },
       ),
@@ -110,11 +133,13 @@ class DetailContent extends StatelessWidget {
     required this.artist,
     required this.photosAsync,
     required this.artistId,
+    this.onReport,
   });
 
   final Artist artist;
   final AsyncValue<List<Photo>> photosAsync;
   final String artistId;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +180,18 @@ class DetailContent extends StatelessWidget {
           ),
         ),
         if (artist.verified) const VerifiedBadge(),
+        if (onReport != null)
+          SmallQuietButton(
+            onPressed: onReport,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.flag_outlined, size: 16),
+                const SizedBox(width: 4),
+                Text(l10n.reportTitle),
+              ],
+            ),
+          ),
       ],
     ),
                     const SizedBox(height: 8),

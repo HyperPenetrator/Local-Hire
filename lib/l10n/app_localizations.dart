@@ -1464,6 +1464,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review submitted successfully!'**
   String get reviewSubmitted;
+
+  /// No description provided for @cancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelButton;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report profile'**
+  String get reportTitle;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason'**
+  String get reportReasonHint;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or misleading content'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonInappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get reportReasonInappropriate;
+
+  /// No description provided for @reportReasonFakeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake or duplicate profile'**
+  String get reportReasonFakeProfile;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or abuse'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonWrongArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong artist'**
+  String get reportReasonWrongArtist;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get reportNoteLabel;
+
+  /// No description provided for @reportNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more detail (up to 200 characters)'**
+  String get reportNoteHint;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get reportSubmit;
+
+  /// No description provided for @reportSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Report submitted. Thank you.'**
+  String get reportSubmitted;
+
+  /// No description provided for @reportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit your report. Please try again.'**
+  String get reportError;
+
+  /// No description provided for @reportReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a reason'**
+  String get reportReasonRequired;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get adminTitle;
+
+  /// No description provided for @adminTabPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending verification'**
+  String get adminTabPending;
+
+  /// No description provided for @adminTabReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get adminTabReports;
+
+  /// No description provided for @adminTabHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden artists'**
+  String get adminTabHidden;
+
+  /// No description provided for @adminVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get adminVerify;
+
+  /// No description provided for @adminUnverify.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverify'**
+  String get adminUnverify;
+
+  /// No description provided for @adminHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get adminHide;
+
+  /// No description provided for @adminUnhide.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhide'**
+  String get adminUnhide;
+
+  /// No description provided for @adminNoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No artists are waiting for verification.'**
+  String get adminNoPending;
+
+  /// No description provided for @adminNoReports.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports yet.'**
+  String get adminNoReports;
+
+  /// No description provided for @adminNoHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'No hidden artists.'**
+  String get adminNoHidden;
+
+  /// No description provided for @adminLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get adminLoadMore;
+
+  /// No description provided for @adminLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get adminLoading;
+
+  /// No description provided for @adminError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load admin data. Please try again.'**
+  String get adminError;
+
+  /// No description provided for @adminNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to the admin screen.'**
+  String get adminNotAuthorized;
+
+  /// No description provided for @adminActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Action failed. Please try again.'**
+  String get adminActionFailed;
+
+  /// No description provided for @adminVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get adminVerified;
+
+  /// No description provided for @adminHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get adminHidden;
+
+  /// No description provided for @adminPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending verification'**
+  String get adminPending;
+
+  /// No description provided for @adminViewArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get adminViewArtist;
+
+  /// No description provided for @adminNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get adminNote;
+
+  /// No description provided for @adminActionSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Action completed.'**
+  String get adminActionSuccess;
+
+  /// No description provided for @settingsAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get settingsAdmin;
 }
 
 class _AppLocalizationsDelegate

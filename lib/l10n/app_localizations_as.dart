@@ -730,4 +730,124 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get reviewSubmitted => 'পৰ্যালোচনা সফলভাৱে দাখিল কৰা হ\'ল!';
+
+  @override
+  String get cancelButton => 'বাতিল';
+
+  @override
+  String get reportTitle => 'শিল্পীর পৰিচয় জনাও';
+
+  @override
+  String get reportReasonLabel => 'কাৰণ';
+
+  @override
+  String get reportReasonHint => 'কাৰণ বাছনি কৰক';
+
+  @override
+  String get reportReasonSpam => 'স্প্যাম বা মিথ্যা তথ্য';
+
+  @override
+  String get reportReasonInappropriate => 'অনুপযুক্ত সামগ্রী';
+
+  @override
+  String get reportReasonFakeProfile => 'নকল বা সংঘাতমূলক পৰিচয়';
+
+  @override
+  String get reportReasonHarassment => 'হৰণ বা দুর্নৈশ্চিকতা';
+
+  @override
+  String get reportReasonWrongArtist => 'ভুল শিল্পী';
+
+  @override
+  String get reportReasonOther => 'অন্যান্য';
+
+  @override
+  String get reportNoteLabel => 'টোকা (ঐচ্ছিক)';
+
+  @override
+  String get reportNoteHint => 'আরও বিস্তারিত লিখক (২০০ লগতে)';
+
+  @override
+  String get reportSubmit => 'প্রতিবেদন দাখিল কৰক';
+
+  @override
+  String get reportSubmitted => 'প্রতিবেদন দাখিল হ\'ল। ধন্যবাদ।';
+
+  @override
+  String get reportError =>
+      'প্রতিবেদন দাখিল কৰাজোৱা নগ\'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।';
+
+  @override
+  String get reportReasonRequired => 'এটা কাৰণ বাছনি কৰক';
+
+  @override
+  String get adminTitle => 'প্ৰশাসক';
+
+  @override
+  String get adminTabPending => 'যাচাইৰ অপেক্ষাত';
+
+  @override
+  String get adminTabReports => 'প্রতিবেদন';
+
+  @override
+  String get adminTabHidden => 'লুকাই থকা শিল্পী';
+
+  @override
+  String get adminVerify => 'যাচাই কৰক';
+
+  @override
+  String get adminUnverify => 'যাচাই প্ৰত্যাহা কৰক';
+
+  @override
+  String get adminHide => 'লুকাওক';
+
+  @override
+  String get adminUnhide => 'পুনৰ দেখাওক';
+
+  @override
+  String get adminNoPending => 'বৰ্তমানত যাচাইৰ অপেক্ষাত কোনো শিল্পী নাই।';
+
+  @override
+  String get adminNoReports => 'এখনো কোনো প্রতিবেদন নাই।';
+
+  @override
+  String get adminNoHidden => 'লুকাই থকা শিল্পী নাই।';
+
+  @override
+  String get adminLoadMore => 'আরও দেখক';
+
+  @override
+  String get adminLoading => 'লোড হৈ থাকে...';
+
+  @override
+  String get adminError =>
+      'প্ৰশাসনিক তথ্য লোড কৰাজোৱা নগ\'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।';
+
+  @override
+  String get adminNotAuthorized => 'তুমি প্ৰশাসনিক স্ক্ৰীনৰ অধিকাৰী নও।';
+
+  @override
+  String get adminActionFailed =>
+      'কাৰ্য সংঘটা নভাৰলৈ গৈছে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।';
+
+  @override
+  String get adminVerified => 'যাচাই হোৱা';
+
+  @override
+  String get adminHidden => 'লুকাই থকা';
+
+  @override
+  String get adminPending => 'যাচাইৰ অপেক্ষাত';
+
+  @override
+  String get adminViewArtist => 'পৰিচয় দেখক';
+
+  @override
+  String get adminNote => 'টোকা';
+
+  @override
+  String get adminActionSuccess => 'কাৰ্য সম্পূৰ্ণ হ\'ল।';
+
+  @override
+  String get settingsAdmin => 'প্ৰশাসক';
 }

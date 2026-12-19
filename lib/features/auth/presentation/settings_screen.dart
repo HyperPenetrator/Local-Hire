@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dhulia/core/routing/app_router.dart';
 import 'package:dhulia/core/widgets/bottom_navigation.dart';
+import 'package:dhulia/features/admin/presentation/admin_providers.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
@@ -37,6 +38,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authControllerProvider).user;
+    final isAdmin = ref.watch(isAdminProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -59,6 +61,14 @@ class SettingsScreen extends ConsumerWidget {
                 title: Text(l10n.settingsLanguage),
                 subtitle: Text(user?.language ?? ''),
               ),
+              if (isAdmin) ...[
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.admin_panel_settings),
+                  title: Text(l10n.settingsAdmin),
+                  onTap: () => context.go(AppRoutes.admin),
+                ),
+              ],
               const Divider(),
               const SizedBox(height: 16),
               FilledButton(

@@ -16,6 +16,7 @@ import 'package:dhulia/features/artists/presentation/artist_detail_screen.dart';
 import 'package:dhulia/features/artists/presentation/customer_home_screen.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
 import 'package:dhulia/features/artists/presentation/saved_artists_screen.dart';
+import 'package:dhulia/features/admin/presentation/admin_screen.dart';
 import 'package:dhulia/features/booking/presentation/artist_requests_screen.dart';
 import 'package:dhulia/features/booking/presentation/booking_request_screen.dart';
 import 'package:dhulia/features/booking/presentation/my_bookings_screen.dart';
@@ -29,6 +30,7 @@ class AppRoutes {
   static const String home = '/home';
   static const String saved = '/saved';
   static const String settings = '/settings';
+  static const String admin = '/admin';
   static const String artistDetail = '/artist/:id';
   static const String artistProfileEditor = '/artist/profile';
   static const String artistAvailability = '/artist/availability';
@@ -73,6 +75,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) => const AdminScreen(),
       ),
       GoRoute(
         path: AppRoutes.artistProfileEditor,

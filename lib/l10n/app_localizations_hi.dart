@@ -729,4 +729,122 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reviewSubmitted => 'समीक्षा सफलतापूर्वक सबमिट की गई!';
+
+  @override
+  String get cancelButton => 'रद्द करें';
+
+  @override
+  String get reportTitle => 'प्रोफ़ाइल रिपोर्ट करें';
+
+  @override
+  String get reportReasonLabel => 'कारण';
+
+  @override
+  String get reportReasonHint => 'कारण चुनें';
+
+  @override
+  String get reportReasonSpam => 'स्पैम या गुमराहकारी सामग्री';
+
+  @override
+  String get reportReasonInappropriate => 'अनुचित सामग्री';
+
+  @override
+  String get reportReasonFakeProfile => 'नक़्म या डुप्लीकेट प्रोफ़ाइल';
+
+  @override
+  String get reportReasonHarassment => 'उत्पीड़न या दुर्व्यवहार';
+
+  @override
+  String get reportReasonWrongArtist => 'गलत कलाकार';
+
+  @override
+  String get reportReasonOther => 'अन्य';
+
+  @override
+  String get reportNoteLabel => 'नोट (ऐच्छिक)';
+
+  @override
+  String get reportNoteHint => 'अधिक विवरण दें (200 characters तक)';
+
+  @override
+  String get reportSubmit => 'रिपोर्ट जमा करें';
+
+  @override
+  String get reportSubmitted => 'रिपोर्ट जमा हो गई। धन्यवाद।';
+
+  @override
+  String get reportError => 'रिपोर्ट जमा नहीं हो सकी। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get reportReasonRequired => 'कृपया कारण चुनें';
+
+  @override
+  String get adminTitle => 'प्रशासक';
+
+  @override
+  String get adminTabPending => 'सत्यापन का प्रतीक्षा';
+
+  @override
+  String get adminTabReports => 'रिपोर्ट';
+
+  @override
+  String get adminTabHidden => 'छिपे कलाकार';
+
+  @override
+  String get adminVerify => 'सत्यापित करें';
+
+  @override
+  String get adminUnverify => 'सत्यापन हटाएं';
+
+  @override
+  String get adminHide => 'छिपाएं';
+
+  @override
+  String get adminUnhide => 'पुनः दिखाएं';
+
+  @override
+  String get adminNoPending => 'कोई कलाकार सत्यापन का प्रतीक्षा नहीं है।';
+
+  @override
+  String get adminNoReports => 'अभी कोई रिपोर्ट नहीं है।';
+
+  @override
+  String get adminNoHidden => 'कोई छिपा हुआ कलाकार नहीं।';
+
+  @override
+  String get adminLoadMore => 'और देखें';
+
+  @override
+  String get adminLoading => 'लोड हो रहा है...';
+
+  @override
+  String get adminError =>
+      'प्रशासक डेटा लोड नहीं हो सका। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get adminNotAuthorized => 'आप प्रशासक स्क्रीन तक पहुँच नहीं सकते।';
+
+  @override
+  String get adminActionFailed => 'कार्य नहीं हो सका। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get adminVerified => 'सत्यापित';
+
+  @override
+  String get adminHidden => 'छिपा हुआ';
+
+  @override
+  String get adminPending => 'सत्यापन का प्रतीक्षा';
+
+  @override
+  String get adminViewArtist => 'प्रोफ़ाइल देखें';
+
+  @override
+  String get adminNote => 'नोट';
+
+  @override
+  String get adminActionSuccess => 'कार्य पूर्ण हुआ।';
+
+  @override
+  String get settingsAdmin => 'प्रशासक';
 }
