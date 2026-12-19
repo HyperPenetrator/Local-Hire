@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --testTimeout=10000 --runInBand",
-    "test:emulator": "firebase emulators:exec --only firestore --project dhulia-test -- npm test"
+    "test:emulator": "firebase emulators:exec --only firestore \"npm test\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",
