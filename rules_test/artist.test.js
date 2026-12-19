@@ -74,7 +74,9 @@ describe('Artist document rules', () => {
       const otherUser = testEnv.authenticatedContext(otherArtistId);
       const db = otherUser.firestore();
 
-      await artist.firestore().doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, { hidden: true }));
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, { hidden: true }));
+      });
 
       await assertFails(db.doc(`artists/${artistId}`).get());
     });
@@ -83,7 +85,9 @@ describe('Artist document rules', () => {
       const artist = testEnv.authenticatedContext(artistId);
       const db = artist.firestore();
 
-      await db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, { hidden: true }));
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, { hidden: true }));
+      });
 
       await assertSucceeds(db.doc(`artists/${artistId}`).get());
     });

@@ -4,10 +4,11 @@
   "description": "Firestore rules tests for Dhulia",
   "main": "index.js",
   "scripts": {
-    "test": "jest --testTimeout=10000"
+    "test": "jest --testTimeout=10000 --runInBand",
+    "test:emulator": "firebase emulators:exec --only firestore --project dhulia-test -- npm test"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^3.0.0",
+    "@firebase/rules-unit-testing": "^3.0.4",
     "jest": "^29.7.0"
   },
   "jest": {
@@ -15,5 +16,8 @@
     "collectCoverageFrom": [
       "**/*.test.js"
     ]
+  },
+  "dependencies": {
+    "@firebase/firestore": "^4.21.0"
   }
 }

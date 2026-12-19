@@ -29,7 +29,7 @@ describe('Photos subcollection rules', () => {
     name: 'Test Artist',
     nameLower: 'test artist',
     categories: ['bihu'],
-    groupSize: 5,
+    groupSize: 'solo',
     districts: ['kamrup'],
     priceFrom: 5000,
     priceNote: 'negotiable',
@@ -49,8 +49,8 @@ describe('Photos subcollection rules', () => {
 
   const createPhotoDoc = (overrides = {}) => ({
     order: 0,
-    thumb: new Uint8Array(1000),
-    full: new Uint8Array(50000),
+    thumb: 'thumb-data',
+    full: 'full-data',
     createdAt: { seconds: Date.now() / 1000, nanoseconds: 0 },
     ...overrides,
   });
@@ -90,7 +90,9 @@ describe('Photos subcollection rules', () => {
       const otherArtist = testEnv.authenticatedContext(otherArtistId);
       const db = otherArtist.firestore();
 
-      await db.doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 0 }));
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 0 }));
+      });
 
       await assertFails(
         db.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }))
@@ -112,7 +114,7 @@ describe('Photos subcollection rules', () => {
       await db.doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 0 }));
 
       const largePhoto = createPhotoDoc({
-        full: new Uint8Array(200 * 1024),
+        full: 'x'.repeat(200 * 1024),
       });
 
       await assertFails(
@@ -159,10 +161,11 @@ describe('Photos subcollection rules', () => {
     test('other artist cannot update photo', async () => {
       const artist = testEnv.authenticatedContext(artistId);
       const otherArtist = testEnv.authenticatedContext(otherArtistId);
+      const artistDb = artist.firestore();
       const db = otherArtist.firestore();
 
-      await artist.firestore().doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 1 }));
-      await artist.firestore().collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }));
+      await artistDb.doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 1 }));
+      await artistDb.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }));
 
       await assertFails(
         db.collection(`artists/${artistId}/photos`).doc('photo1').update({ order: 1 })
@@ -177,7 +180,7 @@ describe('Photos subcollection rules', () => {
       await db.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }));
 
       await assertFails(
-        db.collection(`artists/${artistId}/photos`).doc('photo1').update({ full: new Uint8Array(200 * 1024) })
+        db.collection(`artists/${artistId}/photos`).doc('photo1').update({ full: 'x'.repeat(200 * 1024) })
       );
     });
 
@@ -208,10 +211,11 @@ describe('Photos subcollection rules', () => {
     test('other artist cannot delete photo', async () => {
       const artist = testEnv.authenticatedContext(artistId);
       const otherArtist = testEnv.authenticatedContext(otherArtistId);
+      const artistDb = artist.firestore();
       const db = otherArtist.firestore();
 
-      await artist.firestore().doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 1 }));
-      await artist.firestore().collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }));
+      await artistDb.doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 1 }));
+      await artistDb.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }));
 
       await assertFails(db.collection(`artists/${artistId}/photos`).doc('photo1').delete());
     });

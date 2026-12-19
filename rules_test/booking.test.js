@@ -70,6 +70,14 @@ describe('Booking document rules', () => {
     ...overrides,
   });
 
+  // Seed a booking in a non-pending state without going through the
+  // rule-enforced create (which correctly requires status == 'pending').
+  const seedBooking = async (overrides = {}) => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc(overrides));
+    });
+  };
+
   const setupArtist = async (uid) => {
     const artist = testEnv.authenticatedContext(uid);
     await artist.firestore().doc(`artists/${uid}`).set(createValidArtistDoc(uid));
@@ -127,9 +135,10 @@ describe('Booking document rules', () => {
     test('customer denied', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
     });
 
     test('artist denied', async () => {
@@ -154,10 +163,11 @@ describe('Booking document rules', () => {
     test('rules evaluated at sync time - invalid status transition rejected', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
       // Simulate queued write with invalid transition
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
     });
   });
 
@@ -178,9 +188,10 @@ describe('Booking document rules', () => {
     test('customer can read their own booking', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertSucceeds(customer.firestore().doc(`bookings/${bookingId}`).get());
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).get());
     });
 
     test('artist can read their booking', async () => {
@@ -204,49 +215,55 @@ describe('Booking document rules', () => {
     test('customer can cancel pending booking', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertSucceeds(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
     });
 
     test('customer can complete accepted booking after event date', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'accepted' });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'accepted' }));
+      const db = customer.firestore();
 
-      await assertSucceeds(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
     });
 
     test('customer can cancel accepted booking', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'accepted' });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'accepted' }));
+      const db = customer.firestore();
 
-      await assertSucceeds(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
     });
 
     test('customer can accept counter offer', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'counter_offered', offeredPrice: 8000 });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'counter_offered', offeredPrice: 8000 }));
+      const db = customer.firestore();
 
-      await assertSucceeds(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'accepted', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'accepted', updatedAt: new Date() }));
     });
 
     test('customer can decline counter offer', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'counter_offered', offeredPrice: 8000 });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'counter_offered', offeredPrice: 8000 }));
+      const db = customer.firestore();
 
-      await assertSucceeds(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'declined', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'declined', updatedAt: new Date() }));
     });
 
     test('customer can cancel counter offered booking', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'counter_offered', offeredPrice: 8000 });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'counter_offered', offeredPrice: 8000 }));
+      const db = customer.firestore();
 
-      await assertSucceeds(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
     });
   });
 
@@ -277,42 +294,47 @@ describe('Booking document rules', () => {
 
     test('artist can complete accepted booking after event date', async () => {
       await setupArtist(artistId);
-      const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'accepted' }));
+      await seedBooking({ status: 'accepted' });
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
 
-      await assertSucceeds(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'completed', updatedAt: new Date() }));
     });
 
     test('artist can cancel accepted booking', async () => {
       await setupArtist(artistId);
-      const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'accepted' }));
+      await seedBooking({ status: 'accepted' });
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
 
-      await assertSucceeds(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
     });
 
     test('artist can accept counter offered booking', async () => {
       await setupArtist(artistId);
-      const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'counter_offered', offeredPrice: 8000 }));
+      await seedBooking({ status: 'counter_offered', offeredPrice: 8000 });
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
 
-      await assertSucceeds(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'accepted', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'accepted', updatedAt: new Date() }));
     });
 
     test('artist can decline counter offered booking', async () => {
       await setupArtist(artistId);
-      const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'counter_offered', offeredPrice: 8000 }));
+      await seedBooking({ status: 'counter_offered', offeredPrice: 8000 });
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
 
-      await assertSucceeds(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'declined', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'declined', updatedAt: new Date() }));
     });
 
     test('artist can cancel counter offered booking', async () => {
       await setupArtist(artistId);
-      const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'counter_offered', offeredPrice: 8000 }));
+      await seedBooking({ status: 'counter_offered', offeredPrice: 8000 });
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
 
-      await assertSucceeds(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
+      await assertSucceeds(db.doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
     });
   });
 
@@ -320,25 +342,28 @@ describe('Booking document rules', () => {
     test('customer cannot accept pending booking', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'accepted', updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'accepted', updatedAt: new Date() }));
     });
 
     test('customer cannot decline pending booking', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'declined', updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'declined', updatedAt: new Date() }));
     });
 
     test('customer cannot counter offer pending booking', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'counter_offered', offeredPrice: 8000, updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'counter_offered', offeredPrice: 8000, updatedAt: new Date() }));
     });
 
     test('artist cannot cancel pending booking', async () => {
@@ -351,28 +376,31 @@ describe('Booking document rules', () => {
 
     test('no transitions from declined', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'declined' });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'declined' }));
+      const db = customer.firestore();
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'pending', updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'pending', updatedAt: new Date() }));
       await assertFails(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'pending', updatedAt: new Date() }));
     });
 
     test('no transitions from completed', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'completed' });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'completed' }));
+      const db = customer.firestore();
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
       await assertFails(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'cancelled', updatedAt: new Date() }));
     });
 
     test('no transitions from cancelled', async () => {
       await setupArtist(artistId);
+      await seedBooking({ status: 'cancelled' });
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc({ status: 'cancelled' }));
+      const db = customer.firestore();
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ status: 'pending', updatedAt: new Date() }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ status: 'pending', updatedAt: new Date() }));
       await assertFails(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'pending', updatedAt: new Date() }));
     });
   });
@@ -381,34 +409,38 @@ describe('Booking document rules', () => {
     test('cannot change customerId after creation', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ customerId: otherCustomerId }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ customerId: otherCustomerId }));
     });
 
     test('cannot change artistId after creation', async () => {
       await setupArtist(artistId);
       await setupArtist(otherArtistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ artistId: otherArtistId }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ artistId: otherArtistId }));
     });
 
     test('cannot change date after creation', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ date: '2026-12-26' }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ date: '2026-12-26' }));
     });
 
     test('cannot change eventType after creation', async () => {
       await setupArtist(artistId);
       const customer = testEnv.authenticatedContext(customerId);
-      await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
+      const db = customer.firestore();
+      await db.doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertFails(customer.firestore().doc(`bookings/${bookingId}`).update({ eventType: 'puja' }));
+      await assertFails(db.doc(`bookings/${bookingId}`).update({ eventType: 'puja' }));
     });
 
     test('can change offeredPrice', async () => {
@@ -416,7 +448,7 @@ describe('Booking document rules', () => {
       const customer = testEnv.authenticatedContext(customerId);
       await customer.firestore().doc(`bookings/${bookingId}`).set(createValidBookingDoc());
 
-      await assertSucceeds(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ offeredPrice: 7000, updatedAt: new Date() }));
+      await assertSucceeds(testEnv.authenticatedContext(artistId).firestore().doc(`bookings/${bookingId}`).update({ status: 'counter_offered', offeredPrice: 7000, updatedAt: new Date() }));
     });
 
     test('can change declineReason', async () => {
