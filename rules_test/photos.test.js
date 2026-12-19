@@ -1,4 +1,6 @@
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
+const firebase = require('firebase/compat/app');
+require('firebase/compat/firestore');
 
 const PROJECT_ID = 'dhulia-test';
 const RULES_PATH = '../firebase/firestore.rules';
@@ -49,8 +51,8 @@ describe('Photos subcollection rules', () => {
 
   const createPhotoDoc = (overrides = {}) => ({
     order: 0,
-    thumb: 'thumb-data',
-    full: 'full-data',
+    thumb: firebase.firestore.Blob.fromUint8Array(new Uint8Array(1000)),
+    full: firebase.firestore.Blob.fromUint8Array(new Uint8Array(50000)),
     createdAt: { seconds: Date.now() / 1000, nanoseconds: 0 },
     ...overrides,
   });
@@ -114,7 +116,7 @@ describe('Photos subcollection rules', () => {
       await db.doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 0 }));
 
       const largePhoto = createPhotoDoc({
-        full: 'x'.repeat(200 * 1024),
+        full: firebase.firestore.Blob.fromUint8Array(new Uint8Array(200 * 1024)),
       });
 
       await assertFails(
@@ -180,7 +182,9 @@ describe('Photos subcollection rules', () => {
       await db.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }));
 
       await assertFails(
-        db.collection(`artists/${artistId}/photos`).doc('photo1').update({ full: 'x'.repeat(200 * 1024) })
+        db.collection(`artists/${artistId}/photos`).doc('photo1').update({
+          full: firebase.firestore.Blob.fromUint8Array(new Uint8Array(200 * 1024))
+        })
       );
     });
 

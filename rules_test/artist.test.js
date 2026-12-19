@@ -127,6 +127,20 @@ describe('Artist document rules', () => {
       await assertFails(db.doc(`artists/${artistId}`).set({ name: 'Test' }));
     });
 
+    test('cannot create artist with verified set to true', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await assertFails(db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, { verified: true })));
+    });
+
+    test('cannot create artist with hidden set to true', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await assertFails(db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, { hidden: true })));
+    });
+
     test('cannot create artist with empty name', async () => {
       const artist = testEnv.authenticatedContext(artistId);
       const db = artist.firestore();

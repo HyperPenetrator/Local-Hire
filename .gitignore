@@ -63,7 +63,6 @@ worker/.dev.vars
 .github/
 .dart_tool/
 prompts/
-rules_test/
 test/
 docs/
 .mcp.json

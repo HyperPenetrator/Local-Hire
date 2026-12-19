@@ -9,13 +9,44 @@ service cloud.firestore {
       allow read: if request.auth != null
         && (request.auth.uid == uid || resource == null || resource.data.get('hidden', false) != true);
 
-      allow create, update: if request.auth != null && (
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['name', 'nameLower', 'categories', 'groupSize', 'districts', 'priceFrom', 'priceNote', 'languages', 'bio', 'videoLinks', 'phone', 'whatsapp', 'unavailableDates'])
+        && request.resource.data.name is string
+        && request.resource.data.nameLower is string
+        && request.resource.data.categories is list
+        && request.resource.data.groupSize is string
+        && request.resource.data.districts is list
+        && request.resource.data.priceFrom is int
+        && request.resource.data.priceNote is string
+        && request.resource.data.languages is list
+        && request.resource.data.bio is string
+        && request.resource.data.videoLinks is list
+        && request.resource.data.phone is string
+        && request.resource.data.whatsapp is string
+        && request.resource.data.unavailableDates is list
+        && (!('verified' in request.resource.data) || request.resource.data.verified == false)
+        && (!('hidden' in request.resource.data) || request.resource.data.hidden == false)
+        && (!('ratingSum' in request.resource.data) || request.resource.data.ratingSum == 0)
+        && (!('ratingCount' in request.resource.data) || request.resource.data.ratingCount == 0)
+        && request.resource.data.bio.size() <= 300
+        && request.resource.data.videoLinks.size() <= 3
+        && (request.resource.data.videoLinks.size() == 0 || isValidVideoLink(request.resource.data.videoLinks[0]))
+        && (request.resource.data.videoLinks.size() <= 1 || isValidVideoLink(request.resource.data.videoLinks[1]))
+        && (request.resource.data.videoLinks.size() <= 2 || isValidVideoLink(request.resource.data.videoLinks[2]))
+        && request.resource.data.categories.size() > 0
+        && request.resource.data.districts.size() > 0
+        && request.resource.data.name.size() > 0
+        && request.resource.data.nameLower == request.resource.data.name.lower()
+        && request.resource.data.priceFrom > 0;
+
+      allow update: if request.auth != null && (
         (request.auth.uid == uid
-          && (!('verified' in request.resource.data) || request.resource.data.verified == (resource == null ? false : resource.data.get('verified', false)))
-          && (!('hidden' in request.resource.data) || request.resource.data.hidden == (resource == null ? false : resource.data.get('hidden', false)))
-          && (!('ratingSum' in request.resource.data) || request.resource.data.ratingSum == (resource == null ? 0 : resource.data.get('ratingSum', 0)))
-          && (!('ratingCount' in request.resource.data) || request.resource.data.ratingCount == (resource == null ? 0 : resource.data.get('ratingCount', 0)))
           && request.resource.data.keys().hasAll(['name', 'nameLower', 'categories', 'groupSize', 'districts', 'priceFrom', 'priceNote', 'languages', 'bio', 'videoLinks', 'phone', 'whatsapp', 'unavailableDates'])
+          && request.resource.data.verified == resource.data.get('verified', false)
+          && request.resource.data.hidden == resource.data.get('hidden', false)
+          && request.resource.data.ratingSum == resource.data.get('ratingSum', 0)
+          && request.resource.data.ratingCount == resource.data.get('ratingCount', 0)
           && request.resource.data.name is string
           && request.resource.data.nameLower is string
           && request.resource.data.categories is list
@@ -58,7 +89,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.auth.uid == artistId
         && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
-        && (request.resource.data.full is bytes || request.resource.data.full is string)
+        && request.resource.data.full is bytes
         && request.resource.data.full.size() <= 150 * 1024
         && exists(/databases/$(database)/documents/artists/$(artistId))
         && (!('photosCount' in get(/databases/$(database)/documents/artists/$(artistId)).data)
@@ -66,7 +97,7 @@ service cloud.firestore {
       allow update: if request.auth != null
         && request.auth.uid == artistId
         && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
-        && (request.resource.data.full is bytes || request.resource.data.full is string)
+        && request.resource.data.full is bytes
         && request.resource.data.full.size() <= 150 * 1024
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if request.auth != null

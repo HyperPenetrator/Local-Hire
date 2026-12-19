@@ -19,5 +19,9 @@
   },
   "dependencies": {
     "@firebase/firestore": "^4.21.0"
+  },
+  "overrides": {
+    "@firebase/component": "0.7.6",
+    "@firebase/app": "0.16.2"
   }
 }
