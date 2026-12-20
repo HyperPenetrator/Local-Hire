@@ -1,4 +1,4 @@
-# Dhulia
+# Local Hire
 
 A folk-artist booking app built with Flutter and Firebase. Customers browse artists, check availability, and request bookings; artists manage their profiles and requests; admins verify artists and moderate content.
 
