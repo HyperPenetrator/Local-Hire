@@ -1,52 +1,100 @@
-# Dhulia: Kilo Code build pack
+# Dhulia
 
-A step-by-step pack for building the Dhulia folk-artist booking app with Kilo Code. It contains the rules file, the split-up spec, and one ready-to-paste prompt per build step.
+A folk-artist booking app built with Flutter and Firebase. Customers browse artists, check availability, and request bookings; artists manage their profiles and requests; admins verify artists and moderate content.
 
-## What is in the pack
+## Tech stack
+
+- Flutter (Dart) for the Android/iOS app
+- Riverpod for state management, GoRouter for navigation
+- Firebase Auth, Cloud Firestore, Cloud Messaging, Crashlytics, and App Check
+- A Cloudflare Worker (`worker/`) for push notifications
+
+No Cloud Functions, no Cloud Storage, and no SMS phone login. Photos are stored as compressed documents in Firestore.
+
+## Features
+
+- Browse, search, and filter artists by availability
+- Artist profiles with compressed photos
+- Date availability and date filtering
+- Booking requests with accept/decline/counter and a WhatsApp handoff
+- Reviews and ratings after completed bookings
+- Favourites and offline support (cached listings, offline banner)
+- Admin: artist verification, hiding artists, and reports
+- Multi-language UI (English, Assamese, Hindi)
+
+## Prerequisites
+
+- Flutter (stable channel) and an Android SDK
+- Node.js 20+ and the Firebase CLI (`npm i -g firebase-tools`) for rules tests
+- Git
+
+## Get running
+
+```bash
+flutter pub get
+flutter run
 ```
-AGENTS.md              rules Kilo follows on every task (keep in the repo root)
-docs/                  the spec, split by topic (07-design-system.md plus design/index.html is the visual target)
-prompts/               15 build prompts, run in order, plus helper templates
+
+`android/app/google-services.json` is committed and must match the Android package `in.hyperpenetrator.artists`.
+
+## Build a release APK
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release --split-per-abi
 ```
-Section numbers inside the docs (like 3.1.2 or 4.5) match across files. The map is at the bottom of AGENTS.md.
 
-## Set up (10 minutes)
-1. Install Flutter (stable), Android Studio with an Android SDK, Node.js 20 or newer, Git, and the Firebase CLI (`npm i -g firebase-tools`).
-2. Create an empty project folder, `git init`, and copy `AGENTS.md`, `docs/` and `prompts/` into it. Commit.
-3. Open the folder in VS Code with the Kilo Code extension.
-4. If your version of Kilo does not pick up `AGENTS.md` by itself, copy it into Kilo's project rules folder (`.kilocode/rules/`; check Kilo's current docs for the exact path).
-5. Put a screenshot of each phone in `docs/design/index.html` into `docs/design/screens/` (see prompt 14). Kilo matches the app to this design.
-6. Decide your Android package name now (for example `in.yourname.dhulia`). Changing it later is painful.
+Outputs (each under 30 MB):
 
-## How to run a step
-1. Open `prompts/NN-name.md`. Do the **Human steps first** (console clicks, keys, devices).
-2. Start a **new Kilo task** for each prompt. This keeps the context small and the output sharper.
-3. Copy the text inside the code block under **Paste into Kilo** and send it. Replace anything in `<angle brackets>`.
-4. Let Kilo finish. Run the **Check yourself** list, review the diff, then commit.
-5. If something fails, use the helpers in `prompts/_templates.md` instead of rewriting the prompt.
+```
+build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+build/app/outputs/flutter-apk/app-x86_64-release.apk
+```
 
-## Order of steps
-| # | Prompt | Result |
+Release builds are signed with the debug keystore (no Play Store signing; use for sideload or internal testing only).
+
+## GitHub Actions
+
+- `.github/workflows/ci.yml` — runs `flutter analyze` and `flutter test` on every push and pull request.
+- `.github/workflows/release-apk.yml` — builds the three per-ABI release APKs on pushes to `main` and on manual dispatch, then uploads them as artifacts.
+
+## Firebase
+
+- Config: `android/app/google-services.json` (package `in.hyperpenetrator.artists`); the `google-services` and Crashlytics Gradle plugins are wired in `android/app/build.gradle.kts`.
+- Security rules: `rules_test/` (npm + Firebase emulator). Run:
+
+```bash
+cd rules_test && npm install
+firebase emulators:exec --only auth,firestore --project dhulia-dev 'npm test'
+```
+
+Free Spark-plan only: no Cloud Functions, no Cloud Storage, no OTP phone login. Push notifications go through a Cloudflare Worker in `worker/`.
+
+## Build-time environment variables
+
+Set with `--dart-define=...` (or in CI). Empty values hide the corresponding Settings row.
+
+| Key | Purpose | Default |
 |---|---|---|
-| 01 | Scaffold | Flutter app, theme, 3 languages, language picker, CI |
-| 02 | Firebase and sign-in | Google Sign-In, App Check, roles, first Firestore rules |
-| 03 | Offline foundation | Connectivity, offline banner, sync states, error handling |
-| 04 | Photo engine | Compression, `PhotoRepository`, photo rules |
-| 05 | Artist profile | Artist creates and edits their profile with photos |
-| 06 | Discovery | Browse, filter, search, artist detail |
-| 07 | Availability | Unavailable dates and date filtering |
-| 08 | Booking flow | Requests, accept/decline/counter, status rules, WhatsApp message |
-| 09 | Push notifications | Cloudflare Worker and FCM |
-| 10 | Reviews | Ratings after completed bookings |
-| 11 | Favourites and offline hardening | Full offline suites |
-| 12 | Admin and reports | Verification, hiding, reports |
-| 13 | Polish and release | Settings, delete account, size check, test builds |
-| 14 | Apply the design | Restyle an existing build to match `docs/design/index.html` (new builds get this from step 01) |
-| 15 | Stitch designs to Flutter | Inventory, decisions, restyle in batches, and real functionality for each new component |
+| `SUPPORT_WHATSAPP_NUMBER` | WhatsApp number for the support link (digits only, e.g. `919876543210`) | empty (row hidden) |
+| `PRIVACY_POLICY_URL` | HTTPS URL of the privacy policy | empty (row hidden) |
+| `APP_VERSION` | Version string shown in Settings | empty |
 
-## Tips
-- Use a strong coding model for steps 02, 08, 09 and 10 (rules and security matter most there).
-- If Kilo offers planning and coding modes, use planning mode first for steps 08 and 09, then switch to coding mode.
-- Never paste real keys or service-account files into a Kilo chat. Prompt 09 shows where secrets go.
-- Commit after every green step. If a step goes wrong, `git reset --hard` and rerun it.
-- Ask a native Assamese and Hindi speaker to review `docs/translation-review.md` (created in step 01) before you publish.
+## Project structure
+
+```
+lib/                 Dart code (features, core, localization)
+android/             Android Gradle project
+assets/              Assets and fonts
+worker/              Cloudflare Worker for push notifications
+test/                Flutter tests
+rules_test/          Firestore/Auth emulator test harness
+.github/workflows/   CI and release workflows
+```
+
+## Committing
+
+Commit after every green step (`flutter analyze` and `flutter test` pass). If a step goes wrong, `git reset --hard` and rerun. Note that `test/` and `.github/` are in `.gitignore` but already tracked, so new files in those directories need `git add -f`.
