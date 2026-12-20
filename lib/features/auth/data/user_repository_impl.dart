@@ -5,8 +5,7 @@ import 'package:dhulia/features/auth/domain/user_repository.dart';
 
 /// Firestore implementation of [UserRepository] for `users/{uid}`.
 class FirestoreUserRepository implements UserRepository {
-  FirestoreUserRepository({required FirebaseFirestore firestore})
-      : _firestore = firestore;
+  FirestoreUserRepository({required this._firestore});
 
   final FirebaseFirestore _firestore;
 

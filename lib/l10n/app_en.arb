@@ -104,6 +104,11 @@
   "savedTitle": "Saved",
   "savedEmpty": "No saved artists yet",
   "savedEmptySubtitle": "Explore artists and save your favorites to view them here.",
+  "favouritesTitle": "Favourites",
+  "favouritesEmpty": "No favourited artists yet",
+  "favouritesEmptySubtitle": "Heart artists you like to see them here.",
+  "favouriteAdd": "Add to favourites",
+  "favouriteRemove": "Remove from favourites",
   "searchHint": "Search artists by name",
   "searchLabel": "Search",
   "filterAll": "All",
@@ -227,8 +232,7 @@
   "writeReview": "Write Review",
   "reviewRatingLabel": "Rating",
   "reviewTextHint": "Share your experience with the artist...",
-  "reviewSubmitted": "Review submitted successfully!"
-,
+  "reviewSubmitted": "Review submitted successfully!",
   "cancelButton": "Cancel",
   "reportTitle": "Report profile",
   "reportReasonLabel": "Reason",
@@ -267,5 +271,15 @@
   "adminViewArtist": "View profile",
   "adminNote": "Note",
   "adminActionSuccess": "Action completed.",
-  "settingsAdmin": "Admin"
+  "settingsAdmin": "Admin",
+  "settingsDeleteAccount": "Delete my account and data",
+  "settingsDeleteAccountConfirm": "This will permanently delete your profile, photos, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?",
+  "settingsDeleteAccountRecentLogin": "Please sign in again before deleting your account.",
+  "supportTitle": "Support",
+  "supportConfiguredSubtitle": "Chat on WhatsApp",
+  "supportNotConfigured": "Not configured yet",
+  "supportWhatsAppMessage": "Hello, I need help with the Dhulia app.",
+  "privacyPolicyTitle": "Privacy policy",
+  "privacyPolicyNotConfigured": "Not configured yet",
+  "appVersionTitle": "App version"
 }

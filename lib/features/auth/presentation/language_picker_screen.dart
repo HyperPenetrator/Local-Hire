@@ -64,7 +64,7 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
                 l10n.chooseLanguage,
                 style: TextStyle(
                   fontFamily: AppFonts.heading,
-                  fontSize: AppTextSizes.headline_sm,
+                  fontSize: AppTextSizes.headlineSm,
                   color: AppColors.ink,
                 ),
               ),

@@ -341,6 +341,22 @@ class AppLocalizationsAs extends AppLocalizations {
       'শিল্পী বিচাৰক আপোনাৰ পছন্দের শিল্পী ত সংরক্ষণ কৰক';
 
   @override
+  String get favouritesTitle => 'পছন্দের শিল্পী';
+
+  @override
+  String get favouritesEmpty => 'কোনো পছন্দের শিল্পী নাই';
+
+  @override
+  String get favouritesEmptySubtitle =>
+      'আপোনাৰ পছন্দৰ শিল্পীসকলক হৃদয় কৰক এখান ত দেখিব।';
+
+  @override
+  String get favouriteAdd => 'পছন্দে যোগ কৰক';
+
+  @override
+  String get favouriteRemove => 'পছন্দ থকা অৰুন কৰক';
+
+  @override
   String get searchHint => 'নাম দি শিল্পী বিচাৰক';
 
   @override
@@ -850,4 +866,37 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get settingsAdmin => 'প্ৰশাসক';
+
+  @override
+  String get settingsDeleteAccount => 'মোৰ অ্যাকাউন্ট আৰু ডাটা মুক পাক';
+
+  @override
+  String get settingsDeleteAccountConfirm =>
+      'এই কাজে আপোনাৰ প্ৰফাইল, ফটো, পছন্দ, ৰিপ\'ৰ্ট আৰু অ্যাকাউন্ট স্থায়ীভাবে মুক হয়ে যাবে। আপোনাৰ বুকিং আৰু ৰিভিউৰ রেকর্ড থাকিব, কিন্তু আপোনাৰ নম্বৰ, লোকেশন আৰু নোট নেওৱা নেকি। এটা পৰা ফের আনি নেৰাব নেকি। চালিব বিচাৰে নেকি?';
+
+  @override
+  String get settingsDeleteAccountRecentLogin =>
+      'অ্যাকাউন্ট মুক পাক লাগি আগে দৰে সাইন ইন কৰক।';
+
+  @override
+  String get supportTitle => 'সহায়তা';
+
+  @override
+  String get supportConfiguredSubtitle => 'হোৱাটছএপত চাট কৰক';
+
+  @override
+  String get supportNotConfigured => 'এখন কনফিগার কৰা নাই';
+
+  @override
+  String get supportWhatsAppMessage =>
+      'নমস্তে, মই ধুলিয়া আপ ভাবায় সাহায্য লাগে।';
+
+  @override
+  String get privacyPolicyTitle => 'গোপনীয়তা নীতি';
+
+  @override
+  String get privacyPolicyNotConfigured => 'এখন কনফিগার কৰা নাই';
+
+  @override
+  String get appVersionTitle => 'অ্যাপ সংস্করণ';
 }

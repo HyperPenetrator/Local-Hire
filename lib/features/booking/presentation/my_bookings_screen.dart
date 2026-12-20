@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:dhulia/core/theme/app_tokens.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';

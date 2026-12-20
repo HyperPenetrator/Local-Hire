@@ -10,9 +10,7 @@ import 'package:dhulia/core/sync/sync_chip.dart';
 import 'package:dhulia/core/sync/sync_state.dart';
 import 'package:dhulia/core/widgets/bottom_navigation.dart';
 import 'package:dhulia/core/widgets/gamosa_band.dart';
-import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
-import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 import 'package:dhulia/core/theme/app_tokens.dart';
 import 'package:dhulia/main.dart' as main;
@@ -21,33 +19,6 @@ class ArtistAvailabilityCalendar extends ConsumerWidget {
   const ArtistAvailabilityCalendar({super.key, required this.artistId});
 
   final String artistId;
-
-  Artist _defaultArtist(String artistId, WidgetRef ref) {
-    final user = ref.read(authControllerProvider).user;
-    final name = (user?.name ?? '').trim().isNotEmpty ? user!.name : 'Artist';
-    return Artist(
-      id: artistId,
-      name: name,
-      nameLower: name.toLowerCase(),
-      categories: const ['categoriesBihuTroupe'],
-      groupSize: 'groupSizeSolo',
-      districts: const ['districtsKamrupMetropolitan'],
-      priceFrom: 1000,
-      priceNote: '',
-      languages: const ['languagesAssamese'],
-      bio: '',
-      coverThumb: null,
-      videoLinks: const [],
-      phone: user?.phone ?? '',
-      whatsapp: user?.phone ?? '',
-      unavailableDates: const [],
-      verified: false,
-      ratingSum: 0,
-      ratingCount: 0,
-      hidden: false,
-      photosCount: 0,
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

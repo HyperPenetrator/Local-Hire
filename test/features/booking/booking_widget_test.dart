@@ -8,14 +8,10 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:dhulia/core/connectivity/connectivity_service.dart';
-import 'package:dhulia/core/widgets.dart';
-import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/features/artists/data/fake_artist_repository.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
-import 'package:dhulia/features/artists/domain/artist_repository.dart';
 import 'package:dhulia/features/booking/data/fake_booking_repository.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
-import 'package:dhulia/features/booking/domain/booking_repository.dart';
 import 'package:dhulia/features/booking/presentation/artist_requests_screen.dart';
 import 'package:dhulia/features/booking/presentation/booking_request_screen.dart';
 import 'package:dhulia/features/booking/presentation/my_bookings_screen.dart';

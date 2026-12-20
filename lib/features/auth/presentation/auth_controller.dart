@@ -8,7 +8,10 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:dhulia/core/routing/locale_controller.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/auth/data/auth_repository_impl.dart';
+import 'package:dhulia/features/auth/data/account_deletion_service.dart';
+import 'package:dhulia/features/auth/data/firestore_account_repository.dart';
 import 'package:dhulia/features/auth/data/user_repository_impl.dart';
+import 'package:dhulia/features/auth/domain/account_repository.dart';
 import 'package:dhulia/features/auth/domain/auth_repository.dart';
 import 'package:dhulia/features/auth/domain/user_model.dart';
 import 'package:dhulia/features/auth/domain/user_repository.dart';
@@ -97,7 +100,7 @@ class AuthController extends Notifier<AuthState> {
         );
         try {
           await _userRepo.createUser(user: created);
-        } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
+        } catch (_) {}
         state = AuthState(user: created, isLoading: false);
       } else {
         if (existing.role == UserRole.artist) {
@@ -162,7 +165,7 @@ class AuthController extends Notifier<AuthState> {
         );
         await artistRepo.createArtist(artistId: uid, artist: defaultArtist);
       }
-    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
+    } catch (_) {}
   }
 
   Future<void> updateRole(UserRole role) async {
@@ -173,7 +176,7 @@ class AuthController extends Notifier<AuthState> {
       if (role == UserRole.artist) {
         await _ensureArtistDocExists(user.uid, user.name);
       }
-    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
+    } catch (_) {}
     state = state.copyWith(user: user.copyWith(role: role));
   }
 
@@ -188,7 +191,7 @@ class AuthController extends Notifier<AuthState> {
       if (role == UserRole.artist) {
         await _ensureArtistDocExists(user.uid, name);
       }
-    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
+    } catch (_) {}
     state = state.copyWith(user: user.copyWith(name: name, role: role));
   }
 
@@ -197,7 +200,7 @@ class AuthController extends Notifier<AuthState> {
     if (user == null) return;
     try {
       await _userRepo.updateUser(uid: user.uid, data: {'phone': phone});
-    } catch (e, stack) { print("ENSURE ARTIST ERROR: $e\n$stack"); }
+    } catch (_) {}
     state = state.copyWith(user: user.copyWith(phone: phone));
   }
 }
@@ -212,6 +215,18 @@ final userRepositoryProvider =
     Provider<UserRepository>((ref) => FirestoreUserRepository(
           firestore: FirebaseFirestore.instance,
         ));
+
+final accountRepositoryProvider =
+    Provider<AccountRepository>((ref) => FirestoreAccountRepository(
+          firestore: FirebaseFirestore.instance,
+        ));
+
+final accountDeletionServiceProvider = Provider<AccountDeletionService>((ref) {
+  return AccountDeletionService(
+    auth: ref.read(authRepositoryProvider),
+    data: ref.read(accountRepositoryProvider),
+  );
+});
 
 final authControllerProvider =
     NotifierProvider<AuthController, AuthState>(AuthController.new);

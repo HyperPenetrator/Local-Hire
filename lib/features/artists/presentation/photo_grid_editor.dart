@@ -242,7 +242,7 @@ class _PhotoSlotState extends State<_PhotoSlot> {
             height: 96,
             fit: BoxFit.cover,
             gaplessPlayback: true,
-            errorBuilder: (_, __, ___) => Container(
+            errorBuilder: (_, _, _) => Container(
               width: 96,
               height: 96,
               color: AppColors.sand,
@@ -275,10 +275,10 @@ class _PhotoSlotState extends State<_PhotoSlot> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ClipRRect(
-              borderRadius: AppRadii.DEFAULT,
-              child: image,
-            ),
+             ClipRRect(
+               borderRadius: AppRadii.defaultRadius,
+               child: image,
+             ),
             Positioned(
               top: 4,
               left: 4,

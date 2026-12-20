@@ -1,4 +1,3 @@
-import 'package:dhulia/core/routing/app_router.dart';
 import 'package:dhulia/core/routing/locale_controller.dart';
 import 'package:dhulia/core/connectivity/connectivity_service.dart';
 import 'package:dhulia/features/artists/data/fake_artist_repository.dart';
@@ -6,7 +5,6 @@ import 'package:dhulia/features/auth/data/fake_auth_repository.dart';
 import 'package:dhulia/features/auth/data/fake_user_repository.dart';
 import 'package:dhulia/features/auth/domain/user_model.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
-import 'package:dhulia/features/auth/presentation/phone_entry_screen.dart';
 import 'package:dhulia/features/auth/presentation/role_selection_screen.dart';
 import 'package:dhulia/features/auth/presentation/sign_in_screen.dart';
 import 'package:dhulia/features/artists/presentation/customer_home_screen.dart';

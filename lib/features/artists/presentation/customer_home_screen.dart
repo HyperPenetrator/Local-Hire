@@ -244,7 +244,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
           return Wrap(spacing: 6, runSpacing: 6, children: filters);
         },
         loading: () => const SizedBox.shrink(),
-        error: (_, __) => const SizedBox.shrink(),
+        error: (_, _) => const SizedBox.shrink(),
       ),
     );
   }

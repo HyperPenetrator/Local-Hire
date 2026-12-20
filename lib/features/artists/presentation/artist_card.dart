@@ -2,13 +2,22 @@ import 'package:flutter/material.dart';
 
 import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
+import 'package:dhulia/features/favourites/presentation/favourite_heart.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
 class ArtistCard extends StatelessWidget {
-  const ArtistCard({super.key, required this.artist, this.onTap});
+  const ArtistCard({
+    super.key,
+    required this.artist,
+    this.onTap,
+    this.isFavourite,
+    this.onToggleFavourite,
+  });
 
   final Artist artist;
   final VoidCallback? onTap;
+  final bool? isFavourite;
+  final VoidCallback? onToggleFavourite;
 
   @override
   Widget build(BuildContext context) {
@@ -28,27 +37,40 @@ class ArtistCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: hasPhoto
-                  ? Image.memory(
-                      artist.coverThumb!,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                    )
-                  : Container(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      alignment: Alignment.center,
-                      child: Icon(
-                        _categoryIcon(
-                          artist.categories.isNotEmpty
-                              ? artist.categories.first
-                              : null,
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: hasPhoto
+                      ? Image.memory(
+                          artist.coverThumb!,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                        )
+                      : Container(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          alignment: Alignment.center,
+                          child: Icon(
+                            _categoryIcon(
+                              artist.categories.isNotEmpty
+                                  ? artist.categories.first
+                                  : null,
+                            ),
+                            size: 32,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                        size: 32,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                ),
+                if (isFavourite != null && onToggleFavourite != null)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: FavouriteHeart(
+                      isFavourited: isFavourite ?? false,
+                      onTap: onToggleFavourite,
                     ),
+                  ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),

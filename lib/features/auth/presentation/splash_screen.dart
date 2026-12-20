@@ -31,7 +31,7 @@ class SplashScreen extends StatelessWidget {
                       fontFamily: AppFonts.heading,
                       fontSize: AppTextSizes.wordmark,
                       fontWeight: FontWeight.bold,
-                      height: AppLineHeights.display_lg,
+                      height: AppLineHeights.displayLg,
                       color: AppColors.red,
                     ),
                     textAlign: TextAlign.center,

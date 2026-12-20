@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dhulia/core/errors/app_error.dart';
+import 'package:dhulia/core/errors/crashlytics_reporter.dart';
 import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/core/utils/write_optimistic.dart';
 import 'package:dhulia/features/artists/domain/artist_filter.dart';
@@ -9,11 +11,13 @@ class FirestoreArtistRepository implements ArtistRepository {
   static const int _kPageSize = 20;
 
   FirestoreArtistRepository({
-    required FirebaseFirestore firestore,
+    required this._firestore,
+    CrashlyticsReporter? reporter,
     IdGenerator? idGenerator,
-  }) : _firestore = firestore;
+  }) : _reporter = reporter ?? const NoopCrashlyticsReporter();
 
   final FirebaseFirestore _firestore;
+  final CrashlyticsReporter _reporter;
 
   DocumentReference<Map<String, dynamic>> _artistRef(String artistId) {
     return _firestore.collection('artists').doc(artistId);
@@ -31,7 +35,8 @@ class FirestoreArtistRepository implements ArtistRepository {
           yield lastArtist;
         }
       }
-    } catch (_) {
+    } catch (error) {
+      _reporter.reportNonFatal(mapFirebaseException(error), screen: 'artist');
       yield lastArtist;
     }
   }
@@ -42,7 +47,8 @@ class FirestoreArtistRepository implements ArtistRepository {
       final snapshot = await _artistRef(artistId).get();
       if (!snapshot.exists) return null;
       return Artist.fromMap(snapshot.id, snapshot.data()!);
-    } catch (_) {
+    } catch (error) {
+      _reporter.reportNonFatal(mapFirebaseException(error), screen: 'artist');
       return null;
     }
   }
@@ -94,7 +100,8 @@ class FirestoreArtistRepository implements ArtistRepository {
     } catch (_) {
       try {
         snapshot = await query.get(const GetOptions(source: Source.cache));
-      } catch (_) {
+      } catch (error) {
+        _reporter.reportNonFatal(mapFirebaseException(error), screen: 'artists');
         return const ArtistPage(artists: [], lastCursor: null, hasMore: false);
       }
     }
@@ -131,7 +138,7 @@ class FirestoreArtistRepository implements ArtistRepository {
     required Artist artist,
   }) async {
     final data = artist.toMap();
-    await _artistRef(artistId).set(data);
+    await reportAppErrors(_reporter, 'artist', () => _artistRef(artistId).set(data));
   }
 
   @override
@@ -152,8 +159,11 @@ class FirestoreArtistRepository implements ArtistRepository {
           .toLowerCase();
     }
 
-    print("UPDATING ARTIST: $filteredData");
-    await _artistRef(artistId).set(filteredData, SetOptions(merge: true));
+    await reportAppErrors(
+      _reporter,
+      'artist',
+      () => _artistRef(artistId).set(filteredData, SetOptions(merge: true)),
+    );
   }
 
   @override
@@ -187,9 +197,13 @@ class FirestoreArtistRepository implements ArtistRepository {
       );
       await createArtist(artistId: artistId, artist: defaultArtist);
     } else {
-      await _artistRef(artistId).update({
-        'unavailableDates': FieldValue.arrayUnion([date]),
-      });
+await reportAppErrors(
+          _reporter,
+          'artist',
+          () => _artistRef(artistId).update({
+            'unavailableDates': FieldValue.arrayUnion([date]),
+          }),
+        );
     }
   }
 
@@ -200,9 +214,13 @@ class FirestoreArtistRepository implements ArtistRepository {
   }) async {
     final doc = await _artistRef(artistId).get();
     if (doc.exists) {
-      await _artistRef(artistId).update({
-        'unavailableDates': FieldValue.arrayRemove([date]),
-      });
+      await reportAppErrors(
+        _reporter,
+        'artist',
+        () => _artistRef(artistId).update({
+          'unavailableDates': FieldValue.arrayRemove([date]),
+        }),
+      );
     }
   }
 

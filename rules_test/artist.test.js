@@ -206,6 +206,24 @@ describe('Artist document rules', () => {
       })));
     });
 
+    test('can create artist with valid m.youtube.com link', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await assertSucceeds(db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, {
+        videoLinks: ['https://m.youtube.com/watch?v=abc123']
+      })));
+    });
+
+    test('can create artist with valid www.youtube.com link', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await assertSucceeds(db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, {
+        videoLinks: ['https://www.youtube.com/watch?v=abc123']
+      })));
+    });
+
     test('can create artist with valid youtu.be link', async () => {
       const artist = testEnv.authenticatedContext(artistId);
       const db = artist.firestore();
@@ -230,6 +248,24 @@ describe('Artist document rules', () => {
 
       await assertSucceeds(db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, {
         videoLinks: ['https://facebook.com/video/abc123']
+      })));
+    });
+
+    test('cannot create artist with youtube.com.evil.com (host not anchored)', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await assertFails(db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, {
+        videoLinks: ['https://youtube.com.evil.com/x']
+      })));
+    });
+
+    test('cannot create artist with evil.com query param youtube.com', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await assertFails(db.doc(`artists/${artistId}`).set(createValidArtistDoc(artistId, {
+        videoLinks: ['https://evil.com/?u=youtube.com']
       })));
     });
 

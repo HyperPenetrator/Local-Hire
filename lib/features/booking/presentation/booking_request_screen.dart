@@ -45,7 +45,6 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
   String? _selectedEventType;
   String? _selectedDistrict;
   bool _isSubmitting = false;
-  String? _bookingId;
   String? _whatsAppUrl;
   OptimisticWriteResult<Booking>? _writeResult;
   bool _showToast = false;
@@ -185,7 +184,6 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
       }
 
       final bookingId = const IdGenerator().generate();
-      _bookingId = bookingId;
 
       final booking = Booking(
         id: bookingId,
@@ -217,7 +215,6 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
           }
         },
         onError: (error) {
-          print("BOOKING ERROR: $error");
           if (mounted) {
             final message = error is AppError
                 ? error.localizedMessage(AppLocalizations.of(context))
@@ -230,8 +227,7 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
           }
         },
       );
-    } catch (e, stack) {
-      print("BOOKING EXCEPTION: $e\n$stack");
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).errorUnknown)),
@@ -714,9 +710,12 @@ class _BookingForm extends StatelessWidget {
             ),
           ),
           validator: (value) {
-            if (value?.trim().isEmpty ?? true)
+            if (value?.trim().isEmpty ?? true) {
               return l10n.bookingRequestAudienceHint;
-            if (int.tryParse(value!) == null) return 'Enter a valid number';
+            }
+            if (int.tryParse(value!) == null) {
+              return 'Enter a valid number';
+            }
             return null;
           },
         ),

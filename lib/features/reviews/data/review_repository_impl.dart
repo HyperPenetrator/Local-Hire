@@ -4,8 +4,7 @@ import '../domain/review_model.dart';
 import '../domain/review_repository.dart';
 
 class FirestoreReviewRepository implements ReviewRepository {
-  FirestoreReviewRepository({required FirebaseFirestore firestore})
-      : _firestore = firestore;
+  FirestoreReviewRepository({required this._firestore});
 
   final FirebaseFirestore _firestore;
 

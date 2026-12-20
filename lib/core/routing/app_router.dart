@@ -15,8 +15,8 @@ import 'package:dhulia/features/artists/presentation/artist_availability_calenda
 import 'package:dhulia/features/artists/presentation/artist_detail_screen.dart';
 import 'package:dhulia/features/artists/presentation/customer_home_screen.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
-import 'package:dhulia/features/artists/presentation/saved_artists_screen.dart';
 import 'package:dhulia/features/admin/presentation/admin_screen.dart';
+import 'package:dhulia/features/favourites/presentation/favourites_screen.dart';
 import 'package:dhulia/features/booking/presentation/artist_requests_screen.dart';
 import 'package:dhulia/features/booking/presentation/booking_request_screen.dart';
 import 'package:dhulia/features/booking/presentation/my_bookings_screen.dart';
@@ -70,7 +70,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.saved,
-        builder: (context, state) => const SavedArtistsScreen(),
+        builder: (context, state) => const FavouritesScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,
@@ -196,10 +196,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 
-  ref.listen(localeControllerProvider, (_, __) {
+  ref.listen(localeControllerProvider, (_, _) {
     router?.refresh();
   });
-  ref.listen(authControllerProvider, (_, __) {
+  ref.listen(authControllerProvider, (_, _) {
     router?.refresh();
   });
 

@@ -6,11 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dhulia/core/errors/app_error.dart';
+import 'package:dhulia/core/theme/app_tokens.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/features/admin/presentation/admin_providers.dart';
 import 'package:dhulia/features/admin/presentation/report_artist_dialog.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
+import 'package:dhulia/features/favourites/presentation/favourites_provider.dart';
+import 'package:dhulia/features/favourites/presentation/favourite_heart.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/photo_model.dart';
@@ -26,6 +29,7 @@ class ArtistDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final artistAsync = ref.watch(artistProfileProvider(artistId));
     final photosAsync = ref.watch(artistPhotosProvider(artistId));
+    final favouriteIds = ref.watch(favouriteArtistIdsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.bone,
@@ -35,7 +39,7 @@ class ArtistDetailScreen extends ConsumerWidget {
           elevation: 0,
           scrolledUnderElevation: 0,
         ),
-        error: (_, __) => AppBar(
+        error: (_, _) => AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
@@ -70,6 +74,8 @@ class ArtistDetailScreen extends ConsumerWidget {
             artist: artist,
             photosAsync: photosAsync,
             artistId: artistId,
+            isFavourite: favouriteIds.valueOrNull?.contains(artistId) ?? false,
+            onToggleFavourite: () => toggleFavourite(ref, artistId),
             onReport: () {
               final uid = ref.read(authControllerProvider).user?.uid;
               if (uid == null) return;
@@ -133,12 +139,16 @@ class DetailContent extends StatelessWidget {
     required this.artist,
     required this.photosAsync,
     required this.artistId,
+    this.isFavourite = false,
+    this.onToggleFavourite,
     this.onReport,
   });
 
   final Artist artist;
   final AsyncValue<List<Photo>> photosAsync;
   final String artistId;
+  final bool isFavourite;
+  final VoidCallback? onToggleFavourite;
   final VoidCallback? onReport;
 
   @override
@@ -166,34 +176,39 @@ class DetailContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-      children: [
-        Expanded(
-          child: Text(
-            artist.name,
-            style: TextStyle(
-              fontFamily: AppFonts.heading,
-              fontSize: AppTextSizes.artistNameDetail,
-              fontWeight: FontWeight.w700,
-              color: AppColors.ink,
-              height: AppLineHeights.headline_mg,
-            ),
-          ),
-        ),
-        if (artist.verified) const VerifiedBadge(),
-        if (onReport != null)
-          SmallQuietButton(
-            onPressed: onReport,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.flag_outlined, size: 16),
-                const SizedBox(width: 4),
-                Text(l10n.reportTitle),
-              ],
-            ),
-          ),
-      ],
-    ),
+                      children: [
+                        Expanded(
+                          child: Text(
+                            artist.name,
+                            style: TextStyle(
+                              fontFamily: AppFonts.heading,
+                              fontSize: AppTextSizes.artistNameDetail,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                              height: AppLineHeights.headlineMd,
+                            ),
+                          ),
+                        ),
+                        if (artist.verified) const VerifiedBadge(),
+                        if (onReport != null)
+                          SmallQuietButton(
+                            onPressed: onReport,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.flag_outlined, size: 16),
+                                const SizedBox(width: 4),
+                                Text(l10n.reportTitle),
+                              ],
+                            ),
+                          ),
+                        if (isFavourite || onToggleFavourite != null)
+                          FavouriteHeart(
+                            isFavourited: isFavourite,
+                            onTap: onToggleFavourite,
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
@@ -394,10 +409,10 @@ class PhotoHero extends ConsumerStatefulWidget {
   final int gradientIndex;
 
   @override
-  _PhotoHeroState createState() => _PhotoHeroState();
+  PhotoHeroState createState() => PhotoHeroState();
 }
 
-class _PhotoHeroState extends ConsumerState<PhotoHero> {
+class PhotoHeroState extends ConsumerState<PhotoHero> {
   int _page = 0;
 
   @override
@@ -441,7 +456,7 @@ class _PhotoHeroState extends ConsumerState<PhotoHero> {
               );
             },
             loading: () => HeroPhotoPlaceholder(),
-            error: (_, __) => HeroPhotoPlaceholder(),
+            error: (_, _) => HeroPhotoPlaceholder(),
           ),
           Positioned(
             top: 10,

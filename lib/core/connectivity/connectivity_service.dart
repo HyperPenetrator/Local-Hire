@@ -53,8 +53,7 @@ class ConnectivityService {
   Future<bool> checkOnce() async {
     try {
       final results = await connectivity.checkConnectivity();
-      if (results == null) return true;
-      return _reachabilityCheck(results);
+      return await _reachabilityCheck(results);
     } catch (_) {
       return true;
     }

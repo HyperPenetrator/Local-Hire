@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
-import 'package:dhulia/features/booking/domain/booking_repository.dart';
 import 'package:dhulia/features/booking/data/fake_booking_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 

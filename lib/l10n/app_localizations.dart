@@ -721,6 +721,36 @@ abstract class AppLocalizations {
   /// **'Explore artists and save your favorites to view them here.'**
   String get savedEmptySubtitle;
 
+  /// No description provided for @favouritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get favouritesTitle;
+
+  /// No description provided for @favouritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favourited artists yet'**
+  String get favouritesEmpty;
+
+  /// No description provided for @favouritesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart artists you like to see them here.'**
+  String get favouritesEmptySubtitle;
+
+  /// No description provided for @favouriteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get favouriteAdd;
+
+  /// No description provided for @favouriteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get favouriteRemove;
+
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
@@ -1698,6 +1728,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Admin'**
   String get settingsAdmin;
+
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account and data'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsDeleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete your profile, photos, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?'**
+  String get settingsDeleteAccountConfirm;
+
+  /// No description provided for @settingsDeleteAccountRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again before deleting your account.'**
+  String get settingsDeleteAccountRecentLogin;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportTitle;
+
+  /// No description provided for @supportConfiguredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat on WhatsApp'**
+  String get supportConfiguredSubtitle;
+
+  /// No description provided for @supportNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured yet'**
+  String get supportNotConfigured;
+
+  /// No description provided for @supportWhatsAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, I need help with the Dhulia app.'**
+  String get supportWhatsAppMessage;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured yet'**
+  String get privacyPolicyNotConfigured;
+
+  /// No description provided for @appVersionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get appVersionTitle;
 }
 
 class _AppLocalizationsDelegate

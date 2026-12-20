@@ -42,7 +42,7 @@ class AppColors {
 class AppRadii {
   static const BorderRadius xs = BorderRadius.all(Radius.circular(4));
   static const BorderRadius sm = BorderRadius.all(Radius.circular(6));
-  static const BorderRadius DEFAULT = BorderRadius.all(Radius.circular(10));
+  static const BorderRadius defaultRadius = BorderRadius.all(Radius.circular(10));
   static const BorderRadius md = BorderRadius.all(Radius.circular(12));
   static const BorderRadius lg = BorderRadius.all(Radius.circular(14));
   static const BorderRadius xl = BorderRadius.all(Radius.circular(22));
@@ -96,26 +96,26 @@ class AppSpacing {
 }
 
 class AppTextSizes {
-  static const double display_lg = 30;
-  static const double display_lg_lineHeight = 36;
-  static const double headline_lg = 24;
-  static const double headline_lg_lineHeight = 28;
-  static const double headline_md = 21;
-  static const double headline_mg_lineHeight = 26;
-  static const double headline_sm = 20;
-  static const double headline_sm_lineHeight = 24;
-  static const double title_md = 16;
-  static const double title_md_lineHeight = 20;
-  static const double body_md = 16;
-  static const double body_md_lineHeight = 24;
-  static const double body_sm = 15;
-  static const double body_sm_lineHeight = 21;
-  static const double label_lg = 15;
-  static const double label_lg_lineHeight = 20;
-  static const double label_md = 14;
-  static const double label_md_lineHeight = 18;
-  static const double label_sm = 13;
-  static const double label_sm_lineHeight = 16;
+  static const double displayLg = 30;
+  static const double displayLgLineHeight = 36;
+  static const double headlineLg = 24;
+  static const double headlineLgLineHeight = 28;
+  static const double headlineMd = 21;
+  static const double headlineMdLineHeight = 26;
+  static const double headlineSm = 20;
+  static const double headlineSmLineHeight = 24;
+  static const double titleMd = 16;
+  static const double titleMdLineHeight = 20;
+  static const double bodyMd = 16;
+  static const double bodyMdLineHeight = 24;
+  static const double bodySm = 15;
+  static const double bodySmLineHeight = 21;
+  static const double labelLg = 15;
+  static const double labelLgLineHeight = 20;
+  static const double labelMd = 14;
+  static const double labelMdLineHeight = 18;
+  static const double labelSm = 13;
+  static const double labelSmLineHeight = 16;
   static const double wordmark = 30;
   static const double screenTitle = 20;
   static const double artistNameDetail = 21;
@@ -133,12 +133,12 @@ class AppTextSizes {
 }
 
 class AppLineHeights {
-  static const double display_lg = 1.2;
-  static const double headline_lg = 1.4;
-  static const double headline_mg = 1.3;
-  static const double headline_sm = 1.2;
-  static const double title_md = 1.2;
-  static const double title_mg = 1.3;
+  static const double displayLg = 1.2;
+  static const double headlineLg = 1.4;
+  static const double headlineMd = 1.3;
+  static const double headlineSm = 1.2;
+  static const double titleMd = 1.2;
+  static const double titleMg = 1.3;
   static const double screenTitle = 1.2;
   static const double body = 1.4;
   static const double bodySmall = 1.2;

@@ -338,6 +338,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Explore artists and save your favorites to view them here.';
 
   @override
+  String get favouritesTitle => 'Favourites';
+
+  @override
+  String get favouritesEmpty => 'No favourited artists yet';
+
+  @override
+  String get favouritesEmptySubtitle =>
+      'Heart artists you like to see them here.';
+
+  @override
+  String get favouriteAdd => 'Add to favourites';
+
+  @override
+  String get favouriteRemove => 'Remove from favourites';
+
+  @override
   String get searchHint => 'Search artists by name';
 
   @override
@@ -841,4 +857,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAdmin => 'Admin';
+
+  @override
+  String get settingsDeleteAccount => 'Delete my account and data';
+
+  @override
+  String get settingsDeleteAccountConfirm =>
+      'This will permanently delete your profile, photos, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?';
+
+  @override
+  String get settingsDeleteAccountRecentLogin =>
+      'Please sign in again before deleting your account.';
+
+  @override
+  String get supportTitle => 'Support';
+
+  @override
+  String get supportConfiguredSubtitle => 'Chat on WhatsApp';
+
+  @override
+  String get supportNotConfigured => 'Not configured yet';
+
+  @override
+  String get supportWhatsAppMessage =>
+      'Hello, I need help with the Dhulia app.';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy policy';
+
+  @override
+  String get privacyPolicyNotConfigured => 'Not configured yet';
+
+  @override
+  String get appVersionTitle => 'App version';
 }

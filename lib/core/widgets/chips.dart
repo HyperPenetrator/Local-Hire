@@ -167,9 +167,6 @@ class StatusPillAmber extends StatelessWidget {
   final String label;
   final IconData? icon;
 
-  Color get _backgroundColor => AppColors.amber;
-  Color get _textColor => AppColors.amberText;
-
   @override
   Widget build(BuildContext context) {
     return StatusPill(
@@ -190,9 +187,6 @@ class StatusPillRiverTint extends StatelessWidget {
   final String label;
   final IconData? icon;
 
-  Color get _backgroundColor => AppColors.riverTint;
-  Color get _textColor => AppColors.river;
-
   @override
   Widget build(BuildContext context) {
     return StatusPill(
@@ -212,9 +206,6 @@ class StatusPillSand extends StatelessWidget {
 
   final String label;
   final IconData? icon;
-
-  Color get _backgroundColor => AppColors.sand;
-  Color get _textColor => AppColors.muted;
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,4 @@
 import 'package:dhulia/core/connectivity/connectivity_service.dart';
-import 'package:dhulia/core/routing/app_router.dart';
 import 'package:dhulia/core/routing/locale_controller.dart';
 import 'package:dhulia/features/auth/data/fake_auth_repository.dart';
 import 'package:dhulia/features/auth/data/fake_user_repository.dart';

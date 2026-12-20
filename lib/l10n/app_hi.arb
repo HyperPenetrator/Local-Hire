@@ -104,6 +104,11 @@
   "savedTitle": "सहेजे गए",
   "savedEmpty": "कोई सहेजे गए कलाकार नहीं",
   "savedEmptySubtitle": "कलाकार देखें और अपने पसंदीदा को यहां सहेजें।",
+  "favouritesTitle": "पसंदीदा",
+  "favouritesEmpty": "कोई पसंदीदा कलाकार नहीं",
+  "favouritesEmptySubtitle": "जिन कलाकारों को पसंद करें उन्हें हार्ट करें ताकि यहां देख सकें।",
+  "favouriteAdd": "पसंदीदा में जोड़ें",
+  "favouriteRemove": "पसंदीदा से हटाएं",
   "searchHint": "नाम द्वारा कलाकार खोजें",
   "searchLabel": "खोजें",
   "filterAll": "सब",
@@ -227,8 +232,7 @@
   "writeReview": "समीक्षा लिखें",
   "reviewRatingLabel": "रेटिंग",
   "reviewTextHint": "कलाकार के साथ अपना अनुभव साझा करें...",
-  "reviewSubmitted": "समीक्षा सफलतापूर्वक सबमिट की गई!"
-,
+  "reviewSubmitted": "समीक्षा सफलतापूर्वक सबमिट की गई!",
   "cancelButton": "रद्द करें",
   "reportTitle": "प्रोफ़ाइल रिपोर्ट करें",
   "reportReasonLabel": "कारण",
@@ -267,5 +271,15 @@
   "adminViewArtist": "प्रोफ़ाइल देखें",
   "adminNote": "नोट",
   "adminActionSuccess": "कार्य पूर्ण हुआ।",
-  "settingsAdmin": "प्रशासक"
+  "settingsAdmin": "प्रशासक",
+  "settingsDeleteAccount": "मेरा खाता और डेटा हटाएं",
+  "settingsDeleteAccountConfirm": "यह आपका प्रोफ़ाइल, फोटो, पसंदीदा, रिपोर्ट और खाता स्थायी रूप से हटा देगा। आपकी बुकिंग और समीक्षा रिकॉर्ड रखे जाएंगे, लेकिन आपके व्यक्तिगत विवरण (फ़ोन, स्थान, नोट) हटा दिए जाएंगे। इसे पूर्ववत नहीं किया जा सकता। जारी रखें?",
+  "settingsDeleteAccountRecentLogin": "खाता हटाने से पहले कृपया पुनः साइन इन करें।",
+  "supportTitle": "सहायता",
+  "supportConfiguredSubtitle": "WhatsApp पर चैट करें",
+  "supportNotConfigured": "अभी तक कॉन्फ़िगर नहीं किया गया",
+  "supportWhatsAppMessage": "नमस्ते, मुझे धूलिया ऐप में मदद चाहिए।",
+  "privacyPolicyTitle": "गोपनीयता नीति",
+  "privacyPolicyNotConfigured": "अभी तक कॉन्फ़िगर नहीं किया गया",
+  "appVersionTitle": "ऐप संस्करण"
 }

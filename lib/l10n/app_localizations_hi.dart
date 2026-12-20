@@ -339,6 +339,22 @@ class AppLocalizationsHi extends AppLocalizations {
       'कलाकार देखें और अपने पसंदीदा को यहां सहेजें।';
 
   @override
+  String get favouritesTitle => 'पसंदीदा';
+
+  @override
+  String get favouritesEmpty => 'कोई पसंदीदा कलाकार नहीं';
+
+  @override
+  String get favouritesEmptySubtitle =>
+      'जिन कलाकारों को पसंद करें उन्हें हार्ट करें ताकि यहां देख सकें।';
+
+  @override
+  String get favouriteAdd => 'पसंदीदा में जोड़ें';
+
+  @override
+  String get favouriteRemove => 'पसंदीदा से हटाएं';
+
+  @override
   String get searchHint => 'नाम द्वारा कलाकार खोजें';
 
   @override
@@ -847,4 +863,36 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsAdmin => 'प्रशासक';
+
+  @override
+  String get settingsDeleteAccount => 'मेरा खाता और डेटा हटाएं';
+
+  @override
+  String get settingsDeleteAccountConfirm =>
+      'यह आपका प्रोफ़ाइल, फोटो, पसंदीदा, रिपोर्ट और खाता स्थायी रूप से हटा देगा। आपकी बुकिंग और समीक्षा रिकॉर्ड रखे जाएंगे, लेकिन आपके व्यक्तिगत विवरण (फ़ोन, स्थान, नोट) हटा दिए जाएंगे। इसे पूर्ववत नहीं किया जा सकता। जारी रखें?';
+
+  @override
+  String get settingsDeleteAccountRecentLogin =>
+      'खाता हटाने से पहले कृपया पुनः साइन इन करें।';
+
+  @override
+  String get supportTitle => 'सहायता';
+
+  @override
+  String get supportConfiguredSubtitle => 'WhatsApp पर चैट करें';
+
+  @override
+  String get supportNotConfigured => 'अभी तक कॉन्फ़िगर नहीं किया गया';
+
+  @override
+  String get supportWhatsAppMessage => 'नमस्ते, मुझे धूलिया ऐप में मदद चाहिए।';
+
+  @override
+  String get privacyPolicyTitle => 'गोपनीयता नीति';
+
+  @override
+  String get privacyPolicyNotConfigured => 'अभी तक कॉन्फ़िगर नहीं किया गया';
+
+  @override
+  String get appVersionTitle => 'ऐप संस्करण';
 }

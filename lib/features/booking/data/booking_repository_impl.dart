@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dhulia/core/errors/app_error.dart';
+import 'package:dhulia/core/errors/crashlytics_reporter.dart';
 import 'package:dhulia/core/utils/id_generator.dart';
 import 'package:dhulia/core/utils/write_optimistic.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
@@ -8,13 +10,15 @@ class FirestoreBookingRepository implements BookingRepository {
   static const int _kPageSize = 20;
 
   FirestoreBookingRepository({
-    required FirebaseFirestore firestore,
+    required this._firestore,
+    CrashlyticsReporter? reporter,
     IdGenerator? idGenerator,
-  }) : _firestore = firestore,
-       _idGenerator = idGenerator ?? const IdGenerator();
+  })  : _idGenerator = idGenerator ?? const IdGenerator(),
+        _reporter = reporter ?? const NoopCrashlyticsReporter();
 
   final FirebaseFirestore _firestore;
   final IdGenerator _idGenerator;
+  final CrashlyticsReporter _reporter;
 
   DocumentReference<Map<String, dynamic>> _bookingRef(String bookingId) {
     return _firestore.collection('bookings').doc(bookingId);
@@ -32,16 +36,22 @@ class FirestoreBookingRepository implements BookingRepository {
           yield lastBooking;
         }
       }
-    } catch (_) {
+    } catch (error) {
+      _reporter.reportNonFatal(mapFirebaseException(error), screen: 'booking');
       yield lastBooking;
     }
   }
 
   @override
   Future<Booking?> getBooking(String bookingId) async {
-    final snapshot = await _bookingRef(bookingId).get();
-    if (!snapshot.exists) return null;
-    return Booking.fromMap(snapshot.id, snapshot.data()!);
+    try {
+      final snapshot = await _bookingRef(bookingId).get();
+      if (!snapshot.exists) return null;
+      return Booking.fromMap(snapshot.id, snapshot.data()!);
+    } catch (error) {
+      _reporter.reportNonFatal(mapFirebaseException(error), screen: 'booking');
+      return null;
+    }
   }
 
   @override
@@ -72,7 +82,8 @@ class FirestoreBookingRepository implements BookingRepository {
       snapshot = await query.get(
         options ?? const GetOptions(source: Source.server),
       );
-    } catch (_) {
+    } catch (error) {
+      _reporter.reportNonFatal(mapFirebaseException(error), screen: 'bookings');
       snapshot = await query.get(const GetOptions(source: Source.cache));
     }
     final bookings = snapshot.docs
@@ -114,7 +125,8 @@ class FirestoreBookingRepository implements BookingRepository {
       snapshot = await query.get(
         options ?? const GetOptions(source: Source.server),
       );
-    } catch (_) {
+    } catch (error) {
+      _reporter.reportNonFatal(mapFirebaseException(error), screen: 'bookings');
       snapshot = await query.get(const GetOptions(source: Source.cache));
     }
     final bookings = snapshot.docs
@@ -134,7 +146,7 @@ class FirestoreBookingRepository implements BookingRepository {
     required Booking booking,
   }) async {
     final data = booking.toMap();
-    await _bookingRef(bookingId).set(data);
+    await reportAppErrors(_reporter, 'booking', () => _bookingRef(bookingId).set(data));
   }
 
   @override
@@ -196,7 +208,11 @@ class FirestoreBookingRepository implements BookingRepository {
       updateData['declineReason'] = declineReason;
     }
 
-    await bookingRef.update(updateData);
+    await reportAppErrors(
+      _reporter,
+      'booking',
+      () => bookingRef.update(updateData),
+    );
   }
 
   @override
@@ -204,18 +220,21 @@ class FirestoreBookingRepository implements BookingRepository {
     required String artistId,
     required String date,
   }) async {
-    final snapshot = await _firestore
-        .collection('bookings')
-        .where('artistId', isEqualTo: artistId)
-        .where('date', isEqualTo: date)
-        .where('status', isEqualTo: BookingStatus.pending.value)
-        .get();
+    return reportAppErrors(_reporter, 'booking', () async {
+      final snapshot = await _firestore
+          .collection('bookings')
+          .where('artistId', isEqualTo: artistId)
+          .where('date', isEqualTo: date)
+          .where('status', isEqualTo: BookingStatus.pending.value)
+          .get();
 
-    return snapshot.docs
-        .map((doc) => Booking.fromMap(doc.id, doc.data()))
-        .toList();
+      return snapshot.docs
+          .map((doc) => Booking.fromMap(doc.id, doc.data()))
+          .toList();
+    });
   }
 
+  @override
   OptimisticWriteResult<Booking> createBookingOptimistic({
     required Booking booking,
     void Function(Booking)? onSuccess,
@@ -265,42 +284,45 @@ class FirestoreBookingRepository implements BookingRepository {
     );
   }
 
+  @override
   Future<void> acceptBookingBatch({
     required String bookingId,
     required String artistId,
     required String date,
     required String actorUid,
   }) async {
-    final batch = _firestore.batch();
+    return reportAppErrors(_reporter, 'booking', () async {
+      final batch = _firestore.batch();
 
-    final bookingRef = _bookingRef(bookingId);
-    batch.update(bookingRef, {
-      'status': BookingStatus.accepted.value,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
+      final bookingRef = _bookingRef(bookingId);
+      batch.update(bookingRef, {
+        'status': BookingStatus.accepted.value,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
 
-    final artistRef = _firestore.collection('artists').doc(artistId);
-    batch.update(artistRef, {
-      'unavailableDates': FieldValue.arrayUnion([date]),
-    });
+      final artistRef = _firestore.collection('artists').doc(artistId);
+      batch.update(artistRef, {
+        'unavailableDates': FieldValue.arrayUnion([date]),
+      });
 
-    final otherPendingBookings = await _firestore
-        .collection('bookings')
-        .where('artistId', isEqualTo: artistId)
-        .where('date', isEqualTo: date)
-        .where('status', isEqualTo: BookingStatus.pending.value)
-        .get();
+      final otherPendingBookings = await _firestore
+          .collection('bookings')
+          .where('artistId', isEqualTo: artistId)
+          .where('date', isEqualTo: date)
+          .where('status', isEqualTo: BookingStatus.pending.value)
+          .get();
 
-    for (final doc in otherPendingBookings.docs) {
-      if (doc.id != bookingId) {
-        batch.update(doc.reference, {
-          'status': BookingStatus.declined.value,
-          'declineReason': 'date_taken',
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
+      for (final doc in otherPendingBookings.docs) {
+        if (doc.id != bookingId) {
+          batch.update(doc.reference, {
+            'status': BookingStatus.declined.value,
+            'declineReason': 'date_taken',
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        }
       }
-    }
 
-    await batch.commit();
+      await batch.commit();
+    });
   }
 }

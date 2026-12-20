@@ -6,16 +6,18 @@ import 'package:dhulia/features/auth/domain/auth_repository.dart';
 /// Firebase implementation of [AuthRepository].
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({
-    required FirebaseAuth auth,
-    required GoogleSignIn googleSignIn,
-  }) : _auth = auth,
-       _googleSignIn = googleSignIn;
+    required this._auth,
+    required this._googleSignIn,
+  });
 
   final FirebaseAuth _auth;
   final GoogleSignIn _googleSignIn;
 
   @override
   Stream<User?> get authState => _auth.authStateChanges();
+
+  @override
+  String? get currentUserId => _auth.currentUser?.uid;
 
   @override
   Future<void> signInWithGoogle() async {
@@ -41,5 +43,31 @@ class FirebaseAuthRepository implements AuthRepository {
       _auth.signOut(),
       _googleSignIn.signOut(),
     ]);
+  }
+
+  @override
+  Future<void> deleteUser() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await user.delete();
+  }
+
+  @override
+  Future<void> reauthenticateWithGoogle() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final googleUser = await _googleSignIn.signIn();
+    if (googleUser == null) {
+      throw FirebaseAuthException(
+        code: 'canceled',
+        message: 'Sign-in cancelled',
+      );
+    }
+    final googleAuth = await googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+    await user.reauthenticateWithCredential(credential);
   }
 }

@@ -49,11 +49,11 @@ void main() {
             routes: [
               GoRoute(
                 path: AppRoutes.roleSelection,
-                builder: (_, __) => const RoleSelectionScreen(),
+                builder: (_, _) => const RoleSelectionScreen(),
               ),
               GoRoute(
                 path: AppRoutes.phoneEntry,
-                builder: (_, __) => const PhoneEntryScreen(),
+                builder: (_, _) => const PhoneEntryScreen(),
               ),
             ],
             initialLocation: AppRoutes.roleSelection,

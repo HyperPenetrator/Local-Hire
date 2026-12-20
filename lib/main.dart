@@ -15,6 +15,7 @@ import 'package:dhulia/firebase_options.dart';
 
 import 'package:dhulia/core/connectivity/connectivity_service.dart';
 import 'package:dhulia/core/connectivity/offline_banner.dart';
+import 'package:dhulia/core/errors/crashlytics_reporter.dart';
 import 'package:dhulia/core/firestore/firestore_settings.dart';
 import 'package:dhulia/core/routing/app_router.dart';
 import 'package:dhulia/core/routing/locale_controller.dart';
@@ -29,16 +30,26 @@ import 'package:dhulia/features/artists/domain/artist_repository.dart';
 import 'package:dhulia/features/artists/domain/photo_repository.dart';
 import 'package:dhulia/features/booking/data/booking_repository_impl.dart';
 import 'package:dhulia/features/booking/domain/booking_repository.dart';
+import 'package:dhulia/features/home/data/remote_config_setup.dart';
 import 'package:dhulia/features/reviews/data/review_repository_impl.dart';
 import 'package:dhulia/features/reviews/domain/review_repository.dart';
+import 'package:dhulia/features/favourites/data/firestore_favourite_repository.dart';
+import 'package:dhulia/features/favourites/domain/favourite_repository.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('sharedPreferencesProvider must be overridden');
 });
 
+final crashlyticsReporterProvider = Provider<CrashlyticsReporter>((ref) {
+  return const FirebaseCrashlyticsReporter();
+});
+
 final artistRepositoryProvider = Provider<ArtistRepository>((ref) {
-  return FirestoreArtistRepository(firestore: FirebaseFirestore.instance);
+  return FirestoreArtistRepository(
+    firestore: FirebaseFirestore.instance,
+    reporter: ref.watch(crashlyticsReporterProvider),
+  );
 });
 
 final photoRepositoryProvider = Provider<PhotoRepository>((ref) {
@@ -46,11 +57,18 @@ final photoRepositoryProvider = Provider<PhotoRepository>((ref) {
 });
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
-  return FirestoreBookingRepository(firestore: FirebaseFirestore.instance);
+  return FirestoreBookingRepository(
+    firestore: FirebaseFirestore.instance,
+    reporter: ref.watch(crashlyticsReporterProvider),
+  );
 });
 
 final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
   return FirestoreReviewRepository(firestore: FirebaseFirestore.instance);
+});
+
+final favouriteRepositoryProvider = Provider<FavouriteRepository>((ref) {
+  return FirestoreFavouriteRepository(firestore: FirebaseFirestore.instance);
 });
 
 Future<void> main() async {
@@ -60,6 +78,7 @@ Future<void> main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     await configureFirestore();
+    await configureRemoteConfig();
     if (kDebugMode) {
       await FirebaseAppCheck.instance.activate(
         androidProvider: AndroidProvider.debug,

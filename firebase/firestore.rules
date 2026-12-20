@@ -89,12 +89,18 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'hidden'])
         )
       );
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
     allow delete: if false;
 
+    function accountOwned(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
     function isValidVideoLink(url) {
-      return url.matches('^https://(www\\.)?(youtube\\.com|youtu\\.be|instagram\\.com|facebook\\.com)/.*');
+      return url.matches('^https://([a-zA-Z0-9-]+\\.)*(youtube\\.com|youtu\\.be|instagram\\.com|facebook\\.com)/.*');
     }
 
     match /artists/{artistId}/photos/{photoId} {
@@ -133,7 +139,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.artistId == request.resource.data.artistId
         && getAfter(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.ratingSum == get(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.get('ratingSum', 0) + request.resource.data.rating
         && getAfter(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.ratingCount == get(/databases/$(database)/documents/artists/$(request.resource.data.artistId)).data.get('ratingCount', 0) + 1;
-      allow update, delete: if false;
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.customerId
+        && request.resource.data.text == ''
+        && request.resource.data.customerId == 'deleted_user'
+        && request.resource.data.bookingId == resource.data.bookingId
+        && request.resource.data.artistId == resource.data.artistId
+        && request.resource.data.rating == resource.data.rating
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
     }
 
     match /bookings/{bookingId} {
@@ -164,7 +178,14 @@ service cloud.firestore {
 
       allow update: if request.auth != null
         && (request.auth.uid == resource.data.customerId || request.auth.uid == resource.data.artistId)
-        && isValidBookingTransition(resource.data, request.resource.data, request.auth.uid);
+        && (
+          isValidBookingTransition(resource.data, request.resource.data, request.auth.uid)
+          || (request.auth.uid == resource.data.customerId
+            && request.resource.data.customerPhone == ''
+            && request.resource.data.locationText == ''
+            && request.resource.data.note == ''
+          )
+        );
 
       function isValidBookingTransition(oldData, newData, actorUid) {
         return newData.diff(oldData).affectedKeys().hasOnly(['status', 'offeredPrice', 'updatedAt', 'declineReason'])
@@ -212,7 +233,9 @@ service cloud.firestore {
 
       allow read: if isAdmin();
 
-      allow update, delete: if false;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.reporterId;
+
+      allow update: if false;
     }
   }
 }

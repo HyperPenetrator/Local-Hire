@@ -104,6 +104,11 @@
   "savedTitle": "সংৰক্ষিত",
   "savedEmpty": "কোনো সংরক্ষিত শিল্পী নাই",
   "savedEmptySubtitle": "শিল্পী বিচাৰক আপোনাৰ পছন্দের শিল্পী ত সংরক্ষণ কৰক",
+  "favouritesTitle": "পছন্দের শিল্পী",
+  "favouritesEmpty": "কোনো পছন্দের শিল্পী নাই",
+  "favouritesEmptySubtitle": "আপোনাৰ পছন্দৰ শিল্পীসকলক হৃদয় কৰক এখান ত দেখিব।",
+  "favouriteAdd": "পছন্দে যোগ কৰক",
+  "favouriteRemove": "পছন্দ থকা অৰুন কৰক",
   "searchHint": "নাম দি শিল্পী বিচাৰক",
   "searchLabel": "বিচাৰক",
   "filterAll": "সকলো",
@@ -227,8 +232,7 @@
   "writeReview": "পৰ্যালোচনা লিখক",
   "reviewRatingLabel": "মূল্যায়ন",
   "reviewTextHint": "শিল্পীজনৰ সৈতে আপোনাৰ অভিজ্ঞতা শ্বেয়াৰ কৰক...",
-  "reviewSubmitted": "পৰ্যালোচনা সফলভাৱে দাখিল কৰা হ'ল!"
-,
+  "reviewSubmitted": "পৰ্যালোচনা সফলভাৱে দাখিল কৰা হ'ল!",
   "cancelButton": "বাতিল",
   "reportTitle": "শিল্পীর পৰিচয় জনাও",
   "reportReasonLabel": "কাৰণ",
@@ -267,5 +271,15 @@
   "adminViewArtist": "পৰিচয় দেখক",
   "adminNote": "টোকা",
   "adminActionSuccess": "কাৰ্য সম্পূৰ্ণ হ'ল।",
-  "settingsAdmin": "প্ৰশাসক"
+  "settingsAdmin": "প্ৰশাসক",
+  "settingsDeleteAccount": "মোৰ অ্যাকাউন্ট আৰু ডাটা মুক পাক",
+  "settingsDeleteAccountConfirm": "এই কাজে আপোনাৰ প্ৰফাইল, ফটো, পছন্দ, ৰিপ'ৰ্ট আৰু অ্যাকাউন্ট স্থায়ীভাবে মুক হয়ে যাবে। আপোনাৰ বুকিং আৰু ৰিভিউৰ রেকর্ড থাকিব, কিন্তু আপোনাৰ নম্বৰ, লোকেশন আৰু নোট নেওৱা নেকি। এটা পৰা ফের আনি নেৰাব নেকি। চালিব বিচাৰে নেকি?",
+  "settingsDeleteAccountRecentLogin": "অ্যাকাউন্ট মুক পাক লাগি আগে দৰে সাইন ইন কৰক।",
+  "supportTitle": "সহায়তা",
+  "supportConfiguredSubtitle": "হোৱাটছএপত চাট কৰক",
+  "supportNotConfigured": "এখন কনফিগার কৰা নাই",
+  "supportWhatsAppMessage": "নমস্তে, মই ধুলিয়া আপ ভাবায় সাহায্য লাগে।",
+  "privacyPolicyTitle": "গোপনীয়তা নীতি",
+  "privacyPolicyNotConfigured": "এখন কনফিগার কৰা নাই",
+  "appVersionTitle": "অ্যাপ সংস্করণ"
 }

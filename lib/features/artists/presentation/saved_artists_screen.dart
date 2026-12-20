@@ -10,7 +10,6 @@ class SavedArtistsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.bone,
@@ -46,12 +45,12 @@ class SavedArtistsScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                       Text(
                         l10n.savedEmpty,
-                        style: TextStyle(
-                          fontFamily: AppFonts.heading,
-                          fontSize: AppTextSizes.headline_sm,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.ink,
-                        ),
+                      style: TextStyle(
+                        fontFamily: AppFonts.heading,
+                        fontSize: AppTextSizes.headlineSm,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
+                      ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),

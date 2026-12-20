@@ -11,6 +11,7 @@ describe('Admin and report rules', () => {
   const artistId = 'artist123';
   const otherArtistId = 'artist456';
   const customerId = 'customer789';
+  const otherCustomerId = 'other-customer';
 
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
@@ -238,7 +239,7 @@ describe('Admin and report rules', () => {
       );
     });
 
-    test('user cannot read, update or delete their report', async () => {
+    test('user cannot read or update their report, but can delete it', async () => {
       await seedArtist(artistId);
       await seedReport('report1');
       const customer = testEnv.authenticatedContext(customerId);
@@ -248,7 +249,7 @@ describe('Admin and report rules', () => {
       await assertFails(
         db.doc('reports/report1').update({ reason: 'spam' }),
       );
-      await assertFails(db.doc('reports/report1').delete());
+      await assertSucceeds(db.doc('reports/report1').delete());
     });
 
     test('non-admin cannot list reports', async () => {
@@ -340,14 +341,157 @@ describe('Admin and report rules', () => {
   });
 
   describe('Artist deletion', () => {
-    test('nobody can delete an artist', async () => {
+    test('artist owner can delete their artist; admin cannot', async () => {
       await seedArtist(artistId);
       await seedAdmin(adminId);
       const owner = testEnv.authenticatedContext(artistId);
       const admin = testEnv.authenticatedContext(adminId);
 
-      await assertFails(owner.firestore().doc(`artists/${artistId}`).delete());
+      await assertSucceeds(owner.firestore().doc(`artists/${artistId}`).delete());
       await assertFails(admin.firestore().doc(`artists/${artistId}`).delete());
+    });
+  });
+
+  describe('Account deletion rules', () => {
+    test('owner can delete their own favourites', async () => {
+      await seedArtist(artistId);
+      const owner = testEnv.authenticatedContext(artistId);
+      await owner
+        .firestore()
+        .collection('users')
+        .doc(artistId)
+        .collection('favourites')
+        .doc('artist456')
+        .set({ addedAt: Timestamp.now() });
+
+      await assertSucceeds(
+        owner
+          .firestore()
+          .collection('users')
+          .doc(artistId)
+          .collection('favourites')
+          .doc('artist456')
+          .delete(),
+      );
+    });
+
+    test('customer can blank personal fields on their bookings', async () => {
+      await seedArtist(artistId);
+      const customer = testEnv.authenticatedContext(customerId);
+      await customer
+        .firestore()
+        .collection('bookings')
+        .doc('booking1')
+        .set({
+          customerId,
+          artistId,
+          date: '2027-04-15',
+          eventType: 'wedding',
+          district: 'kamrup',
+          locationText: 'Guwahati',
+          customerPhone: '9876543210',
+          audienceSize: 200,
+          note: 'please come early',
+          status: 'pending',
+          offeredPrice: null,
+          createdAt: Timestamp.now(),
+          updatedAt: Timestamp.now(),
+        });
+
+      await assertSucceeds(
+        customer
+          .firestore()
+          .collection('bookings')
+          .doc('booking1')
+          .update({
+            customerPhone: '',
+            locationText: '',
+            note: '',
+          }),
+      );
+
+      const doc = await customer.firestore().collection('bookings').doc('booking1').get();
+      expect(doc.data().customerPhone).toBe('');
+      expect(doc.data().locationText).toBe('');
+      expect(doc.data().note).toBe('');
+      expect(doc.data().status).toBe('pending');
+    });
+
+    test('customer cannot blank another customer booking', async () => {
+      await seedArtist(artistId);
+      const otherCustomer = testEnv.authenticatedContext(otherCustomerId);
+      await otherCustomer
+        .firestore()
+        .collection('bookings')
+        .doc('booking2')
+        .set({
+          customerId: otherCustomerId,
+          artistId,
+          date: '2027-04-15',
+          eventType: 'wedding',
+          district: 'kamrup',
+          locationText: 'Guwahati',
+          customerPhone: '9876543210',
+          audienceSize: 200,
+          note: 'x',
+          status: 'pending',
+          offeredPrice: null,
+          createdAt: Timestamp.now(),
+          updatedAt: Timestamp.now(),
+        });
+
+      const customer = testEnv.authenticatedContext(customerId);
+      await assertFails(
+        customer
+          .firestore()
+          .collection('bookings')
+          .doc('booking2')
+          .update({ customerPhone: '', locationText: '', note: '' }),
+      );
+    });
+
+    test('customer can blank their own review', async () => {
+      await seedArtist(artistId);
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().collection('bookings').doc('booking3').set({
+          customerId,
+          artistId,
+          date: '2027-04-15',
+          eventType: 'wedding',
+          district: 'kamrup',
+          locationText: 'Guwahati',
+          customerPhone: '9876543210',
+          audienceSize: 200,
+          note: '',
+          status: 'completed',
+          offeredPrice: null,
+          createdAt: Timestamp.now(),
+          updatedAt: Timestamp.now(),
+        });
+        await context.firestore().collection('reviews').doc('booking3').set({
+          bookingId: 'booking3',
+          artistId,
+          customerId,
+          rating: 5,
+          text: 'great',
+          createdAt: Timestamp.now(),
+        });
+      });
+      const customer = testEnv.authenticatedContext(customerId);
+
+      await assertSucceeds(
+        customer
+          .firestore()
+          .collection('reviews')
+          .doc('booking3')
+          .update({ customerId: 'deleted_user', text: '' }),
+      );
+
+      const admin = testEnv.authenticatedContext(adminId);
+      const doc = await admin.firestore().collection('reviews').doc('booking3').get();
+      expect(doc.data().text).toBe('');
+      expect(doc.data().customerId).toBe('deleted_user');
+      expect(doc.data().rating).toBe(5);
     });
   });
 });

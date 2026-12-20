@@ -1,15 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dhulia/core/routing/app_router.dart';
-import 'package:dhulia/features/booking/domain/booking_model.dart';
 
 /// Notification service for handling FCM tokens and push notifications
 class NotificationService {
@@ -62,9 +59,7 @@ class NotificationService {
     if (initial != null) yield initial;
 
     await for (final token in _messaging.onTokenRefresh) {
-      if (token != null) {
-        await _saveFcmToken(token);
-      }
+      await _saveFcmToken(token);
       yield token;
     }
   }
@@ -98,7 +93,6 @@ class NotificationService {
   ) async {
     final data = message.data;
     final bookingId = data['bookingId'] as String?;
-    final event = data['event'] as String?;
 
     if (bookingId != null) {
       router.pushNamed(AppRoutes.artistRequests);
