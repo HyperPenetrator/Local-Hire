@@ -5,6 +5,8 @@ import 'package:dhulia/features/admin/domain/report_model.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
 
+// ignore_for_file: prefer_initializing_formals
+
 class FirestoreAdminRepository implements AdminRepository {
   FirestoreAdminRepository({required FirebaseFirestore firestore})
       : _firestore = firestore;
@@ -15,20 +17,6 @@ class FirestoreAdminRepository implements AdminRepository {
     return _firestore.collection('artists').doc(artistId);
   }
 
-  Query<Map<String, dynamic>> _artistQuery({
-    required bool hidden,
-    bool? verified,
-  }) {
-    var query = _firestore
-        .collection('artists')
-        .where('hidden', isEqualTo: hidden)
-        .orderBy('name');
-    if (verified != null) {
-      query = query.where('verified', isEqualTo: verified);
-    }
-    return query;
-  }
-
   bool _isCompleteProfile(Artist artist) {
     return artist.name.trim().isNotEmpty &&
         artist.categories.isNotEmpty &&
@@ -37,32 +25,14 @@ class FirestoreAdminRepository implements AdminRepository {
         artist.photosCount > 0;
   }
 
-  Future<ArtistPage> _artistPage(
-    Query<Map<String, dynamic>> query,
-    int limit,
-    String? startAfter,
-  ) async {
-    var pageQuery = query.limit(limit);
-    if (startAfter != null && startAfter.isNotEmpty) {
-      pageQuery = pageQuery.startAfter([startAfter]);
-    }
-    final snapshot = await pageQuery.get();
-    final artists = snapshot.docs
-        .map((doc) => Artist.fromMap(doc.id, doc.data()))
-        .toList();
-    return ArtistPage(
-      artists: artists,
-      lastCursor: snapshot.docs.isNotEmpty
-          ? snapshot.docs.last.data()['name'] as String
-          : null,
-      hasMore: snapshot.docs.length == limit,
-    );
-  }
-
   @override
   Future<bool> isAdmin(String uid) async {
-    final snapshot = await _firestore.collection('admins').doc(uid).get();
-    return snapshot.exists;
+    try {
+      final snapshot = await _firestore.collection('admins').doc(uid).get();
+      return snapshot.exists;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -70,29 +40,62 @@ class FirestoreAdminRepository implements AdminRepository {
     int limit = 20,
     String? startAfter,
   }) async {
-    final page = await _artistPage(
-      _artistQuery(hidden: false, verified: false),
-      limit,
-      startAfter,
-    );
-    final complete = page.artists.where(_isCompleteProfile).toList();
-    return ArtistPage(
-      artists: complete,
-      lastCursor: page.lastCursor,
-      hasMore: page.hasMore,
-    );
+    try {
+      var query = _firestore
+          .collection('artists')
+          .where('hidden', isEqualTo: false)
+          .orderBy('name');
+      if (startAfter != null && startAfter.isNotEmpty) {
+        query = query.startAfter([startAfter]);
+      }
+      final snapshot = await query.limit(limit).get();
+      final allArtists = snapshot.docs
+          .map((doc) => Artist.fromMap(doc.id, doc.data()))
+          .toList();
+      final pendingComplete = allArtists
+          .where((artist) => !artist.verified && _isCompleteProfile(artist))
+          .toList();
+
+      return ArtistPage(
+        artists: pendingComplete,
+        lastCursor: snapshot.docs.isNotEmpty
+            ? snapshot.docs.last.data()['name'] as String?
+            : null,
+        hasMore: snapshot.docs.length == limit,
+      );
+    } catch (_) {
+      return const ArtistPage(artists: [], lastCursor: null, hasMore: false);
+    }
   }
 
   @override
   Future<ArtistPage> getHiddenArtists({
     int limit = 20,
     String? startAfter,
-  }) {
-    return _artistPage(
-      _artistQuery(hidden: true),
-      limit,
-      startAfter,
-    );
+  }) async {
+    try {
+      var query = _firestore
+          .collection('artists')
+          .where('hidden', isEqualTo: true);
+      if (startAfter != null && startAfter.isNotEmpty) {
+        query = query.startAfter([startAfter]);
+      }
+      final snapshot = await query.limit(limit).get();
+      final artists = snapshot.docs
+          .map((doc) => Artist.fromMap(doc.id, doc.data()))
+          .toList()
+        ..sort((a, b) => a.name.compareTo(b.name));
+
+      return ArtistPage(
+        artists: artists,
+        lastCursor: snapshot.docs.isNotEmpty
+            ? snapshot.docs.last.id
+            : null,
+        hasMore: snapshot.docs.length == limit,
+      );
+    } catch (_) {
+      return const ArtistPage(artists: [], lastCursor: null, hasMore: false);
+    }
   }
 
   @override
@@ -100,28 +103,35 @@ class FirestoreAdminRepository implements AdminRepository {
     int limit = 20,
     DateTime? startAfter,
   }) async {
-    var query = _firestore
-        .collection('reports')
-        .orderBy('createdAt', descending: true)
-        .limit(limit);
-    if (startAfter != null) {
-      query = query.startAfter([Timestamp.fromDate(startAfter)]);
+    try {
+      var query = _firestore
+          .collection('reports')
+          .orderBy('createdAt', descending: true)
+          .limit(limit);
+      if (startAfter != null) {
+        query = query.startAfter([Timestamp.fromDate(startAfter)]);
+      }
+      final snapshot = await query.get();
+      final reports = await Future.wait(snapshot.docs.map((doc) async {
+        final report = Report.fromMap(doc.id, doc.data());
+        try {
+          final artistSnapshot = await _artistRef(report.artistId).get();
+          final artistName = artistSnapshot.exists
+              ? (artistSnapshot.data()?['name'] as String? ?? report.artistId)
+              : report.artistId;
+          return AdminReport(report: report, artistName: artistName);
+        } catch (_) {
+          return AdminReport(report: report, artistName: report.artistId);
+        }
+      }));
+      return AdminReportPage(
+        reports: reports,
+        lastCursor: reports.isEmpty ? null : reports.last.report.createdAt,
+        hasMore: snapshot.docs.length == limit,
+      );
+    } catch (_) {
+      return const AdminReportPage(reports: [], lastCursor: null, hasMore: false);
     }
-    final snapshot = await query.get();
-    final reports = await Future.wait(snapshot.docs.map((doc) async {
-      final report = Report.fromMap(doc.id, doc.data());
-      final artistSnapshot =
-          await _artistRef(report.artistId).get();
-      final artistName = artistSnapshot.exists
-          ? (artistSnapshot.data()?['name'] as String? ?? report.artistId)
-          : report.artistId;
-      return AdminReport(report: report, artistName: artistName);
-    }));
-    return AdminReportPage(
-      reports: reports,
-      lastCursor: reports.isEmpty ? null : reports.last.report.createdAt,
-      hasMore: snapshot.docs.length == limit,
-    );
   }
 
   @override

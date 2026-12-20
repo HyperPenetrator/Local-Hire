@@ -199,7 +199,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ListTile(
                   leading: const Icon(Icons.admin_panel_settings),
                   title: Text(l10n.settingsAdmin),
-                  onTap: () => context.go(AppRoutes.admin),
+                  onTap: () => context.push(AppRoutes.admin),
                 ),
               ],
               const Divider(),

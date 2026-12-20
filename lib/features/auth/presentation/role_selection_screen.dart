@@ -140,30 +140,34 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              ..._roleOptions(l10n).map(
-                (o) => Card(
-                  margin: const EdgeInsets.symmetric(vertical: 6),
-                  child: RadioListTile<UserRole>(
-                    key: Key('role_${o.role.value}'),
-                    value: o.role,
-                    groupValue: _selectedRole,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    title: Text(
-                      o.label,
-                      style: const TextStyle(
-                        fontSize: AppTextSizes.body,
-                        fontFamily: AppFonts.body,
+              RadioGroup<UserRole>(
+                groupValue: _selectedRole,
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _selectedRole = value);
+                  }
+                },
+                child: Column(
+                  children: _roleOptions(l10n).map(
+                    (o) => Card(
+                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      child: RadioListTile<UserRole>(
+                        key: Key('role_${o.role.value}'),
+                        value: o.role,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        title: Text(
+                          o.label,
+                          style: const TextStyle(
+                            fontSize: AppTextSizes.body,
+                            fontFamily: AppFonts.body,
+                          ),
+                        ),
                       ),
                     ),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _selectedRole = value);
-                      }
-                    },
-                  ),
+                  ).toList(),
                 ),
               ),
               const SizedBox(height: 24),

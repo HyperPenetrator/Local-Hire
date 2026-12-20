@@ -10,6 +10,8 @@ import 'package:dhulia/features/auth/domain/auth_repository.dart';
 /// during Auth deletion still leaves a consistent, retryable state. The
 /// recent-login requirement is handled by re-authenticating with Google once
 /// and retrying the Auth deletion.
+// ignore_for_file: prefer_initializing_formals
+
 class AccountDeletionService {
   AccountDeletionService({
     required AuthRepository auth,

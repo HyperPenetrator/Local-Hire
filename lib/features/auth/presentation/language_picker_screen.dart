@@ -75,37 +75,39 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
               ),
               const SizedBox(height: 24),
               Expanded(
-                child: ListView(
-                  children: options
-                      .map(
-                        (o) => Card(
-                          margin: const EdgeInsets.symmetric(
-                            vertical: 6,
-                          ),
-                          child: RadioListTile<String>(
-                            key: Key('language_${o.code}'),
-                            value: o.code,
-                            groupValue: _selected,
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() => _selected = value);
-                              }
-                            },
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
+                child: RadioGroup<String>(
+                  groupValue: _selected,
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selected = value);
+                    }
+                  },
+                  child: ListView(
+                    children: options
+                        .map(
+                          (o) => Card(
+                            margin: const EdgeInsets.symmetric(
+                              vertical: 6,
                             ),
-                            title: Text(
-                              o.label,
-                              style: const TextStyle(
-                                fontSize: AppTextSizes.body,
-                                fontFamily: AppFonts.body,
+                            child: RadioListTile<String>(
+                              key: Key('language_${o.code}'),
+                              value: o.code,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              title: Text(
+                                o.label,
+                                style: const TextStyle(
+                                  fontSize: AppTextSizes.body,
+                                  fontFamily: AppFonts.body,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      )
-                      .toList(),
+                        )
+                        .toList(),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),

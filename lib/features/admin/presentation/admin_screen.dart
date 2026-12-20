@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:dhulia/core/routing/app_router.dart';
 import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/widgets.dart';
 import 'package:dhulia/features/admin/domain/report_model.dart';
@@ -20,30 +21,55 @@ class AdminScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final uid = ref.watch(currentUserIdProvider);
-    if (uid == null) {
-      return _AdminMessage(
-        icon: Icons.lock_outline,
-        title: l10n.adminNotAuthorized,
+
+    Widget buildBody() {
+      if (uid == null) {
+        return _AdminMessage(
+          icon: Icons.lock_outline,
+          title: l10n.adminNotAuthorized,
+        );
+      }
+      final status = ref.watch(adminStatusProvider(uid));
+      return status.when(
+        loading: () => _AdminMessage(
+          icon: Icons.sync,
+          title: l10n.adminLoading,
+        ),
+        error: (error, _) => _AdminMessage(
+          icon: Icons.error_outline,
+          title: l10n.adminError,
+          actionLabel: l10n.retry,
+          onAction: () => ref.invalidate(adminStatusProvider(uid)),
+        ),
+        data: (isAdmin) => isAdmin
+            ? const _AdminDashboard()
+            : _AdminMessage(
+                icon: Icons.lock_outline,
+                title: l10n.adminNotAuthorized,
+              ),
       );
     }
-    final status = ref.watch(adminStatusProvider(uid));
-    return status.when(
-      loading: () => _AdminMessage(
-        icon: Icons.sync,
-        title: l10n.adminLoading,
+
+    final body = buildBody();
+    if (body is _AdminDashboard) {
+      return body;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.settings);
+            }
+          },
+        ),
+        title: Text(l10n.adminTitle),
       ),
-      error: (_, __) => _AdminMessage(
-        icon: Icons.error_outline,
-        title: l10n.adminError,
-        actionLabel: l10n.retry,
-        onAction: () => ref.invalidate(adminStatusProvider(uid)),
-      ),
-      data: (isAdmin) => isAdmin
-          ? const _AdminDashboard()
-          : _AdminMessage(
-              icon: Icons.lock_outline,
-              title: l10n.adminNotAuthorized,
-            ),
+      body: body,
     );
   }
 }
@@ -58,6 +84,16 @@ class _AdminDashboard extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(AppRoutes.settings);
+              }
+            },
+          ),
           title: Text(l10n.adminTitle),
           bottom: TabBar(
             tabs: [

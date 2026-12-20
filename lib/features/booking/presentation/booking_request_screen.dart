@@ -599,7 +599,7 @@ class _BookingForm extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         DropdownButtonFormField<String>(
-          value: selectedDistrict,
+          initialValue: selectedDistrict,
           decoration: InputDecoration(
             filled: true,
             fillColor: AppColors.paper,

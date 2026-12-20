@@ -91,7 +91,7 @@ Widget _detailWidget({
   );
 
   return MediaQuery(
-    data: MediaQueryData(textScaleFactor: 1.0),
+    data: const MediaQueryData(textScaler: TextScaler.linear(1.0)),
     child: ProviderScope(
       overrides: [
         app_main.artistRepositoryProvider.overrideWithValue(artistRepository),
