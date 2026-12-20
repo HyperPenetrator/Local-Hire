@@ -42,12 +42,17 @@ class _LanguagePickerScreenState extends ConsumerState<LanguagePickerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          l10n.appName,
-          style: TextStyle(
-            fontFamily: AppFonts.heading,
-            fontSize: AppTextSizes.wordmark,
-            color: AppColors.red,
+        titleSpacing: AppSpacing.screenSide,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            l10n.appName,
+            style: TextStyle(
+              fontFamily: AppFonts.heading,
+              fontSize: AppTextSizes.wordmark,
+              color: AppColors.red,
+            ),
           ),
         ),
         actions: _buildLanguagePills(),

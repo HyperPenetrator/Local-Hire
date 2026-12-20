@@ -88,16 +88,21 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       backgroundColor: AppColors.paper,
       elevation: 0,
       scrolledUnderElevation: 0,
-      title: Text(
-        l10n.appName,
-        style: TextStyle(
-          fontFamily: AppFonts.heading,
-          fontSize: AppTextSizes.wordmark,
-          color: AppColors.red,
-          fontWeight: FontWeight.w700,
+      titleSpacing: AppSpacing.screenSide,
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          l10n.appName,
+          style: TextStyle(
+            fontFamily: AppFonts.heading,
+            fontSize: AppTextSizes.wordmark,
+            color: AppColors.red,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
-      actions: const [LanguagePills(), SizedBox(width: 16)],
+      actions: const [LanguagePills(), SizedBox(width: AppSpacing.screenSide)],
     );
   }
 

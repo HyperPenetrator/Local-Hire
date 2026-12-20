@@ -64,7 +64,7 @@ class _LanguagePill extends StatelessWidget {
       borderRadius: AppRadii.chip,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.red : AppColors.paper,
           border: Border.all(
