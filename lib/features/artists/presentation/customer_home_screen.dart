@@ -11,6 +11,7 @@ import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_filter.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/presentation/home_artists_provider.dart';
+import 'package:dhulia/features/home/presentation/home_banner_provider.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
 class CustomerHomeScreen extends ConsumerStatefulWidget {
@@ -62,6 +63,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       body: Column(
         children: [
           const GamosaBand(),
+          _buildHomeBanner(),
           Expanded(
             child: ListView(
               controller: _scrollController,
@@ -96,6 +98,43 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
         ),
       ),
       actions: const [LanguagePills(), SizedBox(width: 16)],
+    );
+  }
+
+  Widget _buildHomeBanner() {
+    final banner = ref.watch(homeBannerProvider).valueOrNull;
+    if (banner == null || !banner.isVisible) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      color: AppColors.amber,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.screenSide,
+        vertical: 10,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            banner.title,
+            style: TextStyle(
+              fontFamily: AppFonts.body,
+              fontSize: AppTextSizes.bodyMd,
+              fontWeight: FontWeight.w600,
+              color: AppColors.amberText,
+            ),
+          ),
+          if (banner.subtitle.isNotEmpty)
+            Text(
+              banner.subtitle,
+              style: TextStyle(
+                fontFamily: AppFonts.body,
+                fontSize: AppTextSizes.bodySm,
+                color: AppColors.amberText,
+              ),
+            ),
+        ],
+      ),
     );
   }
 

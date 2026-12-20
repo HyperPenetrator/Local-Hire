@@ -555,7 +555,7 @@ class _BookingForm extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               l10n.bookingRequestDateAvailable,
-              style: TextStyle(color: AppColors.river, fontSize: 11.5),
+              style: TextStyle(color: AppColors.river, fontSize: AppTextSizes.smLabel),
             ),
           ),
       ],

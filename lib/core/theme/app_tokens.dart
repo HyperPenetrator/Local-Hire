@@ -72,6 +72,8 @@ class AppRadii {
   static const BorderRadius secondaryButton = BorderRadius.all(Radius.circular(12));
 
   static const BorderRadius chip = BorderRadius.all(Radius.circular(15));
+  static const BorderRadius badge = BorderRadius.all(Radius.circular(8));
+  static const BorderRadius counter = BorderRadius.all(Radius.circular(11));
 
   static const BorderRadius searchField = BorderRadius.all(Radius.circular(22));
   static const BorderRadius formField = BorderRadius.all(Radius.circular(10));
@@ -123,6 +125,9 @@ class AppTextSizes {
   static const double body = 14;
   static const double bodySmall = 13;
   static const double meta = 12;
+  static const double tiny = 10;
+  static const double tinySm = 11;
+  static const double smLabel = 11.5;
   static const double chip = 12;
   static const double bottomTabLabel = 10.5;
   static const double button = 14;

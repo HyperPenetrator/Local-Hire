@@ -466,7 +466,7 @@ class PhotoHeroState extends ConsumerState<PhotoHero> {
               shape: const CircleBorder(),
               child: InkWell(
                 onTap: () => Navigator.pop(context),
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: AppRadii.chip,
                 child: const Padding(
                   padding: EdgeInsets.all(8),
                   child: Icon(Icons.arrow_back, size: 20),
@@ -482,7 +482,7 @@ class PhotoHeroState extends ConsumerState<PhotoHero> {
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.ink.withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: AppRadii.counter,
                 ),
                 child: Text(
                   l10n.photoCounter('${_page + 1}', '$imageCount'),
@@ -626,7 +626,7 @@ class _UnavailableCalendar extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isUnavailable ? AppColors.struck : Colors.transparent,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: AppRadii.sm,
               ),
               child: Text(
                 '$day',

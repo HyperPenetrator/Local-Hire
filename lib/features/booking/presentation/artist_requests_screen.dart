@@ -623,12 +623,12 @@ class _TabButton extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected ? AppColors.red : AppColors.muted,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: AppRadii.badge,
                 ),
                 child: Text(
                   '$count',
                   style: theme.textTheme.labelSmall!.copyWith(
-                    fontSize: 10,
+                    fontSize: AppTextSizes.tiny,
                     color: AppColors.paper,
                     fontWeight: FontWeight.w600,
                   ),
