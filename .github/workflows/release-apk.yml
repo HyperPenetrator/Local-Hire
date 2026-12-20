@@ -73,14 +73,6 @@ jobs:
             build/app/outputs/flutter-apk/*.apk \
             --title "Local-HIRE v${VERSION}" \
             --notes "Local-HIRE folk-artist booking app v${VERSION}.
-
-Signed with the debug keystore — for sideload / internal testing only, not Play Store publishing.
-
-Install:
-1. Download the APK matching your device architecture (arm64-v8a, armeabi-v7a, or x86_64).
-2. Enable 'Install from unknown sources' in device settings.
-3. Open the APK to install.
-
 Auth: Google Sign-In only (no email/password, no SMS).
 Languages: English, Assamese, Hindi." \
             --latest
