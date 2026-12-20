@@ -52,6 +52,12 @@ Statuses: `pending`, `accepted`, `declined`, `counter_offered`, `completed`, `ca
 ### 5.6 Basic admin
 A minimal in-app admin screen (restricted to users with a document in the `admins` collection) to verify artists, hide profiles and view reports. A Firebase console workflow is acceptable for the very first release.
 
+### 5.7 Remote-config home banner
+A promotional or informational banner at the top of the customer home screen. The flag and copy (title, subtitle, optional link) are set in Firebase Remote Config per locale, so they can change without an app update. When disabled, offline, or the copy is missing, no banner is shown. See `lib/features/home/`.
+
+### 5.8 Account deletion
+A user can delete their account from Settings. The flow deletes every Firestore document owned by the user, anonymises personal fields (customerPhone, locationText, note) on their bookings and text/customerId on their reviews, then deletes the Firebase Auth user. Bookings and reviews are blanked, not deleted, so the booking/review history stays intact for the other party. See `lib/features/auth/data/account_deletion_service.dart` and `lib/features/auth/data/firestore_account_repository.dart`.
+
 ## 8. Screens
 1. Splash and language picker
 2. Sign in with Google

@@ -42,4 +42,6 @@ Rules to implement in `firestore.rules`:
 - `ratingSum` and `ratingCount` on an artist can be changed by a customer only in the same batched write that creates their review for a completed booking, and only by exactly that review's rating (and 1 in the count).
 - A booking is readable only by its customer and its artist.
 - Favourites are readable and writable only by their owner.
+- A customer can blank their personal fields on their own booking (customerPhone, locationText, note to empty strings) as part of account deletion; other fields and the status are unchanged.
+- A customer can blank their own review (text to empty string and customerId to `deleted_user`) as part of account deletion; rating, bookingId, artistId and createdAt are unchanged.
 - App Check must pass for every request.
