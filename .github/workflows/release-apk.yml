@@ -2,12 +2,14 @@ name: Release APK
 
 on:
   push:
-    branches: [main]
+    branches: [master, main]
   workflow_dispatch:
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,7 +32,12 @@ jobs:
           FLUTTER_DIR="${FLUTTER_ROOT:-$(cd "$(dirname "$(which flutter)")/.." && pwd)}"
           printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$SDK_DIR" "$FLUTTER_DIR" > android/local.properties
 
-      - name: Install Android NDK
+      - name: Add Android cmdline-tools to PATH
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "${ANDROID_HOME:-/usr/lib/android-sdk}/cmdline-tools/latest/bin" >> $GITHUB_PATH
+
+      - name: Install Android NDK and accept licenses
         run: |
           yes | sdkmanager --licenses > /dev/null
           sdkmanager "ndk;28.2.13676358"
@@ -47,8 +54,33 @@ jobs:
       - name: Build release APK (per-ABI splits)
         run: flutter build apk --release --split-per-abi
 
-      - name: Upload APK artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: apk
-          path: build/app/outputs/flutter-apk/*.apk
+      - name: Determine version and tag
+        id: version
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //' | cut -d+ -f1)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release with APK assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          VERSION="${{ steps.version.outputs.version }}"
+          # Remove existing release/tag so it can be recreated on each push
+          gh release delete "$TAG" --cleanup-tags --yes 2>/dev/null || true
+          gh release create "$TAG" \
+            build/app/outputs/flutter-apk/*.apk \
+            --title "Local-HIRE v${VERSION}" \
+            --notes "Local-HIRE folk-artist booking app v${VERSION}.
+
+Signed with the debug keystore — for sideload / internal testing only, not Play Store publishing.
+
+Install:
+1. Download the APK matching your device architecture (arm64-v8a, armeabi-v7a, or x86_64).
+2. Enable 'Install from unknown sources' in device settings.
+3. Open the APK to install.
+
+Auth: Google Sign-In only (no email/password, no SMS).
+Languages: English, Assamese, Hindi." \
+            --latest
