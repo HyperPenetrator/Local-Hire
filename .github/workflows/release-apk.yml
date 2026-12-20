@@ -72,7 +72,5 @@ jobs:
           gh release create "$TAG" \
             build/app/outputs/flutter-apk/*.apk \
             --title "Local-HIRE v${VERSION}" \
-            --notes "Local-HIRE folk-artist booking app v${VERSION}.
-Auth: Google Sign-In only (no email/password, no SMS).
-Languages: English, Assamese, Hindi." \
+            --notes "Local-HIRE folk-artist booking app v${VERSION}." \
             --latest
