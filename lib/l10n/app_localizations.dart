@@ -100,7 +100,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Dhulia'**
+  /// **'Local Hire'**
   String get appName;
 
   /// No description provided for @chooseLanguage.
@@ -1768,7 +1768,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportWhatsAppMessage.
   ///
   /// In en, this message translates to:
-  /// **'Hello, I need help with the Dhulia app.'**
+  /// **'Hello, I need help with the Local Hire app.'**
   String get supportWhatsAppMessage;
 
   /// No description provided for @privacyPolicyTitle.

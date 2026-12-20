@@ -1,6 +1,6 @@
 {
   "@@locale": "hi",
-  "appName": "धुलिया",
+  "appName": "Local Hire",
   "chooseLanguage": "अपनी भाषा चुनें",
   "continueButton": "जारी रखें",
   "languageAssamese": "असमिया",
@@ -278,7 +278,7 @@
   "supportTitle": "सहायता",
   "supportConfiguredSubtitle": "WhatsApp पर चैट करें",
   "supportNotConfigured": "अभी तक कॉन्फ़िगर नहीं किया गया",
-  "supportWhatsAppMessage": "नमस्ते, मुझे धूलिया ऐप में मदद चाहिए।",
+  "supportWhatsAppMessage": "नमस्ते, मुझे Local Hire ऐप में मदद चाहिए।",
   "privacyPolicyTitle": "गोपनीयता नीति",
   "privacyPolicyNotConfigured": "अभी तक कॉन्फ़िगर नहीं किया गया",
   "appVersionTitle": "ऐप संस्करण"

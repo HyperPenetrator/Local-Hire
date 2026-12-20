@@ -10,7 +10,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appName => 'धुलिया';
+  String get appName => 'Local Hire';
 
   @override
   String get chooseLanguage => 'अपनी भाषा चुनें';
@@ -885,7 +885,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get supportNotConfigured => 'अभी तक कॉन्फ़िगर नहीं किया गया';
 
   @override
-  String get supportWhatsAppMessage => 'नमस्ते, मुझे धूलिया ऐप में मदद चाहिए।';
+  String get supportWhatsAppMessage =>
+      'नमस्ते, मुझे Local Hire ऐप में मदद चाहिए।';
 
   @override
   String get privacyPolicyTitle => 'गोपनीयता नीति';

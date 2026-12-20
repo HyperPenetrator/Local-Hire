@@ -10,7 +10,7 @@ class AppLocalizationsAs extends AppLocalizations {
   AppLocalizationsAs([String locale = 'as']) : super(locale);
 
   @override
-  String get appName => 'ধুলীয়া';
+  String get appName => 'Local Hire';
 
   @override
   String get chooseLanguage => 'আপোনাৰ ভাষা বাছনি কৰক';
@@ -889,7 +889,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get supportWhatsAppMessage =>
-      'নমস্তে, মই ধুলিয়া আপ ভাবায় সাহায্য লাগে।';
+      'নমস্তে, মই Local Hire এপৰ বিষয়ে সহায় বিচাৰিছোঁ।';
 
   @override
   String get privacyPolicyTitle => 'গোপনীয়তা নীতি';

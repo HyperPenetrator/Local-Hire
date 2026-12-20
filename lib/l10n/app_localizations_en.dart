@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Dhulia';
+  String get appName => 'Local Hire';
 
   @override
   String get chooseLanguage => 'Choose your language';
@@ -880,7 +880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportWhatsAppMessage =>
-      'Hello, I need help with the Dhulia app.';
+      'Hello, I need help with the Local Hire app.';
 
   @override
   String get privacyPolicyTitle => 'Privacy policy';

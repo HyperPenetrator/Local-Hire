@@ -1,6 +1,6 @@
 {
   "@@locale": "as",
-  "appName": "ধুলীয়া",
+  "appName": "Local Hire",
   "chooseLanguage": "আপোনাৰ ভাষা বাছনি কৰক",
   "continueButton": "আগবাঢ়ক",
   "languageAssamese": "অসমীয়া",
@@ -278,7 +278,7 @@
   "supportTitle": "সহায়তা",
   "supportConfiguredSubtitle": "হোৱাটছএপত চাট কৰক",
   "supportNotConfigured": "এখন কনফিগার কৰা নাই",
-  "supportWhatsAppMessage": "নমস্তে, মই ধুলিয়া আপ ভাবায় সাহায্য লাগে।",
+  "supportWhatsAppMessage": "নমস্তে, মই Local Hire এপৰ বিষয়ে সহায় বিচাৰিছোঁ।",
   "privacyPolicyTitle": "গোপনীয়তা নীতি",
   "privacyPolicyNotConfigured": "এখন কনফিগার কৰা নাই",
   "appVersionTitle": "অ্যাপ সংস্করণ"

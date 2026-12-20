@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Dhulia",
+  "appName": "Local Hire",
   "chooseLanguage": "Choose your language",
   "continueButton": "Continue",
   "languageAssamese": "Assamese",
@@ -278,7 +278,7 @@
   "supportTitle": "Support",
   "supportConfiguredSubtitle": "Chat on WhatsApp",
   "supportNotConfigured": "Not configured yet",
-  "supportWhatsAppMessage": "Hello, I need help with the Dhulia app.",
+  "supportWhatsAppMessage": "Hello, I need help with the Local Hire app.",
   "privacyPolicyTitle": "Privacy policy",
   "privacyPolicyNotConfigured": "Not configured yet",
   "appVersionTitle": "App version"
