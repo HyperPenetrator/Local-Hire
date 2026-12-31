@@ -69,6 +69,8 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           # Remove existing release/tag so it can be recreated on each push
           gh release delete "$TAG" --cleanup-tags --yes 2>/dev/null || true
+          # Ensure the remote tag is also removed (belt and suspenders)
+          git push origin --delete "$TAG" 2>/dev/null || true
           gh release create "$TAG" \
             build/app/outputs/flutter-apk/*.apk \
             --title "Local-HIRE v${VERSION}" \
