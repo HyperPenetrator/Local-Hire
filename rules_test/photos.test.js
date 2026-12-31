@@ -70,9 +70,9 @@ describe('Photos subcollection rules', () => {
       await assertSucceeds(db.collection(`artists/${artistId}/photos`).doc('photo1').get());
     });
 
-    test('unauthenticated user cannot read photos', async () => {
+    test('unauthenticated user can read photos', async () => {
       const db = testEnv.unauthenticatedContext().firestore();
-      await assertFails(db.collection(`artists/${artistId}/photos`).doc('photo1').get());
+      await assertSucceeds(db.collection(`artists/${artistId}/photos`).doc('photo1').get());
     });
   });
 
@@ -84,6 +84,60 @@ describe('Photos subcollection rules', () => {
       await db.doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 0 }));
 
       await assertSucceeds(
+        db.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }))
+      );
+    });
+
+    test('owner can upload photo when verified/hidden/rating fields are absent', async () => {
+      const artist = testEnv.authenticatedContext(artistId);
+      const db = artist.firestore();
+
+      await db.doc(`artists/${artistId}`).set({
+        name: 'Test Artist',
+        nameLower: 'test artist',
+        categories: ['bihu'],
+        groupSize: 'solo',
+        districts: ['kamrup'],
+        priceFrom: 5000,
+        priceNote: 'negotiable',
+        languages: ['assamese'],
+        bio: 'Test bio',
+        videoLinks: [],
+        phone: '9876543210',
+        whatsapp: '9876543210',
+        unavailableDates: [],
+        photosCount: 0,
+      });
+
+      await assertSucceeds(
+        db.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }))
+      );
+    });
+
+    test('other user cannot upload photo when verified/hidden/rating fields are absent', async () => {
+      const otherArtist = testEnv.authenticatedContext(otherArtistId);
+      const db = otherArtist.firestore();
+
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc(`artists/${artistId}`).set({
+          name: 'Test Artist',
+          nameLower: 'test artist',
+          categories: ['bihu'],
+          groupSize: 'solo',
+          districts: ['kamrup'],
+          priceFrom: 5000,
+          priceNote: 'negotiable',
+          languages: ['assamese'],
+          bio: 'Test bio',
+          videoLinks: [],
+          phone: '9876543210',
+          whatsapp: '9876543210',
+          unavailableDates: [],
+          photosCount: 0,
+        });
+      });
+
+      await assertFails(
         db.collection(`artists/${artistId}/photos`).doc('photo1').set(createPhotoDoc({ order: 0 }))
       );
     });
@@ -109,14 +163,14 @@ describe('Photos subcollection rules', () => {
       );
     });
 
-    test('cannot create photo if full exceeds 150 KB', async () => {
+    test('cannot create photo if full exceeds 900 KB', async () => {
       const artist = testEnv.authenticatedContext(artistId);
       const db = artist.firestore();
 
       await db.doc(`artists/${artistId}`).set(createArtistDoc(artistId, { photosCount: 0 }));
 
       const largePhoto = createPhotoDoc({
-        full: firebase.firestore.Blob.fromUint8Array(new Uint8Array(200 * 1024)),
+        full: firebase.firestore.Blob.fromUint8Array(new Uint8Array(1000 * 1024)),
       });
 
       await assertFails(
@@ -174,7 +228,7 @@ describe('Photos subcollection rules', () => {
       );
     });
 
-    test('cannot update photo with full exceeding 150 KB', async () => {
+    test('cannot update photo with full exceeding 900 KB', async () => {
       const artist = testEnv.authenticatedContext(artistId);
       const db = artist.firestore();
 
@@ -183,7 +237,7 @@ describe('Photos subcollection rules', () => {
 
       await assertFails(
         db.collection(`artists/${artistId}/photos`).doc('photo1').update({
-          full: firebase.firestore.Blob.fromUint8Array(new Uint8Array(200 * 1024))
+          full: firebase.firestore.Blob.fromUint8Array(new Uint8Array(1000 * 1024))
         })
       );
     });
