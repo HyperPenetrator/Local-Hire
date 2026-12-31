@@ -39,11 +39,15 @@ class FirestorePhotoRepository implements PhotoRepository {
     required CompressedPhoto compressed,
     required int order,
   }) async {
-    // Photo upload writes only to the photos subcollection. It intentionally
-    // does not touch the artist document (coverThumb / photosCount) so the
-    // upload cannot be rejected by artist-document update rules. The cover
-    // thumbnail and photo count are derived from / re-synced via the profile
-    // editor save and cover/reorder operations instead.
+    // Photo upload writes the photo document to the photos subcollection, then
+    // syncs coverThumbnail and photo count onto the artist document so the cover
+    // photo displays on profile cards immediately after upload.
+    //
+    // The artist-document writes are kept in the same batch so they are atomic
+    // with the photo doc. They are rule-compliant:
+    //   - coverThumb is written as raw bytes (passes `is bytes`)
+    //   - photosCount is written as an absolute int (NOT FieldValue.increment,
+    //     because security rules cannot evaluate increment sentinels as `int`)
     final photoId = _uuid.v4();
     await _photosRef(artistId).doc(photoId).set({
       'order': order,
@@ -51,6 +55,22 @@ class FirestorePhotoRepository implements PhotoRepository {
       'full': compressed.full,
       'createdAt': FieldValue.serverTimestamp(),
     });
+
+    final artistDoc = _artistRef(artistId);
+    final artistSnapshot = await artistDoc.get();
+    final currentCount =
+        (artistSnapshot.data()?['photosCount'] as num?)?.toInt() ?? 0;
+
+    final batch = _firestore.batch();
+
+    if (order == 0) {
+      batch.set(artistDoc, {'coverThumb': compressed.thumb},
+          SetOptions(merge: true));
+    }
+
+    batch.update(artistDoc, {'photosCount': currentCount + 1});
+
+    await batch.commit();
   }
 
   @override
