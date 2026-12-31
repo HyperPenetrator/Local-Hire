@@ -68,11 +68,14 @@ jobs:
           TAG="${{ steps.version.outputs.tag }}"
           VERSION="${{ steps.version.outputs.version }}"
           # Remove existing release/tag so it can be recreated on each push
-          gh release delete "$TAG" --cleanup-tags --yes 2>/dev/null || true
-          # Ensure the remote tag is also removed (belt and suspenders)
-          git push origin --delete "$TAG" 2>/dev/null || true
+          echo "Deleting existing release..."
+          gh release delete "$TAG" --repo "${{ github.repository }}" --yes 2>&1 || echo "Release delete failed or not found (continuing)"
+          echo "Deleting existing tag..."
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$TAG" 2>&1 || echo "Tag delete failed or not found (continuing)"
+          echo "Creating release..."
           gh release create "$TAG" \
             build/app/outputs/flutter-apk/*.apk \
+            --repo "${{ github.repository }}" \
             --title "Local-HIRE v${VERSION}" \
             --notes "Local-HIRE folk-artist booking app v${VERSION}." \
             --latest
