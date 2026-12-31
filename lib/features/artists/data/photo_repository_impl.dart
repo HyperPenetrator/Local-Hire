@@ -39,29 +39,18 @@ class FirestorePhotoRepository implements PhotoRepository {
     required CompressedPhoto compressed,
     required int order,
   }) async {
+    // Photo upload writes only to the photos subcollection. It intentionally
+    // does not touch the artist document (coverThumb / photosCount) so the
+    // upload cannot be rejected by artist-document update rules. The cover
+    // thumbnail and photo count are derived from / re-synced via the profile
+    // editor save and cover/reorder operations instead.
     final photoId = _uuid.v4();
-    final batch = _firestore.batch();
-
-    final photoRef = _photosRef(artistId).doc(photoId);
-    batch.set(photoRef, {
+    await _photosRef(artistId).doc(photoId).set({
       'order': order,
       'thumb': compressed.thumb,
       'full': compressed.full,
       'createdAt': FieldValue.serverTimestamp(),
     });
-
-    if (order == 0) {
-      batch.set(_artistRef(artistId), {
-        'coverThumb': compressed.thumb,
-      }, SetOptions(merge: true));
-    }
-
-    // Increment photosCount
-    batch.update(_artistRef(artistId), {
-      'photosCount': FieldValue.increment(1),
-    });
-
-    await batch.commit();
   }
 
   @override

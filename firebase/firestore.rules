@@ -85,6 +85,9 @@ service cloud.firestore {
           && request.resource.data.ratingSum is int
           && request.resource.data.ratingCount is int
         )
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'hidden'])
+        )
         || (request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().size() > 0
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coverThumb', 'photosCount'])
@@ -113,9 +116,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
         && request.resource.data.full is bytes
         && request.resource.data.full.size() <= 900 * 1024
-        && exists(/databases/$(database)/documents/artists/$(artistId))
-        && (!('photosCount' in get(/databases/$(database)/documents/artists/$(artistId)).data)
-            || get(/databases/$(database)/documents/artists/$(artistId)).data.photosCount < 4);
+        && exists(/databases/$(database)/documents/artists/$(artistId));
       allow update: if request.auth != null
         && request.auth.uid == artistId
         && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
