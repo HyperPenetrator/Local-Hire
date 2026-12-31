@@ -21,7 +21,6 @@ Artist _pendingArtist() {
     priceNote: 'negotiable',
     languages: ['assamese'],
     bio: 'Test bio',
-    coverThumb: null,
     videoLinks: [],
     phone: '9876543210',
     whatsapp: '9876543210',
@@ -30,7 +29,6 @@ Artist _pendingArtist() {
     ratingSum: 0,
     ratingCount: 0,
     hidden: false,
-    photosCount: 1,
   );
 }
 

@@ -73,39 +73,6 @@ class AppLocalizationsAs extends AppLocalizations {
   String get lastUpdatedLabel => 'শেষ আপডেট:';
 
   @override
-  String get photoAdd => 'ফটো যোগ কৰক';
-
-  @override
-  String get photoDelete => 'মচি পেলাওক';
-
-  @override
-  String get photoReorder => 'ক্ৰম সলনি কৰিবলৈ টানক';
-
-  @override
-  String get photoCover => 'কভাৰ ফটো';
-
-  @override
-  String get photoMaxLimit => 'সৰ্বাধিক ৪ খন ফটো অনুমতি আছে';
-
-  @override
-  String get photoCompressFailed =>
-      'ফটো কম্প্ৰেছ কৰিব পৰা নগ\'ল। সৰু ছবি বাছনি কৰক।';
-
-  @override
-  String get photoExifStripped => 'ফটোৰ পৰা স্থানৰ তথ্য আঁতৰোৱা হ\'ল';
-
-  @override
-  String get photoSaveError =>
-      'ফটো সংৰক্ষণ কৰিব পৰা নগ\'ল। পুনৰ চেষ্টা কৰিবলৈ টেপ কৰক।';
-
-  @override
-  String get photoDeleteConfirm => 'এই ফটোখন মচি পেলাব বিচাৰেগৈ?';
-
-  @override
-  String get photoDeleteCoverConfirm =>
-      'এইখন কভাৰ ফটো। পিছৰ ফটোখন কভাৰ ফটো হৈ পৰিব।';
-
-  @override
   String get editProfileTitle => 'প্ৰফাইল সম্পাদনা কৰক';
 
   @override
@@ -419,11 +386,6 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get bookingRequestComingSoon => 'বুকিং অনুৰোধ অতি সোনকালে আহি আছে';
-
-  @override
-  String photoCounter(Object current, Object total) {
-    return '$current / $total';
-  }
 
   @override
   String get verifiedBadge => 'সত্যাপিত';

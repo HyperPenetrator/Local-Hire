@@ -21,8 +21,7 @@ class FirestoreAdminRepository implements AdminRepository {
     return artist.name.trim().isNotEmpty &&
         artist.categories.isNotEmpty &&
         artist.districts.isNotEmpty &&
-        artist.priceFrom > 0 &&
-        artist.photosCount > 0;
+        artist.priceFrom > 0;
   }
 
   @override

@@ -46,7 +46,6 @@ describe('Admin and report rules', () => {
     ratingSum: 0,
     ratingCount: 0,
     hidden: false,
-    coverThumb: null,
     ...overrides,
   });
 

@@ -450,7 +450,6 @@ class _ArtistCardItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final hasPhoto = artist.coverThumb != null && artist.coverThumb!.isNotEmpty;
     final gradientIndex = artist.categories.isNotEmpty
         ? artistCategories.indexOf(artist.categories.first) %
             AppGradients.photoPlaceholders.length
@@ -462,19 +461,12 @@ class _ArtistCardItem extends StatelessWidget {
       child: Row(
         children: [
           AppCardPhoto(
-            child: hasPhoto
-                ? Image.memory(
-                    artist.coverThumb!,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                  )
-                : PhotoPlaceholder(
-                    category: artist.categories.isNotEmpty
-                        ? artist.categories.first
-                        : 'categoryOther',
-                    gradientIndex: gradientIndex,
-                  ),
+            child: PhotoPlaceholder(
+              category: artist.categories.isNotEmpty
+                  ? artist.categories.first
+                  : 'categoryOther',
+              gradientIndex: gradientIndex,
+            ),
           ),
           const SizedBox(width: 11),
           Expanded(

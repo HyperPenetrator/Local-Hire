@@ -217,66 +217,6 @@ abstract class AppLocalizations {
   /// **'Last updated:'**
   String get lastUpdatedLabel;
 
-  /// No description provided for @photoAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add photo'**
-  String get photoAdd;
-
-  /// No description provided for @photoDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get photoDelete;
-
-  /// No description provided for @photoReorder.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag to reorder'**
-  String get photoReorder;
-
-  /// No description provided for @photoCover.
-  ///
-  /// In en, this message translates to:
-  /// **'Cover'**
-  String get photoCover;
-
-  /// No description provided for @photoMaxLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum 4 photos allowed'**
-  String get photoMaxLimit;
-
-  /// No description provided for @photoCompressFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not compress photo. Please choose a smaller image.'**
-  String get photoCompressFailed;
-
-  /// No description provided for @photoExifStripped.
-  ///
-  /// In en, this message translates to:
-  /// **'Location data removed from photo'**
-  String get photoExifStripped;
-
-  /// No description provided for @photoSaveError.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to save photo. Tap to retry.'**
-  String get photoSaveError;
-
-  /// No description provided for @photoDeleteConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this photo?'**
-  String get photoDeleteConfirm;
-
-  /// No description provided for @photoDeleteCoverConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'This is the cover photo. The next photo will become the cover.'**
-  String get photoDeleteCoverConfirm;
-
   /// No description provided for @editProfileTitle.
   ///
   /// In en, this message translates to:
@@ -876,12 +816,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Booking requests coming soon'**
   String get bookingRequestComingSoon;
-
-  /// No description provided for @photoCounter.
-  ///
-  /// In en, this message translates to:
-  /// **'{current} of {total}'**
-  String photoCounter(Object current, Object total);
 
   /// No description provided for @verifiedBadge.
   ///

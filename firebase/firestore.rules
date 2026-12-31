@@ -88,12 +88,6 @@ service cloud.firestore {
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'hidden'])
         )
-        || (request.auth.uid == uid
-          && request.resource.data.diff(resource.data).affectedKeys().size() > 0
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coverThumb', 'photosCount'])
-          && (!('coverThumb' in request.resource.data) || request.resource.data.coverThumb is bytes)
-          && (!('photosCount' in request.resource.data) || request.resource.data.photosCount is int)
-        )
       );
 
       allow delete: if request.auth != null && request.auth.uid == uid;
@@ -107,26 +101,6 @@ service cloud.firestore {
 
     function isValidVideoLink(url) {
       return url.matches('^https://([a-zA-Z0-9-]+\\.)*(youtube\\.com|youtu\\.be|instagram\\.com|facebook\\.com)/.*');
-    }
-
-    match /artists/{artistId}/photos/{photoId} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && request.auth.uid == artistId
-        && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
-        && request.resource.data.full is bytes
-        && request.resource.data.full.size() <= 900 * 1024
-        && exists(/databases/$(database)/documents/artists/$(artistId))
-        && (!('photosCount' in get(/databases/$(database)/documents/artists/$(artistId)).data)
-            || get(/databases/$(database)/documents/artists/$(artistId)).data.photosCount < 4);
-      allow update: if request.auth != null
-        && request.auth.uid == artistId
-        && request.resource.data.keys().hasAll(['order', 'thumb', 'full', 'createdAt'])
-        && request.resource.data.full is bytes
-        && request.resource.data.full.size() <= 900 * 1024
-        && request.resource.data.createdAt == resource.data.createdAt;
-      allow delete: if request.auth != null
-        && request.auth.uid == artistId;
     }
 
     match /reviews/{reviewId} {

@@ -184,7 +184,6 @@ class FirestoreArtistRepository implements ArtistRepository {
         priceNote: '',
         languages: const ['languagesAssamese'],
         bio: '',
-        coverThumb: null,
         videoLinks: const [],
         phone: '',
         whatsapp: '',
@@ -193,7 +192,6 @@ class FirestoreArtistRepository implements ArtistRepository {
         ratingSum: 0,
         ratingCount: 0,
         hidden: false,
-        photosCount: 0,
       );
       await createArtist(artistId: artistId, artist: defaultArtist);
     } else {

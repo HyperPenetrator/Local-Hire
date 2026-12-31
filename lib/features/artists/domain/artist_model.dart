@@ -1,3 +1,4 @@
+import 'dart:core';
 import 'dart:typed_data';
 
 class Artist {
@@ -12,7 +13,6 @@ class Artist {
     required this.priceNote,
     required this.languages,
     required this.bio,
-    this.coverThumb,
     required this.videoLinks,
     required this.phone,
     required this.whatsapp,
@@ -21,7 +21,6 @@ class Artist {
     required this.ratingSum,
     required this.ratingCount,
     required this.hidden,
-    this.photosCount = 0,
   });
 
   final String id;
@@ -34,7 +33,6 @@ class Artist {
   final String priceNote;
   final List<String> languages;
   final String bio;
-  final Uint8List? coverThumb;
   final List<String> videoLinks;
   final String phone;
   final String whatsapp;
@@ -43,7 +41,6 @@ class Artist {
   final int ratingSum;
   final int ratingCount;
   final bool hidden;
-  final int photosCount;
 
   double get averageRating => ratingCount > 0 ? ratingSum / ratingCount : 0.0;
 
@@ -59,9 +56,6 @@ class Artist {
       priceNote: map['priceNote'] as String? ?? '',
       languages: (map['languages'] as List<dynamic>? ?? []).cast<String>(),
       bio: map['bio'] as String? ?? '',
-      coverThumb: map['coverThumb'] != null
-          ? (map['coverThumb'] as List).cast<int>().toUint8List()
-          : null,
       videoLinks: (map['videoLinks'] as List<dynamic>? ?? []).cast<String>(),
       phone: map['phone'] as String? ?? '',
       whatsapp: map['whatsapp'] as String? ?? '',
@@ -71,7 +65,6 @@ class Artist {
       ratingSum: (map['ratingSum'] as num?)?.toInt() ?? 0,
       ratingCount: (map['ratingCount'] as num?)?.toInt() ?? 0,
       hidden: map['hidden'] as bool? ?? false,
-      photosCount: (map['photosCount'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -86,7 +79,6 @@ class Artist {
       'priceNote': priceNote,
       'languages': languages,
       'bio': bio,
-      'coverThumb': coverThumb,
       'videoLinks': videoLinks,
       'phone': phone,
       'whatsapp': whatsapp,
@@ -95,7 +87,6 @@ class Artist {
       'ratingSum': ratingSum,
       'ratingCount': ratingCount,
       'hidden': hidden,
-      'photosCount': photosCount,
     };
   }
 
@@ -109,7 +100,6 @@ class Artist {
     String? priceNote,
     List<String>? languages,
     String? bio,
-    Uint8List? coverThumb,
     List<String>? videoLinks,
     String? phone,
     String? whatsapp,
@@ -118,7 +108,6 @@ class Artist {
     int? ratingSum,
     int? ratingCount,
     bool? hidden,
-    int? photosCount,
   }) {
     return Artist(
       id: id,
@@ -131,7 +120,6 @@ class Artist {
       priceNote: priceNote ?? this.priceNote,
       languages: languages ?? this.languages,
       bio: bio ?? this.bio,
-      coverThumb: coverThumb ?? this.coverThumb,
       videoLinks: videoLinks ?? this.videoLinks,
       phone: phone ?? this.phone,
       whatsapp: whatsapp ?? this.whatsapp,
@@ -140,7 +128,6 @@ class Artist {
       ratingSum: ratingSum ?? this.ratingSum,
       ratingCount: ratingCount ?? this.ratingCount,
       hidden: hidden ?? this.hidden,
-      photosCount: photosCount ?? this.photosCount,
     );
   }
 }

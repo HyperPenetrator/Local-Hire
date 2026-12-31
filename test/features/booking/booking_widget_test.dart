@@ -63,7 +63,6 @@ void main() {
         priceNote: 'negotiable',
         languages: ['assamese'],
         bio: 'Test bio',
-        coverThumb: null,
         videoLinks: [],
         phone: '9876543210',
         whatsapp: '9876543210',

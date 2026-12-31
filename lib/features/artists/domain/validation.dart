@@ -162,7 +162,6 @@ List<String> getMissingProfileFields({
   required List<String> categories,
   required List<String> districts,
   required int priceFrom,
-  required int photoCount,
 }) {
   final missing = <String>[];
 
@@ -170,7 +169,6 @@ List<String> getMissingProfileFields({
   if (categories.isEmpty) missing.add('category');
   if (districts.isEmpty) missing.add('district');
   if (priceFrom <= 0) missing.add('price');
-  if (photoCount == 0) missing.add('photo');
 
   return missing;
 }
@@ -181,13 +179,11 @@ bool isProfileComplete({
   required List<String> categories,
   required List<String> districts,
   required int priceFrom,
-  required int photoCount,
 }) {
   return getMissingProfileFields(
     name: name,
     categories: categories,
     districts: districts,
     priceFrom: priceFrom,
-    photoCount: photoCount,
   ).isEmpty;
 }

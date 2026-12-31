@@ -49,7 +49,6 @@ describe('Booking document rules', () => {
     ratingSum: 0,
     ratingCount: 0,
     hidden: false,
-    coverThumb: null,
     ...overrides,
   });
 

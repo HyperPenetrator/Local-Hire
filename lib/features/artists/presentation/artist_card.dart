@@ -23,7 +23,6 @@ class ArtistCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final hasPhoto = artist.coverThumb != null && artist.coverThumb!.isNotEmpty;
     final rating = artist.ratingCount > 0
         ? l10n.ratingFormat(
             artist.ratingCount.toString(),
@@ -41,25 +40,19 @@ class ArtistCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: hasPhoto
-                      ? Image.memory(
-                          artist.coverThumb!,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                        )
-                      : Container(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            _categoryIcon(
-                              artist.categories.isNotEmpty
-                                  ? artist.categories.first
-                                  : null,
-                            ),
-                            size: 32,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
+                  child: Container(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    alignment: Alignment.center,
+                    child: Icon(
+                      _categoryIcon(
+                        artist.categories.isNotEmpty
+                            ? artist.categories.first
+                            : null,
+                      ),
+                      size: 32,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
                 if (isFavourite != null && onToggleFavourite != null)
                   Positioned(

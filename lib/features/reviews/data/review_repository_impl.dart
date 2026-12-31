@@ -33,7 +33,6 @@ class FirestoreReviewRepository implements ReviewRepository {
         'priceNote': '',
         'languages': const ['languagesAssamese'],
         'bio': '',
-        'coverThumb': null,
         'videoLinks': const [],
         'phone': '',
         'whatsapp': '',

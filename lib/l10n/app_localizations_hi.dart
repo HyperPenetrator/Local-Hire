@@ -72,40 +72,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lastUpdatedLabel => 'अंतिम अपडेट:';
 
   @override
-  String get photoAdd => 'फ़ोटो जोड़ें';
-
-  @override
-  String get photoDelete => 'हटाएं';
-
-  @override
-  String get photoReorder => 'क्रम बदलने के लिए खींचें';
-
-  @override
-  String get photoCover => 'कवर';
-
-  @override
-  String get photoMaxLimit => 'अधिकतम 4 फ़ोटो अनुमत हैं';
-
-  @override
-  String get photoCompressFailed =>
-      'फ़ोटो को कंप्रेस नहीं किया जा सका। कृपया छोटी इमेज चुनें।';
-
-  @override
-  String get photoExifStripped => 'फ़ोटो से स्थान डेटा हटा दिया गया';
-
-  @override
-  String get photoSaveError =>
-      'फ़ोटो सेव करने में विफल। पुनः प्रयास करने के लिए टैप करें।';
-
-  @override
-  String get photoDeleteConfirm => 'इस फ़ोटो को हटाएं?';
-
-  @override
-  String get photoDeleteCoverConfirm =>
-      'यह कवर फ़ोटो है। अगली फ़ोटो कवर बन जाएगी।';
-
-  @override
-  String get editProfileTitle => 'प्रोफ़ाइल संपादित करें';
+  String get editProfileTitle => 'प्रोफाइल संपादित करें';
 
   @override
   String get saveProfile => 'सेव करें';
@@ -417,11 +384,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get bookingRequestComingSoon => 'बुकिंग अनुरोध जल्द आ रहा है';
-
-  @override
-  String photoCounter(Object current, Object total) {
-    return '$current / $total';
-  }
 
   @override
   String get verifiedBadge => 'सत्यापित';

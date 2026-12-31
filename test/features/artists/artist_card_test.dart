@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,23 +5,10 @@ import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/presentation/artist_card.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
-// A valid 1x1 transparent PNG (canonical minimal PNG).
-final _validPng = Uint8List.fromList([
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-  0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
-  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00,
-  0x1F, 0x15, 0xC4, 0x89,
-  0x00, 0x00, 0x00, 0x0C, 0x49, 0x44, 0x41, 0x54,
-  0x08, 0xD7, 0x63, 0xF8, 0x0F, 0x00, 0x01, 0x01, 0x00, 0x01, 0x0A, 0x0B,
-  0x84, 0x5D,
-  0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
-]);
-
 Artist _testArtist({
   String id = 'a1',
   String name = 'Dhulia Troupe',
   bool verified = false,
-  Uint8List? coverThumb,
   int ratingSum = 9,
   int ratingCount = 2,
 }) {
@@ -38,7 +23,6 @@ Artist _testArtist({
     priceNote: 'per event',
     languages: ['assamese'],
     bio: 'A dhol group.',
-    coverThumb: coverThumb,
     videoLinks: [],
     phone: '9876543210',
     whatsapp: '9876543210',
@@ -60,7 +44,7 @@ Widget _cardWidget(Artist artist) {
 
 void main() {
   testWidgets('renders card fields from the artist document only', (tester) async {
-    final artist = _testArtist(coverThumb: _validPng);
+    final artist = _testArtist();
     await tester.pumpWidget(_cardWidget(artist));
     await tester.pumpAndSettle();
 
@@ -69,7 +53,6 @@ void main() {
     expect(find.textContaining('Kamrup'), findsOneWidget);
     expect(find.text('Rs. 5000'), findsOneWidget);
     expect(find.text('4.5 (2 reviews)'), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
     expect(find.text('Verified'), findsNothing);
   });
 

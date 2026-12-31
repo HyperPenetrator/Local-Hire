@@ -159,7 +159,6 @@ class FakeArtistRepository implements ArtistRepository {
         priceNote: '',
         languages: const ['languagesAssamese'],
         bio: '',
-        coverThumb: null,
         videoLinks: const [],
         phone: '',
         whatsapp: '',

@@ -49,8 +49,7 @@ class FakeAdminRepository implements AdminRepository {
     return artist.name.trim().isNotEmpty &&
         artist.categories.isNotEmpty &&
         artist.districts.isNotEmpty &&
-        artist.priceFrom > 0 &&
-        artist.photosCount > 0;
+        artist.priceFrom > 0;
   }
 
   ArtistPage _page(List<Artist> all, int limit, String? startAfter) {

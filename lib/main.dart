@@ -25,9 +25,7 @@ import 'package:dhulia/features/auth/data/user_repository_impl.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart'
     show authRepositoryProvider, userRepositoryProvider;
 import 'package:dhulia/features/artists/data/artist_repository_impl.dart';
-import 'package:dhulia/features/artists/data/photo_repository_impl.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
-import 'package:dhulia/features/artists/domain/photo_repository.dart';
 import 'package:dhulia/features/booking/data/booking_repository_impl.dart';
 import 'package:dhulia/features/booking/domain/booking_repository.dart';
 import 'package:dhulia/features/home/data/remote_config_setup.dart';
@@ -50,10 +48,6 @@ final artistRepositoryProvider = Provider<ArtistRepository>((ref) {
     firestore: FirebaseFirestore.instance,
     reporter: ref.watch(crashlyticsReporterProvider),
   );
-});
-
-final photoRepositoryProvider = Provider<PhotoRepository>((ref) {
-  return FirestorePhotoRepository(firestore: FirebaseFirestore.instance);
 });
 
 final bookingRepositoryProvider = Provider<BookingRepository>((ref) {

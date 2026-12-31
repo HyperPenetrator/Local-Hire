@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +13,6 @@ import 'package:dhulia/features/favourites/presentation/favourites_provider.dart
 import 'package:dhulia/features/favourites/presentation/favourite_heart.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
-import 'package:dhulia/features/artists/domain/photo_model.dart';
 import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 
@@ -27,7 +24,6 @@ class ArtistDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final artistAsync = ref.watch(artistProfileProvider(artistId));
-    final photosAsync = ref.watch(artistPhotosProvider(artistId));
     final favouriteIds = ref.watch(favouriteArtistIdsProvider);
 
     return Scaffold(
@@ -71,7 +67,6 @@ class ArtistDetailScreen extends ConsumerWidget {
           }
           return DetailContent(
             artist: artist,
-            photosAsync: photosAsync,
             artistId: artistId,
             isFavourite: favouriteIds.valueOrNull?.contains(artistId) ?? false,
             onToggleFavourite: () => toggleFavourite(ref, artistId),
@@ -136,7 +131,6 @@ class DetailContent extends StatelessWidget {
   const DetailContent({
     super.key,
     required this.artist,
-    required this.photosAsync,
     required this.artistId,
     this.isFavourite = false,
     this.onToggleFavourite,
@@ -144,7 +138,6 @@ class DetailContent extends StatelessWidget {
   });
 
   final Artist artist;
-  final AsyncValue<List<Photo>> photosAsync;
   final String artistId;
   final bool isFavourite;
   final VoidCallback? onToggleFavourite;
@@ -164,9 +157,10 @@ class DetailContent extends StatelessWidget {
         SliverToBoxAdapter(
           child: Column(
             children: [
-              PhotoHero(
-                artist: artist,
-                photosAsync: photosAsync,
+              PhotoPlaceholder(
+                category: artist.categories.isNotEmpty
+                    ? artist.categories.first
+                    : 'categoryOther',
                 gradientIndex: gradientIndex,
               ),
               Padding(
@@ -392,139 +386,6 @@ class DetailContent extends StatelessWidget {
         SnackBar(content: Text(AppLocalizations.of(context).errorUnknown)),
       );
     }
-  }
-}
-
-class PhotoHero extends ConsumerStatefulWidget {
-  const PhotoHero({
-    super.key,
-    required this.artist,
-    required this.photosAsync,
-    required this.gradientIndex,
-  });
-
-  final Artist artist;
-  final AsyncValue<List<Photo>> photosAsync;
-  final int gradientIndex;
-
-  @override
-  PhotoHeroState createState() => PhotoHeroState();
-}
-
-class PhotoHeroState extends ConsumerState<PhotoHero> {
-  int _page = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final photos = widget.photosAsync.valueOrNull ?? [];
-    final imageCount = photos.isNotEmpty
-        ? photos.length
-        : (widget.artist.coverThumb != null ? 1 : 0);
-
-    return SizedBox(
-      height: 170,
-      child: Stack(
-        children: [
-          widget.photosAsync.when(
-            data: (photos) {
-              if (imageCount == 0) {
-                return HeroPhotoPlaceholder();
-              }
-              return PageView.builder(
-                itemCount: imageCount,
-                onPageChanged: (index) => setState(() => _page = index),
-                itemBuilder: (context, index) {
-                  if (photos.isEmpty) {
-                    return Image.memory(
-                      widget.artist.coverThumb!,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                    );
-                  }
-                  final photo = photos[index];
-                  return InkWell(
-                    onTap: () => _showFullScreen(context, photo.full),
-                    child: Image.memory(
-                      photo.full,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                    ),
-                  );
-                },
-              );
-            },
-            loading: () => HeroPhotoPlaceholder(),
-            error: (_, _) => HeroPhotoPlaceholder(),
-          ),
-          Positioned(
-            top: 10,
-            left: 10,
-            child: Material(
-              color: AppColors.paper.withValues(alpha: 0.9),
-              shape: const CircleBorder(),
-              child: InkWell(
-                onTap: () => Navigator.pop(context),
-                borderRadius: AppRadii.chip,
-                child: const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: Icon(Icons.arrow_back, size: 20),
-                ),
-              ),
-            ),
-          ),
-          if (imageCount > 0)
-            Positioned(
-              bottom: 10,
-              right: 10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.ink.withValues(alpha: 0.72),
-                  borderRadius: AppRadii.counter,
-                ),
-                child: Text(
-                  l10n.photoCounter('${_page + 1}', '$imageCount'),
-                  style: const TextStyle(color: AppColors.paper, fontSize: 11),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  void _showFullScreen(BuildContext context, Uint8List full) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const Expanded(child: SizedBox()),
-                IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.paper),
-                  onPressed: () => Navigator.pop(dialogContext),
-                ),
-              ],
-            ),
-            Expanded(
-              child: Center(
-                child: InteractiveViewer(
-                  panEnabled: true,
-                  scaleEnabled: true,
-                  minScale: 0.5,
-                  maxScale: 4,
-                  child: Image.memory(full),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

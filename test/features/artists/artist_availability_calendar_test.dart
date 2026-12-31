@@ -54,18 +54,16 @@ final _testArtist = Artist(
   priceFrom: 1000,
   priceNote: '',
   languages: ['assamese'],
-  bio: '',
-  coverThumb: null,
-  videoLinks: [],
+    bio: '',
+    videoLinks: [],
   phone: '',
   whatsapp: '',
   unavailableDates: [],
   verified: false,
   ratingSum: 0,
   ratingCount: 0,
-  hidden: false,
-  photosCount: 0,
-);
+    hidden: false,
+  );
 
 Widget _calendarWidget() {
   return MaterialApp(

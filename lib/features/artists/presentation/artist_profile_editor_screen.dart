@@ -10,19 +10,13 @@ import 'package:dhulia/core/utils/formatters.dart';
 import 'package:dhulia/core/widgets/bottom_navigation.dart';
 import 'package:dhulia/core/widgets/gamosa_band.dart';
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
-import 'package:dhulia/features/artists/data/photo_compressor.dart';
 import "package:dhulia/core/theme/app_tokens.dart";
-import 'package:dhulia/features/artists/data/photo_picker.dart';
 import 'package:dhulia/features/artists/data/static_data.dart';
 import 'package:dhulia/features/artists/domain/artist_model.dart';
 import 'package:dhulia/features/artists/domain/artist_repository.dart';
-import 'package:dhulia/features/artists/domain/photo_model.dart';
-import 'package:dhulia/features/artists/domain/photo_repository.dart';
 import 'package:dhulia/features/artists/domain/validation.dart';
-import 'package:dhulia/features/artists/presentation/photo_grid_editor.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
 import 'package:dhulia/main.dart' as main;
-import 'package:uuid/uuid.dart';
 
 /// Provider for the current artist's profile (watches the document)
 final artistProfileProvider = StreamProvider.family<Artist?, String>((
@@ -31,15 +25,6 @@ final artistProfileProvider = StreamProvider.family<Artist?, String>((
 ) {
   final repository = ref.watch(main.artistRepositoryProvider);
   return repository.watchArtist(artistId);
-});
-
-/// Provider for the artist's photos
-final artistPhotosProvider = StreamProvider.family<List<Photo>, String>((
-  ref,
-  artistId,
-) {
-  final repository = ref.watch(main.photoRepositoryProvider);
-  return repository.watchPhotos(artistId);
 });
 
 /// State for the artist profile editor
@@ -58,10 +43,7 @@ class ArtistProfileEditorState {
     this.phone = '',
     this.whatsapp = '',
     this.unavailableDates = const [],
-    this.coverThumb,
-    this.photos = const [],
     this.syncState = SyncState.synced,
-    this.photoSyncStates = const {},
     this.isSaving = false,
     this.validationErrors = const {},
     this.missingFields = const [],
@@ -80,10 +62,7 @@ class ArtistProfileEditorState {
   final String phone;
   final String whatsapp;
   final List<String> unavailableDates;
-  final Uint8List? coverThumb;
-  final List<PhotoGridItem> photos;
   final SyncState syncState;
-  final Map<int, SyncState> photoSyncStates;
   final bool isSaving;
   final Map<String, String> validationErrors;
   final List<String> missingFields;
@@ -102,10 +81,7 @@ class ArtistProfileEditorState {
     String? phone,
     String? whatsapp,
     List<String>? unavailableDates,
-    Uint8List? coverThumb,
-    List<PhotoGridItem>? photos,
     SyncState? syncState,
-    Map<int, SyncState>? photoSyncStates,
     bool? isSaving,
     Map<String, String>? validationErrors,
     List<String>? missingFields,
@@ -124,10 +100,7 @@ class ArtistProfileEditorState {
       phone: phone ?? this.phone,
       whatsapp: whatsapp ?? this.whatsapp,
       unavailableDates: unavailableDates ?? this.unavailableDates,
-      coverThumb: coverThumb ?? this.coverThumb,
-      photos: photos ?? this.photos,
       syncState: syncState ?? this.syncState,
-      photoSyncStates: photoSyncStates ?? this.photoSyncStates,
       isSaving: isSaving ?? this.isSaving,
       validationErrors: validationErrors ?? this.validationErrors,
       missingFields: missingFields ?? this.missingFields,
@@ -141,36 +114,20 @@ class ArtistProfileEditorNotifier
   ArtistProfileEditorNotifier({
     required this.artistId,
     required this.artistRepository,
-    required this.photoRepository,
     required Artist initialArtist,
-    required List<Photo> initialPhotos,
-  }) : super(_initialState(initialArtist, initialPhotos));
+  }) : super(_initialState(initialArtist));
 
   final String artistId;
   final ArtistRepository artistRepository;
-  final PhotoRepository photoRepository;
 
   static ArtistProfileEditorState _initialState(
     Artist artist,
-    List<Photo> photos,
   ) {
-    final photoItems = photos.asMap().entries.map((entry) {
-      final index = entry.key;
-      final photo = entry.value;
-      return PhotoGridItem(
-        id: photo.id,
-        thumb: photo.thumb,
-        full: photo.full,
-        isCover: index == 0,
-      );
-    }).toList();
-
     final missingFields = getMissingProfileFields(
       name: artist.name,
       categories: artist.categories,
       districts: artist.districts,
       priceFrom: artist.priceFrom,
-      photoCount: photos.length,
     );
 
     return ArtistProfileEditorState(
@@ -187,14 +144,12 @@ class ArtistProfileEditorNotifier
       phone: artist.phone,
       whatsapp: artist.whatsapp,
       unavailableDates: artist.unavailableDates,
-      coverThumb: artist.coverThumb,
-      photos: photoItems,
       missingFields: missingFields,
     );
   }
 
-  void initialize(Artist artist, List<Photo> photos) {
-    state = _initialState(artist, photos);
+  void initialize(Artist artist) {
+    state = _initialState(artist);
   }
 
   void updateName(String name) {
@@ -205,7 +160,6 @@ class ArtistProfileEditorNotifier
       categories: state.categories,
       districts: state.districts,
       priceFrom: state.priceFrom,
-      photoCount: state.photos.length,
     );
     state = state.copyWith(
       name: name,
@@ -222,7 +176,6 @@ class ArtistProfileEditorNotifier
       categories: categories,
       districts: state.districts,
       priceFrom: state.priceFrom,
-      photoCount: state.photos.length,
     );
     state = state.copyWith(
       categories: categories,
@@ -243,7 +196,6 @@ class ArtistProfileEditorNotifier
       categories: state.categories,
       districts: districts,
       priceFrom: state.priceFrom,
-      photoCount: state.photos.length,
     );
     state = state.copyWith(districts: districts, missingFields: missingFields);
     _clearError('districts');
@@ -256,7 +208,6 @@ class ArtistProfileEditorNotifier
       categories: state.categories,
       districts: state.districts,
       priceFrom: priceFrom,
-      photoCount: state.photos.length,
     );
     state = state.copyWith(priceFrom: priceFrom, missingFields: missingFields);
     _clearError('priceFrom');
@@ -297,88 +248,6 @@ class ArtistProfileEditorNotifier
   void updateUnavailableDates(List<String> unavailableDates) {
     if (listEquals(state.unavailableDates, unavailableDates)) return;
     state = state.copyWith(unavailableDates: unavailableDates);
-  }
-
-  void addPhoto(PhotoGridItem photo) {
-    final newPhotos = [...state.photos, photo];
-    final missingFields = getMissingProfileFields(
-      name: state.name,
-      categories: state.categories,
-      districts: state.districts,
-      priceFrom: state.priceFrom,
-      photoCount: newPhotos.length,
-    );
-    state = state.copyWith(
-      photos: newPhotos,
-      coverThumb: state.coverThumb ?? photo.thumb,
-      missingFields: missingFields,
-    );
-  }
-
-  void deletePhoto(int index) {
-    if (state.photos.length <= 1) return;
-
-    final isCover = index == 0;
-    final newPhotos = List<PhotoGridItem>.from(state.photos);
-    newPhotos.removeAt(index);
-
-    final updatedPhotos = newPhotos.asMap().entries.map((entry) {
-      final newIndex = entry.key;
-      final photo = entry.value;
-      return PhotoGridItem(
-        id: photo.id,
-        thumb: photo.thumb,
-        full: photo.full,
-        isCover: newIndex == 0,
-      );
-    }).toList();
-
-    Uint8List? newCoverThumb = state.coverThumb;
-    if (isCover && updatedPhotos.isNotEmpty) {
-      newCoverThumb = updatedPhotos.first.thumb;
-    }
-
-    final missingFields = getMissingProfileFields(
-      name: state.name,
-      categories: state.categories,
-      districts: state.districts,
-      priceFrom: state.priceFrom,
-      photoCount: updatedPhotos.length,
-    );
-
-    state = state.copyWith(
-      photos: updatedPhotos,
-      coverThumb: newCoverThumb,
-      missingFields: missingFields,
-    );
-  }
-
-  void reorderPhotos(List<PhotoGridItem> newOrder) {
-    state = state.copyWith(photos: newOrder);
-  }
-
-  void setCover(int index) {
-    final newPhotos = state.photos.asMap().entries.map((entry) {
-      final newIndex = entry.key;
-      final photo = entry.value;
-      return PhotoGridItem(
-        id: photo.id,
-        thumb: photo.thumb,
-        full: photo.full,
-        isCover: newIndex == index,
-      );
-    }).toList();
-
-    state = state.copyWith(
-      photos: newPhotos,
-      coverThumb: newPhotos[index].thumb,
-    );
-  }
-
-  void updatePhotoSyncState(int index, SyncState syncState) {
-    final newSyncStates = Map<int, SyncState>.from(state.photoSyncStates);
-    newSyncStates[index] = syncState;
-    state = state.copyWith(photoSyncStates: newSyncStates);
   }
 
   void _clearError(String field) {
@@ -429,8 +298,6 @@ class ArtistProfileEditorNotifier
         'phone': state.phone,
         'whatsapp': state.whatsapp,
         'unavailableDates': state.unavailableDates,
-        'coverThumb': state.coverThumb,
-        'photosCount': state.photos.length,
       };
 
       await artistRepository.updateArtist(artistId: artistId, data: data);
@@ -460,12 +327,10 @@ final artistProfileEditorProvider =
       String
     >((ref, artistId) {
       final artistRepository = ref.watch(main.artistRepositoryProvider);
-      final photoRepository = ref.watch(main.photoRepositoryProvider);
 
       return ArtistProfileEditorNotifier(
         artistId: artistId,
         artistRepository: artistRepository,
-        photoRepository: photoRepository,
         initialArtist: const Artist(
           id: '',
           name: '',
@@ -486,7 +351,6 @@ final artistProfileEditorProvider =
           ratingCount: 0,
           hidden: false,
         ),
-        initialPhotos: [],
       );
     });
 
@@ -559,7 +423,6 @@ class _ArtistProfileEditorScreenState
       priceNote: '',
       languages: const ['languagesAssamese'],
       bio: '',
-      coverThumb: null,
       videoLinks: const [],
       phone: user?.phone ?? '',
       whatsapp: user?.phone ?? '',
@@ -568,7 +431,6 @@ class _ArtistProfileEditorScreenState
       ratingSum: 0,
       ratingCount: 0,
       hidden: false,
-      photosCount: 0,
     );
   }
 
@@ -589,12 +451,9 @@ class _ArtistProfileEditorScreenState
     final artistId = _currentAuthUid ?? user?.uid ?? 'current_user_id';
 
     final artistAsync = ref.watch(artistProfileProvider(artistId));
-    final photosAsync = ref.watch(artistPhotosProvider(artistId));
     final districtsAsync = ref.watch(districtDataProvider);
     final categories = ref.watch(artistCategoriesProvider);
     final groupSizes = ref.watch(groupSizesProvider);
-
-    final photos = photosAsync.valueOrNull ?? const <Photo>[];
 
     return districtsAsync.when(
       data: (districtData) {
@@ -604,7 +463,6 @@ class _ArtistProfileEditorScreenState
           l10n,
           theme,
           artist,
-          photos,
           districtData,
           categories,
           groupSizes,
@@ -651,7 +509,6 @@ class _ArtistProfileEditorScreenState
     AppLocalizations l10n,
     ThemeData theme,
     Artist? artist,
-    List<Photo> photos,
     DistrictData districtData,
     List<String> categories,
     List<String> groupSizes,
@@ -661,7 +518,7 @@ class _ArtistProfileEditorScreenState
       _initialized = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _initializeEditor(artist, photos, artistId);
+          _initializeEditor(artist, artistId);
         }
       });
     }
@@ -689,7 +546,6 @@ class _ArtistProfileEditorScreenState
               l10n,
               theme,
               artist,
-              photos,
               districtData,
               categories,
               groupSizes,
@@ -706,7 +562,7 @@ class _ArtistProfileEditorScreenState
     );
   }
 
-  void _initializeEditor(Artist artist, List<Photo> photos, String artistId) {
+  void _initializeEditor(Artist artist, String artistId) {
     if (_nameController.text != artist.name) {
       _nameController.text = artist.name;
     }
@@ -743,7 +599,7 @@ class _ArtistProfileEditorScreenState
 
     ref
         .read(artistProfileEditorProvider(artistId).notifier)
-        .initialize(artist, photos);
+        .initialize(artist);
   }
 
   Widget _buildForm(
@@ -751,7 +607,6 @@ class _ArtistProfileEditorScreenState
     AppLocalizations l10n,
     ThemeData theme,
     Artist? artist,
-    List<Photo> photos,
     DistrictData districtData,
     List<String> categories,
     List<String> groupSizes,
@@ -902,17 +757,6 @@ class _ArtistProfileEditorScreenState
           ),
           const SizedBox(height: 24),
 
-          if (artist != null)
-            PhotoGridEditor(
-              photos: editorState.photos,
-              onAddPhoto: () => _pickAndAddPhoto(artistId),
-              onDeletePhoto: (index) => _deletePhoto(artistId, index),
-              onReorderPhotos: notifier.reorderPhotos,
-              onSetCover: notifier.setCover,
-              syncStates: editorState.photoSyncStates,
-            ),
-          const SizedBox(height: 24),
-
           SizedBox(
             width: double.infinity,
             child: FilledButton(
@@ -932,87 +776,6 @@ class _ArtistProfileEditorScreenState
         ],
       ),
     );
-  }
-
-  Future<void> _pickAndAddPhoto(String artistId) async {
-    final l10n = AppLocalizations.of(context);
-    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
-    final editorState = ref.read(artistProfileEditorProvider(artistId));
-
-    if (editorState.photos.length >= 4) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.photoMaxLimit)));
-      return;
-    }
-
-    try {
-      final bytes = await PhotoPicker().pickImage();
-      if (bytes == null) return;
-
-      final compressed = await PhotoCompressor().compress(bytes);
-      final photoRepo = ref.read(main.photoRepositoryProvider);
-      final artistRepo = ref.read(main.artistRepositoryProvider);
-
-      final existingArtist = await artistRepo.getArtist(artistId);
-      if (existingArtist == null) {
-        final defaultArtist = _defaultArtist(artistId);
-        await artistRepo.createArtist(
-          artistId: artistId,
-          artist: defaultArtist,
-        );
-      }
-
-      final order = editorState.photos.length;
-      await photoRepo.addPhoto(
-        artistId: artistId,
-        compressed: compressed,
-        order: order,
-      );
-
-      final photoItem = PhotoGridItem(
-        id: const Uuid().v4(),
-        thumb: compressed.thumb,
-        full: compressed.full,
-        isCover: order == 0,
-      );
-
-      notifier.addPhoto(photoItem);
-    } catch (e, stack) {
-      debugPrint('ADD PHOTO ERROR: $e\n$stack');
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Photo error: $e')));
-      }
-    }
-  }
-
-  Future<void> _deletePhoto(String artistId, int index) async {
-    final notifier = ref.read(artistProfileEditorProvider(artistId).notifier);
-    final editorState = ref.read(artistProfileEditorProvider(artistId));
-    if (index < 0 || index >= editorState.photos.length) return;
-
-    final photoItem = editorState.photos[index];
-    final photoRepo = ref.read(main.photoRepositoryProvider);
-
-    try {
-      final isCover = index == 0;
-      String? nextThumbBase64;
-      if (isCover && editorState.photos.length > 1) {
-        final nextPhoto = editorState.photos[1];
-        nextThumbBase64 = String.fromCharCodes(nextPhoto.thumb);
-      }
-
-      await photoRepo.deletePhoto(
-        artistId: artistId,
-        photoId: photoItem.id,
-        isCover: isCover,
-        nextPhotoThumbBase64: nextThumbBase64,
-      );
-
-      notifier.deletePhoto(index);
-    } catch (_) {
-      notifier.deletePhoto(index);
-    }
   }
 
   void _updateVideoLinksFromControllers(String artistId) {

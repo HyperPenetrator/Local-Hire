@@ -259,7 +259,6 @@ void main() {
         categories: ['bihu'],
         districts: ['kamrup'],
         priceFrom: 5000,
-        photoCount: 1,
       ), isTrue);
     });
 
@@ -269,7 +268,6 @@ void main() {
         categories: ['bihu'],
         districts: ['kamrup'],
         priceFrom: 5000,
-        photoCount: 1,
       ), isFalse);
     });
 
@@ -279,7 +277,6 @@ void main() {
         categories: [],
         districts: ['kamrup'],
         priceFrom: 5000,
-        photoCount: 1,
       ), isFalse);
     });
 
@@ -289,7 +286,6 @@ void main() {
         categories: ['bihu'],
         districts: [],
         priceFrom: 5000,
-        photoCount: 1,
       ), isFalse);
     });
 
@@ -299,17 +295,6 @@ void main() {
         categories: ['bihu'],
         districts: ['kamrup'],
         priceFrom: 0,
-        photoCount: 1,
-      ), isFalse);
-    });
-
-    test('isProfileComplete returns false for missing photo', () {
-      expect(isProfileComplete(
-        name: 'Test Artist',
-        categories: ['bihu'],
-        districts: ['kamrup'],
-        priceFrom: 5000,
-        photoCount: 0,
       ), isFalse);
     });
 
@@ -319,9 +304,8 @@ void main() {
         categories: [],
         districts: ['kamrup'],
         priceFrom: 0,
-        photoCount: 0,
       );
-      expect(missing, containsAll(['name', 'category', 'price', 'photo']));
+      expect(missing, containsAll(['name', 'category', 'price']));
       expect(missing, isNot(contains('district')));
     });
   });

@@ -24,7 +24,6 @@ Artist _makeArtist({
     priceNote: '',
     languages: ['assamese'],
     bio: '',
-    coverThumb: null,
     videoLinks: [],
     phone: '',
     whatsapp: '',
