@@ -3,7 +3,7 @@
 Local-HIRE is a folk-artist booking app for Android (iOS supported via Flutter). It serves three user roles:
 
 - **Customers** — browse artists, check availability, and request bookings.
-- **Artists** — manage profiles, photos, availability, and booking requests.
+- **Artists** — manage profiles, availability, and booking requests.
 - **Admins** — verify artists, hide artists, and review reports.
 
 ## 1. Install and sign up
@@ -65,8 +65,7 @@ Local-HIRE is a folk-artist booking app for Android (iOS supported via Flutter).
 ### Manage your profile
 1. Open the **Profile** tab.
 2. Edit your display name, craft, bio, location (district), and contact details.
-3. Upload up to N photos of your work. Photos are compressed before storage.
-4. Set your availability calendar (available vs. blocked dates).
+3. Set your availability calendar (available vs. blocked dates).
 
 ### Handle booking requests
 1. Open the **Requests** tab to see incoming booking requests.

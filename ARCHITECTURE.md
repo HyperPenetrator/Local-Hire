@@ -45,7 +45,7 @@ lib/
     widgets/                Shared UI widgets
   features/
     auth/                   Auth + user repositories & controllers
-    artists/                Artist + photo repositories (domain + data)
+    artists/                Artist repository (domain + data)
     booking/                Booking repository (domain + data)
     favourites/             Favourite repository (domain + data)
     home/                   Home screen + remote config setup
@@ -66,7 +66,7 @@ Each feature splits into `domain/` (repository interfaces, entities) and `data/`
 6. WhatsApp handoff: app opens a `wa.me`/`whatsapp` URL with the artist's number via `url_launcher`.
 
 ### Artist profile
-1. Artist edits profile/photos; `FirestoreArtistRepository` + `FirestorePhotoRepository` write compressed photo documents to Firestore (no Cloud Storage).
+1. Artist edits profile; `FirestoreArtistRepository` writes artist document to Firestore.
 2. Availability dates are stored per artist document and queried by the date filter.
 
 ### Admin moderation
@@ -106,7 +106,7 @@ The following must NOT appear in public documentation or be committed:
 
 ## 8. Limitations
 
-- No Cloud Functions, no Cloud Storage; photos stored as compressed documents in Firestore.
+- No Cloud Functions, no Cloud Storage; artist profiles contain text metadata only.
 - Push notifications route through a Cloudflare Worker (not FCM in MVP).
 - Single Firebase project; multi-tenancy not supported.
 - Auth is Google Sign-In only.

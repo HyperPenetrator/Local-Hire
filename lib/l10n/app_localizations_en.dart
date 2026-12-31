@@ -826,7 +826,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteAccountConfirm =>
-      'This will permanently delete your profile, photos, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?';
+       'This will permanently delete your profile, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?';
 
   @override
   String get settingsDeleteAccountRecentLogin =>

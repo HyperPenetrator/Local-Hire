@@ -32,10 +32,9 @@ Set via `--dart-define=...` or in CI. Leave empty to hide the corresponding Sett
 
 ## Free-limit notes (docs/01 section 4.2 — see that file when present)
 
-- Artist lists read `artists` only, 20 per page; never read photo documents in a list.
+- Artist lists read `artists` only, 20 per page.
 - One-time reads for filter/availability data; realtime listeners only on a booking the user owns.
 - Writes are batched where the rules require it (review create updates the artist rating in the same batch).
-- Photos are small compressed documents in Firestore, not Cloud Storage.
 
 ## Manual steps before each release (Suite E)
 
@@ -48,6 +47,6 @@ Set via `--dart-define=...` or in CI. Leave empty to hide the corresponding Sett
 ## Known limitations
 
 - No Cloud Functions; account deletion and push are done client-side or by the Worker.
-- No Cloud Storage; photos live in Firestore as compressed documents.
+- No Cloud Storage; artist profiles contain text metadata only.
 - Phone numbers are not OTP-verified; the admin-checked Verified badge is the trust signal.
 - Push relies on a Cloudflare Worker and FCM; verify the Worker secret and FCM V1 credentials in the Firebase console.

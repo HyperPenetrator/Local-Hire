@@ -1672,7 +1672,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteAccountConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This will permanently delete your profile, photos, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?'**
+  /// **'This will permanently delete your profile, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?'**
   String get settingsDeleteAccountConfirm;
 
   /// No description provided for @settingsDeleteAccountRecentLogin.

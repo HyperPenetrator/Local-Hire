@@ -9,12 +9,12 @@ A folk-artist booking app built with Flutter and Firebase. Customers browse arti
 - Firebase Auth, Cloud Firestore, Cloud Messaging, Crashlytics, and App Check
 - A Cloudflare Worker (`worker/`) for push notifications
 
-No Cloud Functions, no Cloud Storage, and no SMS phone login. Photos are stored as compressed documents in Firestore.
+No Cloud Functions, no Cloud Storage, and no SMS phone login. Artist profiles contain text metadata only (no photo upload).
 
 ## Features
 
 - Browse, search, and filter artists by availability
-- Artist profiles with compressed photos
+- Artist profiles with bio, categories, districts, pricing, and availability
 - Date availability and date filtering
 - Booking requests with accept/decline/counter and a WhatsApp handoff
 - Reviews and ratings after completed bookings

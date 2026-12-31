@@ -5,7 +5,7 @@ import 'package:dhulia/features/auth/domain/account_repository.dart';
 /// Firestore implementation of [AccountRepository].
 ///
 /// Deletion is idempotent and ordered so a failed retry can resume safely:
-/// artist/photos, favourites, reports, booking and review personal fields, then
+/// artist, favourites, reports, booking and review personal fields, then
 /// the user document. The Firebase Auth user is deleted separately by the
 /// service so Firestore data is gone before the login disappears.
 class FirestoreAccountRepository implements AccountRepository {
@@ -18,7 +18,7 @@ class FirestoreAccountRepository implements AccountRepository {
 
   @override
   Future<void> deleteAccountData(String uid) async {
-    await _deleteArtistAndPhotos(uid);
+    await _deleteArtist(uid);
     await _deleteFavourites(uid);
     await _deleteReports(uid);
     await _anonymiseBookings(uid);
@@ -26,23 +26,11 @@ class FirestoreAccountRepository implements AccountRepository {
     await firestore.collection('users').doc(uid).delete();
   }
 
-  Future<void> _deleteArtistAndPhotos(String uid) async {
+  Future<void> _deleteArtist(String uid) async {
     final artistRef = firestore.collection('artists').doc(uid);
     final artist = await artistRef.get();
     if (!artist.exists) return;
-
-    final photos = await firestore
-        .collection('artists')
-        .doc(uid)
-        .collection('photos')
-        .get();
-
-    final batch = firestore.batch();
-    for (final photo in photos.docs) {
-      batch.delete(photo.reference);
-    }
-    batch.delete(artistRef);
-    await batch.commit();
+    await artistRef.delete();
   }
 
   Future<void> _deleteFavourites(String uid) async {

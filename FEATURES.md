@@ -9,7 +9,7 @@ Existing features, mapped to user roles. All features are implemented in the Flu
 | 1 | Browse artists | ✅ | | | List view of all verified artists. |
 | 2 | Search artists by name/craft | ✅ | | | Search bar on Home tab. |
 | 3 | Filter artists by availability date | ✅ | | | Date picker filters available artists. |
-| 4 | Artist profile with compressed photos | | ✅ | | Photos compressed; stored in Firestore (no Cloud Storage). |
+| 4 | Artist profile | | ✅ | | Bio, categories, districts, pricing, languages, and availability. |
 | 5 | Set availability calendar | | ✅ | | Available vs. blocked dates per artist. |
 | 6 | Submit booking request | ✅ | | | Customer requests a booking on a selected date. |
 | 7 | Accept/decline/counter booking | | ✅ | | Artist responds to incoming requests. |
@@ -38,7 +38,6 @@ Existing features, mapped to user roles. All features are implemented in the Flu
 
 ### Artist
 - Manage profile, bio, location, contact details.
-- Upload compressed work photos.
 - Set availability calendar.
 - Handle booking requests (accept/decline/counter).
 - Receive reviews and ratings.
@@ -56,4 +55,4 @@ Existing features, mapped to user roles. All features are implemented in the Flu
 - Features are organised under `lib/features/<feature>/` with `domain/` (interfaces/entities) and `data/` (Firestore implementations).
 - State is managed with Riverpod providers; navigation with GoRouter.
 - Offline behaviour uses `connectivity_plus` and cached provider state.
-- No Cloud Functions or Cloud Storage; photos are compressed documents in Firestore.
+- No Cloud Functions or Cloud Storage; artist profiles contain text metadata only.
