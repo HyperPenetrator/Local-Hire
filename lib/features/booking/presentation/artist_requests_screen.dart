@@ -654,7 +654,7 @@ class _CustomerNameText extends ConsumerWidget {
           ? user.name
           : defaultLabel,
       loading: () => defaultLabel,
-      error: (_, __) => defaultLabel,
+      error: (_, _) => defaultLabel,
     );
 
     return Text(

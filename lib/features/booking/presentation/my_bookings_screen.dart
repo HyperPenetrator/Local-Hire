@@ -594,7 +594,7 @@ class _ArtistNameText extends ConsumerWidget {
           ? artist.name
           : 'Artist',
       loading: () => 'Artist',
-      error: (_, __) => 'Artist',
+      error: (_, _) => 'Artist',
     );
 
     return Text(
