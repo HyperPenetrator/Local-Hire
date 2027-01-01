@@ -297,41 +297,27 @@ class _ArtistRequestsScreenState extends ConsumerState<ArtistRequestsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.bone,
+      appBar: AppBar(
+        title: Text(
+          l10n.artistRequestsTitle,
+          style: TextStyle(
+            fontFamily: AppFonts.heading,
+            fontSize: AppTextSizes.wordmark,
+            color: AppColors.red,
+          ),
+        ),
+      ),
       body: Column(
         children: [
           const GamosaBand(),
+          _buildTabBar(l10n),
           Expanded(
             child: OfflineBanner(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.appBarHorizontal,
-                      12,
-                      AppSpacing.appBarHorizontal,
-                      8,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.artistRequestsTitle,
-                            style: theme.textTheme.displayMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _buildTabBar(l10n),
-                  Expanded(
-                    child: _buildContent(
-                      l10n,
-                      theme,
-                      pendingBookings,
-                      otherBookings,
-                    ),
-                  ),
-                ],
+              child: _buildContent(
+                l10n,
+                theme,
+                pendingBookings,
+                otherBookings,
               ),
             ),
           ),
@@ -641,6 +627,44 @@ class _TabButton extends StatelessWidget {
   }
 }
 
+class _CustomerNameText extends ConsumerWidget {
+  const _CustomerNameText({
+    required this.booking,
+    required this.defaultLabel,
+    required this.style,
+  });
+
+  final Booking booking;
+  final String defaultLabel;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (booking.customerName != null && booking.customerName!.trim().isNotEmpty) {
+      return Text(
+        booking.customerName!,
+        style: style,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    final userAsync = ref.watch(userProfileProvider(booking.customerId));
+    final displayName = userAsync.when(
+      data: (user) => (user?.name != null && user!.name.trim().isNotEmpty)
+          ? user.name
+          : defaultLabel,
+      loading: () => defaultLabel,
+      error: (_, __) => defaultLabel,
+    );
+
+    return Text(
+      displayName,
+      style: style,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
 class _BookingRequestCard extends StatelessWidget {
   const _BookingRequestCard({
     required this.booking,
@@ -670,13 +694,13 @@ class _BookingRequestCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.artistRequestsCustomerName,
+                child: _CustomerNameText(
+                  booking: booking,
+                  defaultLabel: l10n.artistRequestsCustomerName,
                   style: theme.textTheme.headlineSmall!.copyWith(
                     fontSize: AppTextSizes.cardTitle,
                     fontWeight: FontWeight.w700,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               StatusPill(
@@ -800,13 +824,13 @@ class _BookingHistoryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  booking.customerId, // TODO: Fetch customer name
+                child: _CustomerNameText(
+                  booking: booking,
+                  defaultLabel: l10n.artistRequestsCustomerName,
                   style: theme.textTheme.headlineSmall!.copyWith(
                     fontSize: AppTextSizes.cardTitle,
                     fontWeight: FontWeight.w700,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               StatusPill(label: statusLabel, variant: statusVariant),

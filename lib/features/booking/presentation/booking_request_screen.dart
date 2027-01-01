@@ -183,12 +183,18 @@ class _BookingRequestScreenState extends ConsumerState<BookingRequestScreen> {
         return;
       }
 
+      final rawCustomerName = authUser?.name ?? firebaseUser?.displayName ?? '';
+      final customerName = rawCustomerName.trim().isNotEmpty ? rawCustomerName.trim() : null;
+      final artistName = artist.name.trim().isNotEmpty ? artist.name.trim() : null;
+
       final bookingId = const IdGenerator().generate();
 
       final booking = Booking(
         id: bookingId,
         customerId: customerId,
         artistId: artist.id,
+        customerName: customerName,
+        artistName: artistName,
         date: DateFormat('yyyy-MM-dd').format(_selectedDate!),
         eventType: _selectedEventType!,
         district: _selectedDistrict!,

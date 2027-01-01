@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dhulia/core/sync/sync_state.dart';
 import 'package:dhulia/core/widgets.dart';
+import 'package:dhulia/features/artists/presentation/artist_profile_editor_screen.dart'
+    show artistProfileProvider;
 import 'package:dhulia/features/auth/presentation/auth_controller.dart';
 import 'package:dhulia/features/booking/domain/booking_model.dart';
 import 'package:dhulia/l10n/app_localizations.dart';
@@ -442,10 +444,9 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  booking.artistId,
-                                  style: theme.textTheme.titleMedium,
-                                  overflow: TextOverflow.ellipsis,
+                                child: _ArtistNameText(
+                                  booking: booking,
+                                  style: theme.textTheme.titleMedium!,
                                 ),
                               ),
                               Container(
@@ -567,3 +568,40 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
     );
   }
 }
+
+class _ArtistNameText extends ConsumerWidget {
+  const _ArtistNameText({
+    required this.booking,
+    required this.style,
+  });
+
+  final Booking booking;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (booking.artistName != null && booking.artistName!.trim().isNotEmpty) {
+      return Text(
+        booking.artistName!,
+        style: style,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    final artistAsync = ref.watch(artistProfileProvider(booking.artistId));
+    final displayName = artistAsync.when(
+      data: (artist) => (artist?.name != null && artist!.name.trim().isNotEmpty)
+          ? artist.name
+          : 'Artist',
+      loading: () => 'Artist',
+      error: (_, __) => 'Artist',
+    );
+
+    return Text(
+      displayName,
+      style: style,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+

@@ -64,6 +64,8 @@ class Booking {
     required this.createdAt,
     required this.updatedAt,
     this.declineReason,
+    this.customerName,
+    this.artistName,
   });
 
   final String id;
@@ -81,6 +83,8 @@ class Booking {
   final Timestamp createdAt;
   final Timestamp updatedAt;
   final String? declineReason;
+  final String? customerName;
+  final String? artistName;
 
   factory Booking.fromMap(String id, Map<String, dynamic> map) {
     return Booking(
@@ -99,6 +103,8 @@ class Booking {
       createdAt: map['createdAt'] as Timestamp? ?? Timestamp.now(),
       updatedAt: map['updatedAt'] as Timestamp? ?? Timestamp.now(),
       declineReason: map['declineReason'] as String?,
+      customerName: map['customerName'] as String?,
+      artistName: map['artistName'] as String?,
     );
   }
 
@@ -118,6 +124,8 @@ class Booking {
       'createdAt': createdAt,
       'updatedAt': updatedAt,
       'declineReason': declineReason,
+      if (customerName != null) 'customerName': customerName,
+      if (artistName != null) 'artistName': artistName,
     };
   }
 
@@ -136,6 +144,8 @@ class Booking {
     Timestamp? createdAt,
     Timestamp? updatedAt,
     String? declineReason,
+    String? customerName,
+    String? artistName,
   }) {
     return Booking(
       id: id,
@@ -153,6 +163,8 @@ class Booking {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       declineReason: declineReason ?? this.declineReason,
+      customerName: customerName ?? this.customerName,
+      artistName: artistName ?? this.artistName,
     );
   }
 }

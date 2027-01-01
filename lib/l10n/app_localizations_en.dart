@@ -72,6 +72,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastUpdatedLabel => 'Last updated:';
 
   @override
+  String get photoAdd => 'Add photo';
+
+  @override
+  String get photoDelete => 'Delete';
+
+  @override
+  String get photoReorder => 'Drag to reorder';
+
+  @override
+  String get photoCover => 'Cover';
+
+  @override
+  String get photoMaxLimit => 'Maximum 4 photos allowed';
+
+  @override
+  String get photoCompressFailed =>
+      'Could not compress photo. Please choose a smaller image.';
+
+  @override
+  String get photoExifStripped => 'Location data removed from photo';
+
+  @override
+  String get photoSaveError => 'Failed to save photo. Tap to retry.';
+
+  @override
+  String get photoDeleteConfirm => 'Delete this photo?';
+
+  @override
+  String get photoDeleteCoverConfirm =>
+      'This is the cover photo. The next photo will become the cover.';
+
+  @override
   String get editProfileTitle => 'Edit Profile';
 
   @override
@@ -383,6 +415,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingRequestComingSoon => 'Booking requests coming soon';
+
+  @override
+  String photoCounter(Object current, Object total) {
+    return '$current of $total';
+  }
 
   @override
   String get verifiedBadge => 'Verified';
@@ -826,7 +863,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteAccountConfirm =>
-       'This will permanently delete your profile, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?';
+      'This will permanently delete your profile, photos, favourites, reports, and your account. Your booking and review records will be kept but your personal details (phone, location, note) will be blanked. This cannot be undone. Continue?';
 
   @override
   String get settingsDeleteAccountRecentLogin =>

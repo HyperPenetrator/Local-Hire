@@ -229,3 +229,9 @@ final accountDeletionServiceProvider = Provider<AccountDeletionService>((ref) {
 
 final authControllerProvider =
     NotifierProvider<AuthController, AuthState>(AuthController.new);
+
+final userProfileProvider = StreamProvider.family<AppUser?, String>((ref, uid) {
+  if (uid.isEmpty) return Stream.value(null);
+  final repo = ref.watch(userRepositoryProvider);
+  return repo.watchUser(uid);
+});
